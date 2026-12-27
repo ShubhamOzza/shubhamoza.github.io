@@ -729,7 +729,6 @@
     'MS Financial Technology & Analytics, UT Dallas, May 2027',
     'CFA Level I, in progress',
     '$1.2B+ AUM reported on at Landytech',
-    'Net Sharpe 1.82 on the multi-factor alpha model',
     '10-K analysis: Apollo vs. KKR OCI exposure',
     '1.22M ETF observations analyzed across 2,259 funds'
   ];
@@ -749,70 +748,6 @@
   // Each project card + modal case study is generated from one of these objects.
   // link points at a PDF report in the repo root when one exists, otherwise the GitHub repo.
   const projects = [
-    {
-      tag: 'Alpha Gen',
-      title: 'Multi-Factor Equity Alpha Model',
-      desc: 'Survivorship-bias-free long/short equity strategy on Russell 1000 point-in-time constituents (2014–2024). Orthogonalized value, momentum, and quality signals via Gram-Schmidt decomposition. Net Sharpe 1.82 after transaction costs and market/sector/beta neutralization.',
-      problem: 'Most single-factor equity strategies decay quickly once transaction costs and factor crowding are accounted for, and naively combined factors are highly correlated with each other, understating true diversification. The goal was a long/short strategy that stays robust out-of-sample without look-ahead or survivorship bias.',
-      approach: 'Built on Russell 1000 point-in-time constituents (2014–2024) to avoid survivorship bias. Constructed value, momentum, and quality signals, then orthogonalized them via Gram-Schmidt decomposition to remove inter-factor correlation. Applied market, sector, and beta neutralization, an HMM regime-switching weighting scheme, and validated with 36-month rolling walk-forward windows and 7bps/side transaction cost assumptions.',
-      architecture: [
-        'Point-in-time Russell 1000 constituent data (2014–2024) to avoid survivorship bias',
-        'Value, momentum, and quality signal construction',
-        'Gram-Schmidt orthogonalization to remove inter-factor correlation',
-        'HMM regime-switching signal weighting',
-        'Market, sector, and beta neutralization',
-        '36-month rolling walk-forward validation, 7bps/side transaction costs'
-      ],
-      results: [
-        'OOS Sharpe <strong>1.82 net</strong> · max drawdown <strong>11.4%</strong> (held through the 2020 COVID selloff) · ~18%/yr turnover · ~$120M capacity at 10% ADV',
-        'Mean IC <strong>0.052</strong> (t-stat 4.3) · factor decay half-lives: momentum 21d, value 63d, quality 90d'
-      ],
-      stack: ['Python', 'statsmodels', 'vectorbt', 'pandas'],
-      link: 'https://github.com/shubhamozza/multi-factor-alpha',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <line x1="0" y1="40" x2="320" y2="40" stroke="rgba(20,30,20,.06)" stroke-width="1"/>
-        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(20,30,20,.06)" stroke-width="1"/>
-        <line x1="0" y1="120" x2="320" y2="120" stroke="rgba(20,30,20,.06)" stroke-width="1"/>
-        <polyline points="0,120 40,124 80,121 120,126 160,122 200,127 240,124 280,126 320,124" fill="none" stroke="rgba(20,30,20,.2)" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <polygon points="0,160 0,124 20,120 45,113 70,102 90,97 110,90 135,80 158,68 175,62 195,54 215,47 235,42 258,33 280,26 300,19 320,14 320,160" fill="url(#alphafill)" opacity="0.35"/>
-        <polyline points="0,124 20,120 45,113 70,102 90,97 110,90 135,80 158,68 175,62 195,54 215,47 235,42 258,33 280,26 300,19 320,14" fill="none" stroke="#2B7A50" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle cx="320" cy="14" r="4" fill="#2B7A50" opacity="0.9"/>
-        <defs><linearGradient id="alphafill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B7A50"/><stop offset="100%" stop-color="#2B7A50" stop-opacity="0"/></linearGradient></defs>
-      </svg>`
-    },
-    {
-      tag: 'Stat Arb',
-      title: 'Cointegration Pairs Trading Platform',
-      desc: 'A reproducible cointegration-based pairs trading research pipeline engineered around the principle that validation is part of the research product, not an afterthought.',
-      problem: "Correlation is not cointegration, and most of the research risk in pairs trading lives in selection bias and lookahead rather than in the trading rules themselves. Screening hundreds of pairs without correcting for multiple testing all but guarantees false discoveries.",
-      approach: 'Screened a sector-grouped universe through a three-stage funnel: correlation pre-filter, Engle-Granger cointegration tests, and Benjamini-Hochberg FDR control at q=5% to manage multiple testing honestly. Characterized accepted spreads with an OLS hedge ratio, an ADF residual test, and an Ornstein-Uhlenbeck half-life filter (5 to 60 trading days), then backtested with next-open execution, dollar-neutral sizing, transaction costs, and short borrow. A Kalman filter extension replaces the static hedge ratio and is compared against it under identical conventions, with a strict 2014-2023 train / 2024-2025 test split and a signal lag test as a leakage audit.',
-      architecture: [
-        'Correlation pre-filter, Engle-Granger cointegration tests, Benjamini-Hochberg FDR control (q=5%)',
-        'OLS hedge ratio, ADF residual test, Ornstein-Uhlenbeck half-life filter (5-60 day band)',
-        'Next-open execution, dollar-neutral sizing, transaction costs, and short borrow modeling',
-        'Causal Kalman filter hedge ratio compared against static OLS under identical conventions',
-        'Strict 2014-2023 train / 2024-2025 test split with rolling within-training re-estimation',
-        'Signal lag test, execution-ordering assertions, and a deflated Sharpe ratio with trial-count disclosure'
-      ],
-      results: [
-        'Every round trip reconciles daily P&L to the cent, so any trade can be recomputed by hand',
-        "The multiple-testing correction and the lag test did more to protect the strategy's credibility than any entry threshold; results are reported against random-pair and buy-and-hold benchmarks, on a strictly held-out 2024-2025 test window"
-      ],
-      stack: ['Python', 'pandas', 'statsmodels', 'SciPy'],
-      link: 'https://github.com/ShubhamOzza/quant-pairs-trading-cointegration',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(31,92,62,.3)" stroke-width="1" stroke-dasharray="4,3"/>
-        <line x1="0" y1="50" x2="320" y2="50" stroke="rgba(181,67,47,.12)" stroke-width="1" stroke-dasharray="3,4"/>
-        <line x1="0" y1="110" x2="320" y2="110" stroke="rgba(181,67,47,.12)" stroke-width="1" stroke-dasharray="3,4"/>
-        <polygon points="0,80 15,68 30,55 50,48 65,60 80,72 95,80 110,68 125,52 140,44 158,56 172,70 188,80 205,65 222,50 238,42 252,58 268,74 280,80 295,66 310,52 320,60 320,80" fill="url(#spreadfill)" opacity="0.3"/>
-        <polyline points="0,80 15,68 30,55 50,48 65,60 80,72 95,80 110,68 125,52 140,44 158,56 172,70 188,80 205,65 222,50 238,42 252,58 268,74 280,80 295,66 310,52 320,60" fill="none" stroke="#2B7A50" stroke-width="2" stroke-linejoin="round"/>
-        <polygon points="50,55 46,63 54,63" fill="#2B7A50" opacity="0.8"/>
-        <polygon points="140,51 136,59 144,59" fill="#2B7A50" opacity="0.8"/>
-        <polygon points="30,62 26,54 34,54" fill="#B5432F" opacity="0.7"/>
-        <polygon points="125,60 121,52 129,52" fill="#B5432F" opacity="0.7"/>
-        <defs><linearGradient id="spreadfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B7A50" stop-opacity="0.5"/><stop offset="100%" stop-color="#2B7A50" stop-opacity="0"/></linearGradient></defs>
-      </svg>`
-    },
     {
       tag: "Replication",
       title: "Arbitrage-Free SVI Volatility Surfaces: Replicating Gatheral & Jacquier (2014)",
@@ -920,43 +855,6 @@
       thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none"><text x="160" y="16" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">TARCH QL LOSS BY HORIZON: 2001-08 vs FALL 2008</text><line x1="30" y1="130" x2="290" y2="130" stroke="rgba(20,30,20,.2)"/><rect x="42" y="81" width="20" height="49" fill="#2B7A50" opacity=".7"/><rect x="64" y="81" width="20" height="49" fill="#B5432F" opacity=".7"/><rect x="96" y="80" width="20" height="50" fill="#2B7A50" opacity=".7"/><rect x="118" y="76" width="20" height="54" fill="#B5432F" opacity=".7"/><rect x="150" y="78" width="20" height="52" fill="#2B7A50" opacity=".7"/><rect x="172" y="66" width="20" height="64" fill="#B5432F" opacity=".7"/><rect x="204" y="76" width="20" height="54" fill="#2B7A50" opacity=".7"/><rect x="226" y="52" width="20" height="78" fill="#B5432F" opacity=".7"/><rect x="258" y="73" width="20" height="57" fill="#2B7A50" opacity=".7"/><rect x="280" y="31" width="20" height="99" fill="#B5432F" opacity=".75"/><text x="63" y="144" font-family="IBM Plex Mono,monospace" font-size="8" fill="rgba(20,30,20,.5)" text-anchor="middle">1d</text><text x="280" y="144" font-family="IBM Plex Mono,monospace" font-size="8" fill="rgba(20,30,20,.5)" text-anchor="middle">1m</text></svg>`
     },
     {
-      tag: 'Systems',
-      title: 'Event-Driven Backtesting Framework',
-      desc: 'Most backtests fail quietly. An event-driven backtesting framework for daily equities that treats correctness as a deliverable: a typed event queue connects four components behind clean interfaces, and a full validation battery runs at the end of every backtest.',
-      problem: 'Look-ahead bias, unrealistic fills, ignored constraints, and accounting bugs can make a losing strategy look like a winner, and vectorized backtests hide exactly the mechanics that would catch this.',
-      approach: 'Built a typed event queue (MarketEvent, SignalEvent, OrderEvent, FillEvent) connecting four components behind abstract interfaces: DataHandler, Strategy, Portfolio, and ExecutionHandler. Orders rest until the next bar opens so no signal can trade on the bar that created it. Two reference strategies, an SMA(50/200) crossover and a dollar-neutral pairs strategy, are each verified against an independent implementation, and a fuzz test injects hundreds of random orders to confirm every accounting invariant holds.',
-      architecture: [
-        'Typed event queue: MarketEvent, SignalEvent, OrderEvent, FillEvent behind four component interfaces',
-        'Next-bar-open fills with slippage (bps or volume-participation), commissions, position and margin limits',
-        'SMA(50/200) crossover and dollar-neutral pairs reference strategies, each matched to an independent implementation',
-        'Structural look-ahead guard that raises immediately when a strategy requests future data',
-        'Fuzz test: hundreds of random orders across three seeds, every accounting invariant holds',
-        'Tearsheet (equity, drawdown, rolling Sharpe, exposure, per-symbol attribution) computed purely from the fill log'
-      ],
-      results: [
-        'Accounting identity (equity = cash + marked positions) holds to machine precision on all 2,609 bars; equity curve rebuilt from the fill log matches to 1e-15',
-        "Doubling slippage reduces PnL by exactly the model's prediction (0.00% relative error); every pairs trade fires both legs atomically, verified directly from the fill log"
-      ],
-      stack: ['Python', 'pandas', 'NumPy', 'Matplotlib'],
-      link: 'https://github.com/ShubhamOzza/quant-event-driven-backtesting-framework',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <rect x="10" y="60" width="60" height="40" rx="3" fill="#2B7A50" opacity="0.75"/>
-        <rect x="90" y="60" width="60" height="40" rx="3" fill="#4E9973" opacity="0.65"/>
-        <rect x="170" y="60" width="60" height="40" rx="3" fill="#4E9973" opacity="0.65"/>
-        <rect x="250" y="60" width="60" height="40" rx="3" fill="#1F5C3E" opacity="0.85"/>
-        <line x1="70" y1="80" x2="90" y2="80" stroke="rgba(20,30,20,.4)" stroke-width="1.5"/>
-        <polygon points="90,80 84,76 84,84" fill="rgba(20,30,20,.4)"/>
-        <line x1="150" y1="80" x2="170" y2="80" stroke="rgba(20,30,20,.4)" stroke-width="1.5"/>
-        <polygon points="170,80 164,76 164,84" fill="rgba(20,30,20,.4)"/>
-        <line x1="230" y1="80" x2="250" y2="80" stroke="rgba(20,30,20,.4)" stroke-width="1.5"/>
-        <polygon points="250,80 244,76 244,84" fill="rgba(20,30,20,.4)"/>
-        <text x="40" y="30" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">DATA</text>
-        <text x="120" y="30" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">STRATEGY</text>
-        <text x="200" y="30" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">PORTFOLIO</text>
-        <text x="280" y="30" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">EXEC</text>
-      </svg>`
-    },
-    {
       tag: 'Replication',
       title: 'Black-Litterman: Replicating He & Litterman (1999)',
       desc: "Rebuilt every number in the paper's seven-country example from its two input tables, then ran the model monthly on seven country ETFs from April 2001 to September 2026 with a momentum view.",
@@ -972,76 +870,6 @@
         <rect x="184" y="89" width="22" height="2" fill="#2B7A50"/>
         <rect x="220" y="90" width="22" height="42" fill="#B5432F" opacity="0.7"/>
         <rect x="256" y="89" width="22" height="2" fill="#2B7A50"/>
-      </svg>`
-    },
-    {
-      tag: 'Fixed Income',
-      title: 'Yield Curve Bootstrapping & Bond Analytics',
-      desc: 'A production-style fixed income analytics engine that turns a raw panel of Treasury par yields into a fully validated zero curve and a complete bond risk toolkit, tested across the ZIRP era and the 2022-2023 hiking cycle where naive curve code breaks.',
-      problem: 'Curve construction is a bias-variance problem: exact-fitting interpolators guarantee repricing but transmit kinks, while parametric models smooth but can underfit complex days. A plain cubic spline in this project produced a genuine negative forward rate, a textbook arbitrage artifact, under a sparse-tenor stress test.',
-      approach: 'Bootstrapped zero-coupon discount factors from par yields with a fixed-point iteration that guarantees every input par bond reprices to par, interpolated with monotone-preserving PCHIP cubics, and fit Nelson-Siegel and Svensson curves daily across 20 years of data. Priced a bond ladder, computed duration, convexity, DV01, and key-rate durations, and decomposed returns into carry and roll-down across curve regimes.',
-      architecture: [
-        'Fixed-point bootstrap: every input par bond reprices to par, verified to 1e-12',
-        'Monotone-preserving PCHIP interpolation on log discount factors, compared directly against oscillating plain cubic splines',
-        'Nelson-Siegel and Svensson fits refit daily across all 5,474 business days, not just a single snapshot',
-        'Duration, convexity, DV01, and key-rate durations verified analytic-vs-bumped and summed to total duration',
-        'Monthly carry and roll-down decomposition for the 10Y across curve regimes',
-        'Eleven-point validation battery: repricing, monotonicity, Greek convergence, factor correlation, held-out-tenor cross-check'
-      ],
-      results: [
-        'Nelson-Siegel beta0 and -beta1 tracked the observed level and 10Y-2Y slope at <strong>0.97</strong> and <strong>0.95</strong> correlation across 20 years, through the ZIRP era and the 2022-2023 hiking cycle',
-        'A plain cubic spline produced a <strong>-1.63%</strong> negative forward rate under a sparse-tenor stress case; PCHIP stayed shape-preserving at 0.00%'
-      ],
-      stack: ['Python', 'NumPy', 'SciPy', 'pandas'],
-      link: 'https://github.com/ShubhamOzza/quant-yield-curve-bond-analytics',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <line x1="0" y1="120" x2="320" y2="120" stroke="rgba(20,30,20,.08)" stroke-width="1"/>
-        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(20,30,20,.06)" stroke-width="1"/>
-        <line x1="0" y1="40" x2="320" y2="40" stroke="rgba(20,30,20,.06)" stroke-width="1"/>
-        <polyline points="0,120 40,95 80,78 130,64 180,54 230,46 280,40 320,36" fill="none" stroke="#2B7A50" stroke-width="2.5" stroke-linejoin="round"/>
-        <polyline points="0,60 40,55 80,58 130,66 180,74 230,80 280,84 320,86" fill="none" stroke="rgba(181,67,47,.55)" stroke-width="2" stroke-dasharray="4,3"/>
-        <circle cx="320" cy="36" r="3.5" fill="#2B7A50"/>
-        <circle cx="320" cy="86" r="3.5" fill="#B5432F"/>
-      </svg>`
-    },
-    {
-      tag: 'Options',
-      title: 'Delta-Hedging Simulation & PnL Attribution',
-      desc: 'Where does the PnL of a hedged option book actually come from? A complete simulation and attribution framework that prices European straddles, runs a self-financing discrete delta hedge, and decomposes every hedging period into theta, gamma, vega, and delta-mismatch PnL.',
-      problem: 'A delta-hedged book is a pure bet on realized versus implied variance, but that relationship is easy to state and easy to get wrong in code, especially sign conventions on theta and gamma that can silently flip the whole story.',
-      approach: 'Simulated thousands of geometric Brownian motion paths to confirm the core replication identity (hedged PnL near zero when realized vol equals implied vol), then quantified how mean PnL responds to the realized-implied variance gap and how PnL dispersion falls as hedging frequency increases. Extended to a real-data workflow replaying rolling one-month ATM straddles on five years of SPY prices, delta-hedged daily, regressing episode PnL on the variance risk premium.',
-      architecture: [
-        'Self-financing discrete delta hedge with explicit cash accounting and transaction costs',
-        'Daily PnL decomposition into theta, gamma, vega, and delta-mismatch, reconciling to the total at machine precision',
-        'Monte Carlo vol-mismatch study: realized vol at 15%/20%/25% against 20% implied',
-        'Hedging-frequency study: PnL dispersion versus rebalancing interval, connected to the sqrt-of-interval scaling law',
-        'Transaction-cost breakeven frequency identifying where hedging more often destroys the volatility edge',
-        'Real-data study: 1,215 rolling one-month ATM SPY straddle episodes, 2020-2025, regressed against the realized variance risk premium'
-      ],
-      results: [
-        'Mean hedged PnL moved monotonically from <strong>+2.3 to -2.3</strong> currency units as realized vol moved from 10% to 30% against a 20% implied, exactly as the variance-risk theory predicts',
-        'On real SPY data, episode PnL regressed against the variance risk premium with slope <strong>36.4</strong>, R-squared <strong>0.42</strong>, p below 1e-140, across 1,215 episodes'
-      ],
-      stack: ['Python', 'NumPy', 'SciPy', 'pandas'],
-      link: 'https://github.com/ShubhamOzza/quant-delta-hedging-pnl-attribution',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(20,30,20,.1)" stroke-width="1"/>
-        <rect x="14" y="40" width="18" height="40" fill="#4E9973" opacity="0.7"/>
-        <rect x="14" y="80" width="18" height="34" fill="#B5432F" opacity="0.6"/>
-        <rect x="50" y="55" width="18" height="25" fill="#4E9973" opacity="0.7"/>
-        <rect x="50" y="80" width="18" height="22" fill="#B5432F" opacity="0.6"/>
-        <rect x="86" y="30" width="18" height="50" fill="#4E9973" opacity="0.7"/>
-        <rect x="86" y="80" width="18" height="46" fill="#B5432F" opacity="0.6"/>
-        <rect x="122" y="60" width="18" height="20" fill="#4E9973" opacity="0.7"/>
-        <rect x="122" y="80" width="18" height="18" fill="#B5432F" opacity="0.6"/>
-        <rect x="158" y="45" width="18" height="35" fill="#4E9973" opacity="0.7"/>
-        <rect x="158" y="80" width="18" height="32" fill="#B5432F" opacity="0.6"/>
-        <rect x="194" y="65" width="18" height="15" fill="#4E9973" opacity="0.7"/>
-        <rect x="194" y="80" width="18" height="14" fill="#B5432F" opacity="0.6"/>
-        <rect x="230" y="50" width="18" height="30" fill="#4E9973" opacity="0.7"/>
-        <rect x="230" y="80" width="18" height="28" fill="#B5432F" opacity="0.6"/>
-        <polyline points="23,80 59,80 95,80 131,80 167,80 203,80 239,80" fill="none" stroke="#1F5C3E" stroke-width="1.5" stroke-dasharray="2,2"/>
-        <circle cx="278" cy="78" r="4" fill="#1F5C3E"/>
       </svg>`
     },
     {
