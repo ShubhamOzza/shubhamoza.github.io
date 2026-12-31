@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Does a Simple Trend Rule Still Work? Replicating Time Series Momentum (2012)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Moskowitz, T. J., Ooi, Y. H. and Pedersen, L. H. (2012), &quot;Time series momentum&quot;, Journal of Financial Economics 104(2), 228-250. An…">
+<meta property="og:title" content="Does a Simple Trend Rule Still Work? Replicating Time Series Momentum (2012)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Moskowitz, T. J., Ooi, Y. H. and Pedersen, L. H. (2012), &quot;Time series momentum&quot;, Journal of Financial Economics 104(2), 228-250. An…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">Does a Simple Trend Rule Still Work? Replicating Time Series Momentum (2012)</div><a class="repo" href="https://github.com/ShubhamOzza/time-series-momentum-moskowitz-ooi-pedersen-2012" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=464d47ec">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="Does-a-simple-trend-rule-still-work?-Replicating-Moskowitz,-Ooi-and-Pedersen-(2012)-on-time-series-momentum">Does a simple trend rule still work? Replicating Moskowitz, Ooi and Pedersen (2012) on time series momentum<a class="anchor-link" href="#Does-a-simple-trend-rule-still-work?-Replicating-Moskowitz,-Ooi-and-Pedersen-(2012)-on-time-series-momentum">¶</a></h1><p>Replication of Moskowitz, T. J., Ooi, Y. H. and Pedersen, L. H. (2012), "Time series momentum", Journal of Financial
+Economics 104(2), 228-250. An independent project for my portfolio; the idea came from a post of quant project ideas
+that listed trend following across asset classes.</p>
+<p>Short version. The rule is simple: each month, for each market, go long if its excess return over the past 12 months
+was positive and short if it was negative, and size the bet so every market carries the same volatility. Across 58
+futures markets from 1985 to 2009, the paper finds this earned a Sharpe ratio above one, loaded on cross-sectional
+momentum but little else, and made its best returns in the biggest market moves. I checked the portfolio-level
+results on AQR's published version of the authors' factor, rebuilt the strategy from scratch on
+34 ETFs, and looked at what happened after the paper's sample ended.</p>
+<p>Main results. Over 1985-2009, AQR's factor reproduces the paper: volatility 11.9%, Sharpe
+1.41, a monthly alpha of 1.22% against the paper's
+1.58%, and the smile. My ETF rebuild moves with AQR's factor (correlation
+0.83) and earns almost the same Sharpe ratio over the same months. After 2009, the factor's
+Sharpe ratio falls to 0.40, its alpha is no longer significant and the smile is gone.
+13 of my 14 pre-registered claims hold; section 9 covers the one that does not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=870d1dbc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>tsmom</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any return
+was computed. <code>paper/targets.json</code> holds the numbers taken from the paper with page references, and
+<code>reports/results.json</code> what the run produced. Data are downloaded on first use and kept out of the repository.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b25481c1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsmom</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span><span class="p">,</span> <span class="n">strategy</span> <span class="k">as</span> <span class="n">S</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsmom.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6cd351a2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>For instrument s, month t, with r the excess return and sigma the ex-ante volatility:</p>
+<pre><code>sigma_t^2 = 261 x EWMA of squared daily excess returns, centre of mass 60 days          # eq. (1), p.233
+Fig. 1:   r_t / sigma_t-1 = a + b_h r_t-h / sigma_t-h-1 + e   (and with sign(r_t-h)),   # eqs. (2)-(3)
+          pooled over instruments, t-stats clustered by month, h = 1..60
+TSMOM_s,t+1 = sign(r_t-12,t) x 0.40 / sigma_t x r_t,t+1                                    # eq. (5), p.237
+TSMOM_t+1   = average of TSMOM_s,t+1 over the instruments available at t                    # the factor
+(k, h) strategies: signal over k months, held h months, average of the h live portfolios  # Table 2
+alpha: regress the strategy on MSCI World, a bond index, GSCI, SMB, HML, UMD               # eq. (4)
+</code></pre>
+<p>The volatility at the end of month t - 1 sizes the position held in month t, so nothing in a position comes from
+the month it earns.</p>
+<p>Paper against this replication:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markets</td>
+<td>58 futures and forwards, 24 commodities, 9 equity indices, 13 bonds, 12 currency pairs</td>
+<td>Portfolio level: AQR's updated factor from the same method. Rebuild: 34 ETFs</td>
+</tr>
+<tr>
+<td>Sample</td>
+<td>1985 to 2009</td>
+<td>AQR factor 1985-01 to 2026-05; ETFs from each fund's launch to 2025-12</td>
+</tr>
+<tr>
+<td>Volatility</td>
+<td>EWMA, centre of mass 60 days</td>
+<td>Same, on daily total returns from yfinance minus the daily T-bill rate</td>
+</tr>
+<tr>
+<td>Market factor</td>
+<td>MSCI World</td>
+<td>US market excess return from Kenneth French (MSCI World is not free)</td>
+</tr>
+<tr>
+<td>Bond and commodity factors</td>
+<td>Barclays Aggregate, S&amp;P GSCI</td>
+<td>AGG and GSG ETFs (Table 2 only; Table 3 Panel A does not use them)</td>
+</tr>
+<tr>
+<td>SMB, HML, UMD</td>
+<td>Kenneth French, US</td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices that are mine, with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ETF universe</td>
+<td>The paper's nine equity indices by country fund, US Treasury funds plus an international bond fund, six currency trusts, fourteen commodity funds</td>
+<td>Closest public match to Table 1's markets with daily total returns</td>
+</tr>
+<tr>
+<td>Portfolio start</td>
+<td>First month with two funds with a signal in every asset class (2007-07)</td>
+<td>Before that the "diversified" portfolio would be equities only</td>
+</tr>
+<tr>
+<td>Excess return</td>
+<td>Monthly total return minus the French T-bill return</td>
+<td>Futures returns in the paper are excess returns by construction</td>
+</tr>
+<tr>
+<td>Quarterly returns</td>
+<td>Sum of the three monthly returns</td>
+<td>The paper's quarterly alpha is about three times its monthly one</td>
+</tr>
+<tr>
+<td>(k, h) sizing</td>
+<td>Every live portfolio sized by last month's volatility</td>
+<td>The text says positions are resized each month</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ba85af9a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-data">2. The data<a class="anchor-link" href="#2.-The-data">¶</a></h2><p>Three sources: AQR's monthly TSMOM factors (all assets and one per asset class), Kenneth French's monthly factors and
+daily risk-free rate, and daily adjusted closes for the ETFs. The cell profiles them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f3b5b81">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">A</span><span class="p">,</span> <span class="n">F</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">aqr</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span> <span class="n">data</span><span class="o">.</span><span class="n">french_monthly</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="n">px</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AQR factors:"</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"to"</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="nb">list</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"French factors:"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"to"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="nb">list</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">first_valid_index</span><span class="p">())</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">date</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>AQR factors: 1985-01 to 2026-05 ['ALL', 'CM', 'EQ', 'FI', 'FX']
+French factors: 1926-07 to 2026-10 ['MKT', 'SMB', 'HML', 'RF', 'UMD']
+SPY     1993-01-29
+EWG     1996-03-18
+EWU     1996-03-18
+EWQ     1996-03-18
+EWA     1996-03-18
+EWP     1996-03-18
+EWI     1996-03-18
+EWJ     1996-03-18
+EWN     1996-03-18
+TLT     2002-07-30
+SHY     2002-07-30
+IEF     2002-07-30
+AGG     2003-09-29
+GLD     2004-11-18
+FXE     2005-12-12
+USO     2006-04-10
+SLV     2006-04-28
+FXF     2006-06-26
+FXC     2006-06-26
+FXA     2006-06-26
+FXB     2006-06-26
+GSG     2006-07-21
+DBB     2007-01-05
+DBA     2007-01-05
+IEI     2007-01-11
+FXY     2007-02-13
+UNG     2007-04-18
+BWX     2007-10-11
+UGA     2008-02-28
+PALL    2010-01-08
+PPLT    2010-01-08
+BNO     2010-06-02
+CORN    2010-06-09
+WEAT    2011-09-19
+SOYB    2011-09-19
+CPER    2011-11-15
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1bcc626f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The ETFs arrive in waves. The equity country funds date from 1996, the Treasury funds from 2002, gold from 2004,
+the currency trusts from 2005-07 and most commodity funds from 2007-11. So the rebuilt portfolio can only start in
+2007-07, which is close to the end of the paper's sample: it is mostly a test on new data. At the start it
+holds 3 commodity, 9 equity,
+3 bond and 5 currency funds, and by the end all
+34.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e4fbf034">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-The-paper's-portfolio,-from-AQR's-factor">3. The paper's portfolio, from AQR's factor<a class="anchor-link" href="#3.-The-paper's-portfolio,-from-AQR's-factor">¶</a></h2><p>AQR publishes an updated, extended version of the paper's TSMOM factor. Over the paper's months it should look like
+the paper's portfolio, so I start with the two numbers the paper quotes for it: about 12% volatility (p.237) and a
+Sharpe ratio above one (p.229).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c2c9d6a3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"samples"</span><span class="p">][</span><span class="s2">"paper"</span><span class="p">]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"ALL"</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p0</span><span class="p">:</span><span class="n">p1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p0</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">p1</span><span class="si">}</span><span class="s2">: mean </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">12</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> a year, volatility </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, Sharpe </span><span class="si">{</span><span class="n">S</span><span class="o">.</span><span class="n">sharpe</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"aqr_perf"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>1985-01 to 2009-12: mean 16.8% a year, volatility 11.9%, Sharpe 1.41
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>AQR factor</th>
+<th>Return 1985-2009</th>
+<th>Vol</th>
+<th>Sharpe</th>
+<th>Return 2010-2026</th>
+<th>Vol</th>
+<th>Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>All assets</td>
+<td>16.8%</td>
+<td>11.9%</td>
+<td>1.41</td>
+<td>5.3%</td>
+<td>13.1%</td>
+<td>0.40</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Commodities</td>
+<td>14.1%</td>
+<td>13.9%</td>
+<td>1.01</td>
+<td>2.9%</td>
+<td>16.1%</td>
+<td>0.18</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Equities</td>
+<td>23.4%</td>
+<td>28.2%</td>
+<td>0.83</td>
+<td>2.3%</td>
+<td>26.3%</td>
+<td>0.09</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Bonds</td>
+<td>20.9%</td>
+<td>29.7%</td>
+<td>0.71</td>
+<td>13.3%</td>
+<td>29.2%</td>
+<td>0.45</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Currencies</td>
+<td>14.5%</td>
+<td>18.4%</td>
+<td>0.78</td>
+<td>3.4%</td>
+<td>18.1%</td>
+<td>0.19</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=836c8ccf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Volatility is 11.9% and the Sharpe ratio 1.41, so both
+claims pass. Every asset class earned a positive Sharpe ratio on its own, from 0.71 for
+bonds to 1.01 for commodities. The diversified factor beats every one of them because the
+class factors barely move together: their pairwise correlations run from 0.04 to
+0.22. The right-hand columns show the same factor after the paper; section 8 comes
+back to them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=99e2b309">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-Table-3:-what-the-factor-is-exposed-to">4. Table 3: what the factor is exposed to<a class="anchor-link" href="#4.-Table-3:-what-the-factor-is-exposed-to">¶</a></h2><p>Panel A regresses the factor on the market and the three US Fama-French factors. The paper finds a large intercept,
+a positive loading on UMD (cross-sectional momentum, the closest relative) and not much else. Coefficients first,
+t-statistics in brackets.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c47aec8e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Frequency</th>
+<th>Source</th>
+<th>Market</th>
+<th>SMB</th>
+<th>HML</th>
+<th>UMD</th>
+<th>Alpha</th>
+<th>R2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>monthly</td>
+<td>paper</td>
+<td>0.09 (1.89)</td>
+<td>-0.05 (-0.84)</td>
+<td>-0.01 (-0.21)</td>
+<td>0.28 (6.78)</td>
+<td>1.58% (7.99)</td>
+<td>14%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>monthly</td>
+<td>mine 1985-2009</td>
+<td>0.05 (1.17)</td>
+<td>-0.04 (-0.73)</td>
+<td>-0.03 (-0.48)</td>
+<td>0.26 (6.73)</td>
+<td>1.22% (6.37)</td>
+<td>14%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>monthly</td>
+<td>mine 2010-2026</td>
+<td>-0.02 (-0.41)</td>
+<td>-0.09 (-0.92)</td>
+<td>0.05 (0.61)</td>
+<td>0.51 (7.14)</td>
+<td>0.30% (1.22)</td>
+<td>25%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>quarterly</td>
+<td>paper</td>
+<td>0.07 (1.00)</td>
+<td>-0.18 (-1.44)</td>
+<td>0.01 (0.11)</td>
+<td>0.32 (4.44)</td>
+<td>4.75% (7.73)</td>
+<td>23%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>quarterly</td>
+<td>mine 1985-2009</td>
+<td>0.03 (0.37)</td>
+<td>-0.16 (-1.31)</td>
+<td>0.02 (0.24)</td>
+<td>0.32 (4.49)</td>
+<td>3.57% (5.87)</td>
+<td>24%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>quarterly</td>
+<td>mine 2010-2026</td>
+<td>-0.08 (-0.73)</td>
+<td>-0.02 (-0.08)</td>
+<td>-0.04 (-0.37)</td>
+<td>0.41 (2.87)</td>
+<td>1.18% (1.41)</td>
+<td>19%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6d889bc3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Over 1985-2009 the monthly alpha is 1.22% (t =
+6.37) against the paper's 1.58%
+(t = 7.99). The UMD loading is 0.26
+(t = 6.73) against 0.28, and the market
+loading 0.05. The three Table 3 claims pass. My alpha is a little lower. Two
+differences could explain it: my market factor is the US market rather than MSCI World, and AQR's factor is an updated
+series rather than the paper's file.</p>
+<p>After 2009 the alpha drops to 0.30% a month with a t-statistic of
+1.22, and the UMD loading rises to 0.51, so more of
+the factor's return after the paper moves with cross-sectional momentum.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dba2757f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-The-smile">5. The smile<a class="anchor-link" href="#5.-The-smile">¶</a></h2><p>The paper's Panel C regresses quarterly TSMOM returns on the market return and its square. A positive square term
+means the strategy earns most when the market moves a lot in either direction, like a long straddle.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f374e590">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"smile"</span><span class="p">));</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_smile.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Source</th>
+<th>Market</th>
+<th>Market squared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>paper, quarterly</td>
+<td>-0.01 (-0.17)</td>
+<td>1.99 (3.88)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>mine 1985-2009 (AQR factor)</td>
+<td>-0.06 (-0.86)</td>
+<td>1.69 (3.24)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>mine 2010-2026 (AQR factor)</td>
+<td>-0.19 (-1.92)</td>
+<td>-0.49 (-0.61)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>my ETF rebuild</td>
+<td>-0.27 (-2.67)</td>
+<td>0.50 (0.65)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-01.webp" width="952" height="645" alt="Figure 1 from the section &quot;5. The smile&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d47d6425">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Over 1985-2009 the square term has a t-statistic of 3.24 (paper
+3.88) and the market term -0.86 (paper
+-0.17), so the smile claim passes. After 2009 the square term's t-statistic is
+-0.61: the orange curve in the figure is flat. The factor still gained in the two worst
+market quarters after 2009 (early 2020 and mid 2022), but it lost in the two best, mid and late 2020, the rebound after the
+crash.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fda0f292">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-The-rebuild:-volatility,-signals-and-the-12-month-strategy">6. The rebuild: volatility, signals and the 12-month strategy<a class="anchor-link" href="#6.-The-rebuild:-volatility,-signals-and-the-12-month-strategy">¶</a></h2><p>Now the strategy from scratch on ETFs. The cell computes each fund's ex-ante volatility from daily excess returns,
+the monthly excess returns, and the 12-month TSMOM return of every fund, then the equal-weighted portfolio.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e1074f8f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">u</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"universe"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span>
+<span class="n">univ</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"commodity"</span><span class="p">,</span> <span class="s2">"equity"</span><span class="p">,</span> <span class="s2">"bond"</span><span class="p">,</span> <span class="s2">"currency"</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">u</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span>
+<span class="n">rd</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">daily_excess</span><span class="p">(</span><span class="n">px</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">french_daily_rf</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
+<span class="n">vol</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">ex_ante_vol</span><span class="p">(</span><span class="n">rd</span><span class="p">,</span> <span class="n">m</span><span class="p">[</span><span class="s2">"vol_com_days"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"annualize"</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"min_vol_days"</span><span class="p">])</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">monthly_excess</span><span class="p">(</span><span class="n">px</span><span class="p">,</span> <span class="n">F</span><span class="p">[</span><span class="s2">"RF"</span><span class="p">])</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"samples"</span><span class="p">][</span><span class="s2">"etf_end"</span><span class="p">]]</span>
+<span class="n">inst</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">tsmom_kh</span><span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="n">univ</span><span class="p">],</span> <span class="n">vol</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">)[</span><span class="n">univ</span><span class="p">],</span> <span class="n">m</span><span class="p">[</span><span class="s2">"lookback"</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="p">[</span><span class="s2">"position_vol"</span><span class="p">])</span>
+<span class="n">div</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">diversified</span><span class="p">(</span><span class="n">inst</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">res</span><span class="p">[</span><span class="s2">"etf"</span><span class="p">][</span><span class="s2">"start"</span><span class="p">]:])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vol</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">index</span><span class="p">)[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"FXE"</span><span class="p">,</span> <span class="s2">"USO"</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"diversified: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">div</span><span class="o">.</span><span class="n">dropna</span><span class="p">())</span><span class="si">}</span><span class="s2"> months, Sharpe </span><span class="si">{</span><span class="n">S</span><span class="o">.</span><span class="n">sharpe</span><span class="p">(</span><span class="n">div</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"etf_perf"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>        SPY    TLT    FXE    USO
+mean  0.169  0.138  0.085  0.340
+min   0.063  0.065  0.041  0.130
+max   0.605  0.344  0.195  1.069
+diversified: 222 months, Sharpe 0.35
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Portfolio</th>
+<th>Return</th>
+<th>Vol</th>
+<th>Sharpe</th>
+<th>Corr with AQR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>All ETFs</td>
+<td>5.6%</td>
+<td>16.2%</td>
+<td>0.35</td>
+<td>0.83</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Commodity</td>
+<td>8.3%</td>
+<td>19.2%</td>
+<td>0.43</td>
+<td>0.86</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Equity</td>
+<td>2.7%</td>
+<td>27.1%</td>
+<td>0.10</td>
+<td>0.72</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Bond</td>
+<td>10.2%</td>
+<td>32.1%</td>
+<td>0.32</td>
+<td>0.83</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Currency</td>
+<td>1.4%</td>
+<td>25.1%</td>
+<td>0.05</td>
+<td>0.75</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=63f6be0d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Ex-ante volatilities run from well under 1% for short Treasuries at their calmest to over 100% for oil in 2020, which is why every position is scaled to the same 40%. The diversified
+ETF portfolio earns 5.6% a year with 16.2% volatility, a Sharpe ratio of
+0.35. AQR's factor over the same months has a Sharpe ratio of
+0.35, and the two correlate at 0.83, so the correlation claim
+passes. The asset-class portfolios correlate 0.72 to 0.86
+with AQR's matching class factors. So the rebuild copies the strategy well, and its low Sharpe ratio reflects the
+period it covers.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b1d06006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_cumulative.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-02.webp" width="1226" height="567" alt="Figure 2 from the section &quot;6. The rebuild: volatility, signals and the 12-month strategy&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a6e408d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The AQR line rises steadily through the paper's sample and goes mostly sideways after it, with a spike in 2008 and
+a good 2014 and 2022. My ETF version, started at AQR's level, follows the same path.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9dc3519e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-Fig.-1-and-Table-2-on-the-ETFs">7. Fig. 1 and Table 2 on the ETFs<a class="anchor-link" href="#7.-Fig.-1-and-Table-2-on-the-ETFs">¶</a></h2><p>Fig. 1 asks whether a month's return is predicted by the return h months earlier, pooled across funds, for h = 1 to
+60. Each fund uses its whole history here, so the equity funds reach back to 1996.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=69549c3d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_lag_regressions.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-03.webp" width="1344" height="546" alt="Figure 3 from the section &quot;7. Fig. 1 and Table 2 on the ETFs&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5cc169e4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The pattern has the paper's shape and little of its strength. In the sign regression 10
+of the first 12 lags are positive (the claim needs 9) and 52% of lags 13 to 60 are
+negative (the claim needs more than half), so both pass. But 0 of the first 12 lags is
+significant at 5%, where the paper has 9. With about 34 funds and up to 30 years each,
+against 58 markets over 25 years, there is far less data, and most of it comes from a weaker period.</p>
+<p>Table 2 does the same for whole strategies: each cell is the t-statistic of the six-factor alpha for look-back k and
+holding period h. Mine first, the paper's Panel A in brackets.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=274d5abd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"table2_all"</span><span class="p">));</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_table2_grid.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Look-back</th>
+<th>h=1</th>
+<th>h=3</th>
+<th>h=6</th>
+<th>h=9</th>
+<th>h=12</th>
+<th>h=24</th>
+<th>h=36</th>
+<th>h=48</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1</td>
+<td>1.16 (4.34)</td>
+<td>1.31 (4.68)</td>
+<td>1.27 (3.83)</td>
+<td>1.26 (4.29)</td>
+<td>0.92 (5.12)</td>
+<td>-0.34 (3.02)</td>
+<td>-1.71 (2.74)</td>
+<td>-1.59 (1.90)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>3</td>
+<td>2.04 (5.35)</td>
+<td>1.56 (4.42)</td>
+<td>1.26 (3.54)</td>
+<td>1.00 (4.73)</td>
+<td>0.35 (4.50)</td>
+<td>-0.83 (2.60)</td>
+<td>-2.09 (1.97)</td>
+<td>-1.68 (1.52)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>6</td>
+<td>2.34 (5.03)</td>
+<td>2.01 (4.54)</td>
+<td>1.53 (4.93)</td>
+<td>0.67 (5.32)</td>
+<td>0.32 (4.43)</td>
+<td>-1.22 (2.79)</td>
+<td>-2.41 (1.89)</td>
+<td>-1.76 (1.42)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>9</td>
+<td>2.23 (6.06)</td>
+<td>1.80 (6.13)</td>
+<td>0.65 (5.78)</td>
+<td>0.36 (5.07)</td>
+<td>0.33 (4.10)</td>
+<td>-1.52 (2.57)</td>
+<td>-2.34 (1.45)</td>
+<td>-1.93 (1.19)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>12</td>
+<td>1.53 (6.61)</td>
+<td>0.82 (5.60)</td>
+<td>0.66 (4.44)</td>
+<td>0.54 (3.69)</td>
+<td>0.23 (2.85)</td>
+<td>-1.82 (1.68)</td>
+<td>-2.24 (0.66)</td>
+<td>-1.94 (0.46)</td>
+</tr>
+<tr>
+<th>5</th>
+<td>24</td>
+<td>0.64 (3.95)</td>
+<td>-0.43 (3.19)</td>
+<td>-1.40 (2.44)</td>
+<td>-2.02 (1.95)</td>
+<td>-2.52 (1.50)</td>
+<td>-2.54 (0.20)</td>
+<td>-2.32 (-0.09)</td>
+<td>-2.22 (-0.33)</td>
+</tr>
+<tr>
+<th>6</th>
+<td>36</td>
+<td>-1.48 (2.70)</td>
+<td>-1.50 (2.20)</td>
+<td>-2.14 (1.44)</td>
+<td>-2.24 (0.96)</td>
+<td>-1.94 (0.62)</td>
+<td>-1.71 (0.28)</td>
+<td>-1.49 (0.07)</td>
+<td>-2.02 (0.20)</td>
+</tr>
+<tr>
+<th>7</th>
+<td>48</td>
+<td>-0.56 (1.84)</td>
+<td>-0.79 (1.55)</td>
+<td>-1.10 (1.16)</td>
+<td>-1.29 (1.00)</td>
+<td>-1.28 (0.86)</td>
+<td>-1.38 (0.38)</td>
+<td>-1.90 (0.46)</td>
+<td>-1.72 (0.74)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-04.webp" width="1340" height="707" alt="Figure 4 from the section &quot;7. Fig. 1 and Table 2 on the ETFs&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ff2fba50">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Every cell with k and h up to 12 months is positive, so the grid claim passes, and as in the paper the t-statistics
+fade and turn negative at long holding periods. On average the t-statistics are 23% of the paper's. The 12-month strategy, the
+paper's headline cell, has a t-statistic of 1.53 against
+6.61, below the 2 I registered, so this claim fails. With a one-month holding period, the
+3, 6 and 9-month look-backs did better on these years than the 12-month rule.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a087efc4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_instruments.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-05.webp" width="1362" height="575" alt="Figure 5 from the section &quot;7. Fig. 1 and Table 2 on the ETFs&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6513de30">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>88% of the funds have a positive 12-month TSMOM Sharpe ratio over their own
+history, which passes my 80% bar but falls short of the paper's every-one-of-58. The losers are the international bond
+fund, the Swiss franc and sterling trusts, and platinum.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6a99eb7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-After-the-paper">8. After the paper<a class="anchor-link" href="#8.-After-the-paper">¶</a></h2><p>The paper's sample ends in 2009. AQR's factor runs to 2026-05, so the cleanest out-of-sample test is
+that series from 2010-01.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1cee778c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_rolling_sharpe.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/time-series-momentum-moskowitz-ooi-pedersen-2012/fig-06.webp" width="1238" height="517" alt="Figure 6 from the section &quot;8. After the paper&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=455a7108">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The factor still made money: 5.3% a year, so the positive-return claim passes. But its
+Sharpe ratio fell from 1.41 to 0.40, and the rolling Sharpe
+ratio spent 2018 to 2021 near or below zero before 2022, when rising inflation and rates produced long trends, gave it
+a strong year. Bonds held up best
+(0.45); equities fell to 0.09. Both after-the-paper claims
+(positive, but lower) pass. Part of the drop is what happens to most published anomalies, and part may be the period:
+with rates pinned near zero for years and markets reversing quickly after shocks, there were fewer long trends to
+follow.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8cd1d24e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Re-evaluation">9. Re-evaluation<a class="anchor-link" href="#9.-Re-evaluation">¶</a></h2><h3 id="Claims">Claims<a class="anchor-link" href="#Claims">¶</a></h3><p>Each claim is scored as registered.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=47b748bc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>AQR factor 1985-2009: volatility within 2 poin...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>AQR factor 1985-2009: Sharpe ratio above 1</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Table 3: monthly alpha within 0.5% of 1.58%, t...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Table 3: positive, significant UMD loading</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Table 3: market loading below 0.25 in size</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Smile: market squared positive with t above 2,...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>6</th>
+<td>ETFs, Fig. 1: at least 9 of lags 1-12 positive</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>7</th>
+<td>ETFs, Fig. 1: most of lags 13-60 negative</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>ETFs: 12-month TSMOM six-factor alpha t above 2</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>9</th>
+<td>ETFs, Table 2: at least 80% of alphas positive...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>ETFs, Fig. 2: at least 80% of funds with a pos...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>11</th>
+<td>ETF TSMOM correlates at least 0.5 with AQR's f...</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>12</th>
+<td>AQR factor 2010-2026: positive average return</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>AQR factor 2010-2026: Sharpe below 1985-2009</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a29ed26">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-replicates">What replicates<a class="anchor-link" href="#What-replicates">¶</a></h3><p>The paper's portfolio-level results, on AQR's version of the factor: the volatility, a Sharpe ratio above one, the
+Table 3 alpha, UMD and market loadings, and the smile. On my own ETF rebuild, the shape of Fig. 1 and of Table 2 (positive
+for short and medium horizons, fading at long ones), most funds with a positive Sharpe ratio, and a close match to AQR's
+factor over the same months.</p>
+<h3 id="What-does-not,-and-why,-most-likely-cause-first">What does not, and why, most likely cause first<a class="anchor-link" href="#What-does-not,-and-why,-most-likely-cause-first">¶</a></h3><ol>
+<li>The 12-month strategy's alpha on the ETFs is not significant (t = 1.53). The likeliest cause is
+the period: AQR's own factor has the same Sharpe ratio over these months, and it is the authors' method on futures. Less
+data matters too: 222 months with 20 to 34 funds, against
+300 months with up to 58 markets.</li>
+<li>None of the Fig. 1 lags is significant on the ETFs, for the same two reasons.</li>
+</ol>
+<h3 id="What-I-got-wrong">What I got wrong<a class="anchor-link" href="#What-I-got-wrong">¶</a></h3><p>I set the ETF alpha bar from the paper's Table 2 without checking how much of my sample came after the paper. A rebuild
+that starts in 2007-07 is mostly a post-publication test, and I should have expected post-publication
+numbers there.</p>
+<h3 id="Against-my-proposal">Against my proposal<a class="anchor-link" href="#Against-my-proposal">¶</a></h3><p>The proposal called the rebuild a test of the method on new data more than a replication of numbers, and that is what it
+turned out to be. It did not anticipate that AQR's factor and my ETFs would agree as closely as they do, which makes the
+ETF result easier to read.</p>
+<h3 id="Changes-after-pre-registration">Changes after pre-registration<a class="anchor-link" href="#Changes-after-pre-registration">¶</a></h3><p>None after the first run. Two gaps in the registration (when the ETF portfolio starts, and how the (k, h) portfolios are
+sized) were filled in config.yaml before the first run and are recorded in HISTORY.md.</p>
+<h3 id="If-I-took-this-further">If I took this further<a class="anchor-link" href="#If-I-took-this-further">¶</a></h3><p>Continuous futures data (for example from a broker or a paid vendor) would remove the ETF roll and fee drag and add the
+markets ETFs do not cover. Transaction costs, which the paper leaves out, would lower every number here; Hurst, Ooi and
+Pedersen (2017) estimate them for a century of trend following.</p>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><p>AQR's factor is an updated series, so it can differ from the paper's file. The market factor is the US market. Commodity
+ETFs carry their own roll schedules and fees, and some (USO, UNG) lost heavily to contango. Results are before costs.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e096bc1a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Wrap-up">10. Wrap up<a class="anchor-link" href="#10.-Wrap-up">¶</a></h2><p>Does a simple trend rule still work? It did what the paper says over 1985-2009: AQR's version of the factor reproduces
+the Sharpe ratio above one, the alpha, the UMD loading and the straddle-like smile. Since then it has worked much less
+well. The same factor's Sharpe ratio after 2009 is 0.40, its alpha is not significant, and a
+rebuild on 34 ETFs from 2007-07 gives the same answer. The rule still earns a
+positive return and still pays off in long trends like 2022, but the paper's results do not describe the years after it.</p>
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Moskowitz, T. J., Ooi, Y. H. and Pedersen, L. H. (2012). Time series momentum. Journal of Financial Economics
+104(2), 228-250.</li>
+<li>AQR Capital Management. Time Series Momentum: Factors, Monthly. AQR data library.</li>
+<li>Fama, E. F. and French, K. R. (1993). Common risk factors in the returns on stocks and bonds. Journal of Financial
+Economics 33(1), 3-56. Factors from Kenneth French's data library.</li>
+<li>Jegadeesh, N. and Titman, S. (1993). Returns to buying winners and selling losers. Journal of Finance 48(1), 65-91.</li>
+<li>Hurst, B., Ooi, Y. H. and Pedersen, L. H. (2017). A century of evidence on trend-following investing. Journal of
+Portfolio Management 44(1), 15-29.</li>
+<li>McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? Journal of Finance
+71(1), 5-32.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
