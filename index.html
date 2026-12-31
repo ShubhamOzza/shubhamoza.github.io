@@ -1,612 +1,415 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Shubham Oza: Quantitative Finance & Research</title>
-<meta name="description" content="Shubham Oza. MS Financial Technology & Analytics, UT Dallas. Quantitative research, credit risk, and data engineering." />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shubham Oza: Quantitative Finance and FinTech Projects</title>
+<meta name="description" content="Shubham Oza, MS Financial Technology and Analytics at UT Dallas. Paper replications and course projects in quantitative finance, risk and machine learning, each with its notebook and code.">
+<link rel="canonical" href="https://shubhamozza.github.io/shubhamoza.github.io/">
+<meta name="theme-color" content="#F6F7F4">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shubham Oza: Quantitative Finance and FinTech Projects">
+<meta property="og:description" content="Paper replications and course projects in quantitative finance, risk and machine learning, each with its notebook and code.">
+<meta property="og:url" content="https://shubhamozza.github.io/shubhamoza.github.io/">
+<meta property="og:image" content="https://shubhamozza.github.io/shubhamoza.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F5C3E'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='%23fff' text-anchor='middle'%3ESO%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
   :root{
-    --bg:#F6F7F4; --panel:#FFFFFF; --panel2:#EFF2EC;
-    --line:rgba(20,30,20,.10); --line-strong:rgba(20,30,20,.20);
-    --text:#15201A; --dim:#4B5750; --faint:#8B958B;
-    --accent:#1F5C3E; --accent-bright:#2B7A50; --accent-wash:rgba(31,92,62,.08);
-    --green:#2B7A50; --red:#B5432F;
+    --bg:#F6F7F4; --panel:#FFFFFF; --panel2:#EEF1EB;
+    --line:rgba(20,30,20,.11); --line-strong:rgba(20,30,20,.22);
+    --text:#15201A; --dim:#465249; --faint:#5F6B63;
+    --accent:#1F5C3E; --accent-hover:#174A31; --accent-wash:rgba(31,92,62,.07);
+    --warn:#8A4F14;
+    --r-sm:4px; --r:8px;
+    --head:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth; overflow-x:hidden;}
-  body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden;}
-  .mono{font-family:'IBM Plex Mono',monospace;}
-  a{color:inherit; text-decoration:none;}
-  .wrap{width:min(1180px,92vw); margin:auto;}
-  ::selection{background:var(--accent); color:#fff;}
-
-  /* status line: a calm, cycling single line covering the whole profile (experience, education, credentials, projects), not a scrolling stock-style marquee */
-  .ticker{background:#10140F; border-bottom:1px solid rgba(255,255,255,.08); padding:11px 0;}
-  .ticker-inner{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;}
-  .ticker-label{font-size:9.5px; letter-spacing:.16em; color:#5FCB93; font-weight:600; flex-shrink:0; display:flex; align-items:center; gap:7px;}
-  .ticker-label i{width:5px; height:5px; border-radius:50%; background:#5FCB93; display:inline-block;}
-  .ticker-line{font-size:11.5px; letter-spacing:.02em; color:rgba(255,255,255,.72); transition:opacity .4s ease, transform .4s ease; min-height:1.2em;}
-  .ticker-line.fade{opacity:0; transform:translateY(4px);}
+  *,*::before,*::after{box-sizing:border-box;}
+  *{margin:0;padding:0;}
+  html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%;}
+  body{background:var(--bg);color:var(--text);font:400 16px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;}
+  a{color:inherit;}
+  img,svg{display:block;max-width:100%;}
+  h1,h2,h3{font-family:var(--head);letter-spacing:-.015em;line-height:1.2;text-wrap:balance;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px;}
+  ::selection{background:var(--accent);color:#fff;}
+  .wrap{width:min(1160px,100% - 40px);margin-inline:auto;}
+  .num{font-variant-numeric:tabular-nums;}
+  .skip{position:absolute;left:12px;top:-60px;z-index:300;background:var(--accent);color:#fff;padding:10px 16px;border-radius:var(--r-sm);text-decoration:none;}
+  .skip:focus{top:12px;}
 
   /* nav */
-  nav{display:flex; justify-content:space-between; align-items:center; padding:20px 0; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(246,247,244,.92); backdrop-filter:blur(6px); z-index:50;}
-  .brand{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; letter-spacing:-.01em;}
-  .brand b{color:var(--accent);}
-  .navlinks{display:flex; gap:26px; font-size:12.5px; letter-spacing:.02em; color:var(--dim);}
-  .navlinks a{padding:4px 0;}
+  .site-nav{position:sticky;top:0;z-index:100;background:rgba(246,247,244,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .site-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px;}
+  .brand{font:600 17px/1 var(--head);text-decoration:none;letter-spacing:-.01em;}
+  .navlinks{display:flex;align-items:center;gap:4px;font-size:14.5px;}
+  .navlinks a{color:var(--dim);text-decoration:none;padding:8px 10px;border-radius:var(--r-sm);}
   .navlinks a:hover{color:var(--accent);}
-  .hamburger{display:none; flex-direction:column; gap:5px; cursor:pointer; padding:8px; background:none; border:none; margin:-8px -8px -8px 0;}
-  .hamburger span{width:20px; height:2px; background:var(--text); border-radius:2px;}
-  @media(max-width:760px){
-    .navlinks{display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 12px 24px rgba(20,30,20,.08);}
+  .navlinks a.cv{color:var(--accent);border:1px solid var(--accent);margin-left:8px;padding:7px 14px;}
+  .navlinks a.cv:hover{background:var(--accent);color:#fff;}
+  .menu-btn{display:none;background:none;border:0;padding:10px;margin-right:-10px;cursor:pointer;color:var(--text);touch-action:manipulation;}
+  .menu-btn span{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;}
+  .menu-btn span+span{margin-top:5px;}
+  @media(max-width:820px){
+    .menu-btn{display:block;}
+    .navlinks{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 14px 28px rgba(20,30,20,.08);padding:6px 0 14px;}
     .navlinks.open{display:flex;}
-    .navlinks a{padding:14px 6vw; border-top:1px solid var(--line);}
-    .navlinks a:first-child{border-top:none;}
-    .hamburger{display:flex;}
-  }
-  @media(max-width:640px){
-    section.sec{padding:48px 0;}
-    #hero{padding:44px 0 36px;}
+    .navlinks a{padding:13px 20px;border-radius:0;}
+    .navlinks a.cv{margin:8px 20px 0;text-align:center;}
   }
 
-  /* hero: vertical, photo first */
-  #hero{padding:64px 0 60px; position:relative; overflow:hidden;}
-  .grid-tex{position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(var(--line) 1px,transparent 1px), linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:52px 52px; mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 75%); opacity:.7;}
-  .hero-center{max-width:620px; margin:auto; text-align:center; position:relative; z-index:1;}
-  .photo{
-    width:128px; height:128px; border-radius:50%; overflow:hidden; margin:0 auto 22px;
-    border:3px solid var(--panel); box-shadow:0 0 0 3px var(--accent), 0 12px 30px rgba(20,40,25,.15);
+  /* hero */
+  .hero{position:relative;padding:72px 0 64px;overflow:hidden;}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 85% 0%,#000,transparent 70%);mask-image:radial-gradient(ellipse 70% 80% at 85% 0%,#000,transparent 70%);opacity:.6;}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:56px;align-items:start;}
+  .hero h1{font-size:clamp(40px,6vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1.02;}
+  .hero .role{font:600 clamp(18px,2.2vw,22px)/1.35 var(--head);color:var(--accent);margin-top:14px;}
+  .hero .lede{font-size:17px;color:var(--dim);max-width:62ch;margin-top:20px;}
+  .hero .lede strong{color:var(--text);font-weight:600;}
+  .hero .tally{font-size:17px;color:var(--text);max-width:62ch;margin-top:12px;}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r-sm);font:500 15px/1.2 var(--body);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s,color .15s;touch-action:manipulation;}
+  .btn-p{background:var(--accent);color:#fff;}
+  .btn-p:hover{background:var(--accent-hover);}
+  .btn-o{border-color:var(--line-strong);color:var(--text);background:var(--panel);}
+  .btn-o:hover{border-color:var(--accent);color:var(--accent);}
+  .hero-side{display:flex;flex-direction:column;gap:20px;}
+  .photo{width:148px;height:148px;border-radius:50%;object-fit:cover;border:3px solid var(--panel);box-shadow:0 0 0 2px var(--accent),0 10px 26px rgba(20,40,25,.14);}
+  .facts{display:grid;gap:12px;font-size:14.5px;}
+  .facts dt{color:var(--faint);font-size:13px;}
+  .facts dd{color:var(--text);font-weight:500;}
+  @media(max-width:820px){
+    .hero{padding:40px 0 48px;}
+    .hero .wrap{grid-template-columns:1fr;gap:32px;}
+    .hero-side{display:contents;}
+    .photo{order:-1;width:96px;height:96px;margin-bottom:-8px;}
+    .facts{grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14px;}
   }
-  .photo img{width:100%; height:100%; object-fit:cover;}
-  .hero-name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(30px,4vw,40px); letter-spacing:-.02em; margin-bottom:8px;}
-  .hero-tagline{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; color:var(--accent); letter-spacing:.02em; margin-bottom:18px;}
-  .status-row{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
-  .status-pill{font-size:11px; letter-spacing:.04em; color:var(--dim); border:1px solid var(--line-strong); padding:5px 11px; border-radius:999px; font-family:'IBM Plex Mono',monospace;}
-  .hero-body{font-size:14.5px; color:var(--dim); line-height:1.85; margin-bottom:26px;}
-  .hero-body strong{color:var(--text); font-weight:600;}
-  .btn{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:500; padding:11px 20px; border-radius:3px; letter-spacing:.02em; display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:.15s;}
-  .btn-p{background:var(--accent); color:#fff;}
-  .btn-p:hover{background:var(--accent-bright);}
-  .btn-o{border:1px solid var(--line-strong); color:var(--text);}
-  .btn-o:hover{border-color:var(--accent); color:var(--accent);}
-  .stat-row{display:flex; justify-content:center; gap:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; max-width:480px; margin:14px auto 0; background:var(--panel);}
-  .stat{flex:1; padding:14px 10px; text-align:center; border-right:1px solid var(--line);}
-  .stat:last-child{border-right:none;}
-  .stat .v{font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; color:var(--accent);}
-  .stat .k{font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-top:3px;}
 
-  /* section shell */
-  section.sec{padding:70px 0; border-top:1px solid var(--line);}
-  .sec-eyebrow{font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:10px;}
-  .sec-head h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:26px; letter-spacing:-.02em;}
-  .sec-head p{color:var(--dim); font-size:13.5px; max-width:46ch; margin-top:6px;}
-  .sec-head{margin-bottom:36px;}
+  /* sections */
+  section.sec{padding:88px 0;border-top:1px solid var(--line);}
+  .sec-head{margin-bottom:36px;max-width:68ch;}
+  .sec-head h2{font-size:clamp(28px,3.4vw,34px);font-weight:700;}
+  .sec-head p{color:var(--dim);margin-top:10px;}
+  @media(max-width:640px){section.sec{padding:60px 0;} .sec-head{margin-bottom:28px;}}
 
-  /* about */
-  .edu-section-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:start;}
-  @media(max-width:820px){.edu-section-grid{grid-template-columns:1fr;}}
-  .edu-section-grid > .card + .card{margin-top:0;}
-  .about-text{font-size:14px; color:var(--dim); line-height:1.85;}
-  .about-text p+p{margin-top:14px;}
-  .about-text strong{color:var(--text); font-weight:600;}
-  .pill-row{display:flex; flex-wrap:wrap; gap:7px; margin-top:20px;}
-  .pill{font-size:11.5px; color:var(--dim); border:1px solid var(--line-strong); padding:5px 12px; border-radius:999px; background:var(--panel);}
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:20px;}
-  .card+.card{margin-top:14px;}
-  .card-label{font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:14px;}
-  .edu-item{padding:12px 0; border-bottom:1px solid var(--line);}
-  .edu-item:last-child{border-bottom:none; padding-bottom:0;}
-  .edu-item:first-child{padding-top:0;}
-  .edu-school{font-weight:600; font-size:13.5px;}
-  .edu-degree{font-size:12.5px; color:var(--dim); margin-top:2px;}
-  .edu-year{font-size:11px; color:var(--faint); margin-top:2px; font-family:'IBM Plex Mono',monospace;}
-  .course-block{margin-top:10px;}
-  .course-term{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-bottom:6px;}
-  .course-term:not(:first-child){margin-top:10px;}
-  .course-tags{display:flex; flex-wrap:wrap; gap:5px;}
-  .course-tag{font-size:10.5px; color:var(--dim); border:1px solid var(--line-strong); padding:3px 9px; border-radius:4px; background:var(--panel2);}
-  .course-pending{margin-top:10px; font-size:11px; color:var(--faint); font-style:italic; border-left:2px dashed var(--line-strong); padding-left:10px;}
-  .cert-list{list-style:none; display:flex; flex-direction:column; gap:8px;}
-  .cert-list li{font-size:12.5px; color:var(--dim); padding-left:14px; position:relative;}
-  .cert-list li::before{content:'▸'; position:absolute; left:0; color:var(--accent);}
+  /* projects */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+  .filters button{font:500 14px/1 var(--body);color:var(--dim);background:var(--panel);border:1px solid var(--line-strong);border-radius:999px;padding:10px 16px;min-height:40px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;touch-action:manipulation;}
+  .filters button:hover{border-color:var(--accent);color:var(--accent);}
+  .filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .filters .n{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px;}
+  .pcard{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s,box-shadow .15s;}
+  .pcard:hover{border-color:var(--accent);box-shadow:0 8px 24px rgba(20,40,25,.08);}
+  .pcard:focus-within{border-color:var(--accent);}
+  .pthumb{aspect-ratio:2/1;background:var(--panel2);border-bottom:1px solid var(--line);}
+  .pthumb svg{width:100%;height:100%;}
+  .pbody{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1;}
+  .pkind{font-size:13px;font-weight:600;color:var(--accent);}
+  .ptitle{font-size:17.5px;font-weight:600;line-height:1.3;}
+  .ptitle a,.ptitle button{color:inherit;text-decoration:none;font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit;}
+  .ptitle a::after,.ptitle button::after{content:"";position:absolute;inset:0;border-radius:var(--r);}
+  .ptitle a:focus-visible,.ptitle button:focus-visible{outline:none;}
+  .ptitle a:focus-visible::after,.ptitle button:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px;}
+  .pcard:hover .ptitle a,.pcard:hover .ptitle button{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+  .pdesc{font-size:14.5px;color:var(--dim);line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;}
+  .pfoot{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:auto;padding-top:10px;font-size:13px;color:var(--faint);}
+  .pfoot .opens{flex-shrink:0;color:var(--accent);font-weight:500;}
+  .more-row{display:flex;justify-content:center;margin-top:32px;}
+  .empty{color:var(--dim);}
 
   /* experience */
-  .timeline{position:relative; padding-left:22px; border-left:2px solid var(--line);}
-  .tl-item{position:relative; padding-bottom:30px;}
+  .timeline{position:relative;padding-left:28px;border-left:2px solid var(--line);max-width:880px;}
+  .tl-item{position:relative;padding-bottom:36px;}
   .tl-item:last-child{padding-bottom:0;}
-  .tl-dot{position:absolute; left:-27px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--accent); border:2px solid var(--bg);}
-  .tl-header{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;}
-  .tl-title{font-weight:700; font-size:15px;}
-  .tl-company{font-size:12.5px; color:var(--accent); margin-top:2px; font-weight:500;}
-  .tl-meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
-  .tl-tag{font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); border:1px solid var(--line-strong); padding:3px 9px; border-radius:999px;}
-  .tl-date{font-size:11px; color:var(--faint); font-family:'IBM Plex Mono',monospace;}
-  .tl-body{margin-top:10px; font-size:13px; color:var(--dim);}
-  .tl-body ul{list-style:none; display:flex; flex-direction:column; gap:6px;}
-  .tl-body li{padding-left:14px; position:relative;}
-  .tl-body li::before{content:'▸'; position:absolute; left:0; color:var(--accent);}
-  .tl-body strong{color:var(--text); font-weight:600;}
-
-  /* projects carousel: small-card slider, opens the full-page project modal */
-  .chip{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--faint); border:1px solid var(--line-strong); padding:4px 10px; border-radius:4px; background:var(--panel2);}
-  .carousel{position:relative;}
-  .car-track{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 46px 12px; scrollbar-width:none;}
-  .car-track::-webkit-scrollbar{display:none;}
-  .pcard{flex:0 0 320px; scroll-snap-align:start; background:var(--panel); border:1px solid var(--line); border-radius:6px; display:flex; flex-direction:column; cursor:pointer; transition:transform .18s, border-color .18s, box-shadow .18s;}
-  .pcard:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 10px 26px rgba(20,40,25,.1);}
-  .pthumb{height:100px; border-bottom:1px solid var(--line); background:var(--panel2); position:relative; padding:12px 14px;}
-  .pthumb svg{position:absolute; inset:0; width:100%; height:100%;}
-  .pthumb .tag{position:relative; z-index:1; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); border:1px solid var(--line-strong); padding:4px 10px; border-radius:3px; background:var(--panel);}
-  .pbody{padding:18px; flex:1;}
-  .ptitle{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; letter-spacing:-.01em; margin-bottom:8px;}
-  .pdesc{font-size:12px; color:var(--dim); line-height:1.6;}
-  .pfoot{padding:14px 18px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
-  .pstack span{font-size:9.5px; color:var(--faint); font-family:'IBM Plex Mono',monospace;}
-  .pstack span:not(:last-child)::after{content:'/'; margin-left:5px; color:var(--line-strong);}
-  .pcta{font-size:11px; color:var(--accent); font-family:'IBM Plex Mono',monospace; font-weight:500;}
-
-  .arrow{position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:none; background:transparent; color:var(--dim); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; z-index:5; transition:.15s;}
-  .arrow:hover{color:var(--accent); background:rgba(31,92,62,.06);}
-  .arrow.left{left:0;}
-  .arrow.right{right:0;}
-
-
-  /* project detail modal: full-page case study */
-  .project-modal{position:fixed; inset:0; z-index:200; background:var(--bg); opacity:0; visibility:hidden; transform:translateY(16px); transition:opacity .25s ease, transform .25s ease, visibility 0s linear .25s; overflow-y:auto;}
-  .project-modal.open{opacity:1; visibility:visible; transform:translateY(0); transition:opacity .25s ease, transform .25s ease;}
-  .project-modal-inner{width:min(820px,92vw); margin:0 auto; padding:80px 0 90px;}
-  .modal-topbar{position:fixed; top:0; left:0; right:0; z-index:5; background:rgba(246,247,244,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 5vw;}
-  .modal-back{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; color:var(--dim); background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:8px; padding:8px 4px;}
-  .modal-back:hover{color:var(--accent);}
-  .modal-counter2{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); letter-spacing:.05em;}
-  .modal-cat{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:12px;}
-  .modal-title2{font-family:'Space Grotesk',sans-serif; font-size:clamp(24px,3.6vw,34px); font-weight:700; letter-spacing:-.02em; margin-bottom:14px;}
-  .modal-intro{font-size:14.5px; color:var(--dim); line-height:1.8; max-width:70ch; margin-bottom:28px;}
-  .modal-divider{height:1px; background:var(--line); margin:26px 0;}
-  .modal-hero-visual{width:100%; aspect-ratio:16/7; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:var(--panel2); margin-bottom:36px;}
-  .modal-hero-visual svg{width:100%; height:100%;}
-  .modal-section2{margin-bottom:32px;}
-  .modal-section-label2{font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:10px;}
-  .modal-section-label2::after{content:''; flex:1; height:1px; background:var(--line);}
-  .modal-section-text{font-size:14px; color:var(--dim); line-height:1.8; max-width:72ch;}
-  .modal-arch-list, .modal-results-list{list-style:none; display:flex; flex-direction:column; gap:9px;}
-  .modal-arch-list li, .modal-results-list li{font-size:13px; color:var(--dim); line-height:1.6; padding-left:26px; position:relative;}
-  .modal-arch-list li::before{content:attr(data-step); position:absolute; left:0; top:-1px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent); width:17px; height:17px; border:1px solid rgba(31,92,62,.35); border-radius:4px; display:flex; align-items:center; justify-content:center;}
-  .modal-results-list li::before{content:'▸'; position:absolute; left:0; color:var(--accent);}
-  .modal-results-list li strong{color:var(--text); font-weight:600;}
-  .modal-stack-row{display:flex; gap:8px; flex-wrap:wrap;}
-  .modal-links2{display:flex; gap:12px; flex-wrap:wrap; margin-top:40px;}
+  .tl-dot{position:absolute;left:-35px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);}
+  .tl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;flex-wrap:wrap;}
+  .tl-title{font-size:18px;font-weight:600;}
+  .tl-company{font-size:15px;color:var(--accent);margin-top:4px;font-weight:500;}
+  .tl-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .tl-tag{font-size:12.5px;color:var(--dim);border:1px solid var(--line-strong);padding:3px 10px;border-radius:999px;}
+  .tl-date{font-size:14px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tl-body{margin-top:12px;font-size:15px;color:var(--dim);}
+  .tl-body ul{list-style:none;display:grid;gap:8px;}
+  .tl-body li{padding-left:18px;position:relative;}
+  .tl-body li::before{content:"";position:absolute;left:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--line-strong);}
+  .tl-body strong{color:var(--text);font-weight:600;}
+  details.more{margin-top:8px;}
+  details.more ul{margin-top:8px;}
+  summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:14.5px;width:max-content;list-style:none;padding:4px 0;}
+  summary::-webkit-details-marker{display:none;}
+  summary::before{content:"+";display:inline-block;width:1em;font-weight:600;}
+  details[open]>summary::before{content:"\2212";}
+  details.more[open]>summary{display:none;}
 
   /* skills */
-  .skills-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
-  @media(max-width:860px){.skills-grid{grid-template-columns:repeat(2,1fr);}}
-  @media(max-width:560px){.skills-grid{grid-template-columns:1fr;}}
-  .skill-card{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:18px;}
-  .skill-cat{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13.5px; margin-bottom:12px; color:var(--accent);}
-  .skill-list{list-style:none; display:flex; flex-direction:column; gap:7px;}
-  .skill-list li{font-size:12px; color:var(--dim); padding-left:13px; position:relative;}
-  .skill-list li::before{content:'▸'; position:absolute; left:0; color:var(--faint);}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;}
+  .skill-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;}
+  .skill-cat{font-size:16px;font-weight:600;margin-bottom:12px;color:var(--accent);}
+  .skill-list{list-style:none;display:grid;gap:8px;}
+  .skill-list li{font-size:14.5px;color:var(--dim);padding-left:16px;position:relative;}
+  .skill-list li::before{content:"";position:absolute;left:1px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--line-strong);}
 
-  /* work auth */
-  .auth-card{background:var(--accent-wash); border:1px solid rgba(31,92,62,.25); border-radius:6px; padding:22px;}
-  .auth-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; margin-bottom:8px;}
-  .auth-desc{font-size:12.5px; color:var(--dim); line-height:1.7; max-width:70ch;}
-  .auth-rows{display:flex; flex-wrap:wrap; margin-top:18px; border-top:1px solid rgba(31,92,62,.15);}
-  .auth-row{flex:1 1 160px; display:flex; flex-direction:column; gap:5px; padding:16px 20px; border-right:1px solid rgba(31,92,62,.15);}
-  .auth-row:last-child{border-right:none;}
-  @media(max-width:700px){.auth-row{border-right:none; border-bottom:1px solid rgba(31,92,62,.15);} .auth-row:last-child{border-bottom:none;}}
-  .auth-row .k{color:var(--dim); font-size:11px;}
-  .auth-row .v{font-weight:600; color:var(--accent); font-size:13.5px;}
-  .auth-row .v.warn{color:#9A5B1E;}
+  /* education */
+  .edu{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;}
+  @media(max-width:900px){.edu{grid-template-columns:1fr;}}
+  .degrees{display:grid;gap:16px;}
+  .degree,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;}
+  .degree h3,.panel h3{font-size:18px;font-weight:600;}
+  .deg{color:var(--dim);margin-top:4px;}
+  .when{color:var(--faint);font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums;}
+  details.courses{margin-top:12px;}
+  .term{font-size:13px;font-weight:600;color:var(--faint);margin:14px 0 8px;}
+  .course-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;}
+  .course-list li{font-size:13.5px;color:var(--dim);border:1px solid var(--line);background:var(--panel2);padding:4px 10px;border-radius:var(--r-sm);}
+  .cert-list{list-style:none;display:grid;gap:10px;margin-top:14px;}
+  .cert-list li{font-size:15px;color:var(--dim);padding-left:16px;position:relative;}
+  .cert-list li::before{content:"";position:absolute;left:1px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--accent);}
 
-  /* contact */
-  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
-  @media(max-width:700px){.contact-grid{grid-template-columns:1fr;}}
-  .contact-card{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:22px;}
-  .contact-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; margin-bottom:8px;}
-  .contact-desc{font-size:12.5px; color:var(--dim); line-height:1.7; margin-bottom:16px;}
-  .contact-row{display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:12.5px;}
-  .contact-row:last-child{border-bottom:none;}
-  .contact-icon{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--accent); width:22px;}
-  .contact-link:hover{color:var(--accent);}
+  /* about */
+  .about-text{max-width:68ch;color:var(--dim);font-size:16.5px;line-height:1.75;}
+  .about-text p+p{margin-top:16px;}
+  .about-text strong{color:var(--text);font-weight:600;}
+  .focus{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;list-style:none;}
+  .focus li{font-size:14px;color:var(--dim);border:1px solid var(--line-strong);background:var(--panel);padding:6px 14px;border-radius:999px;}
 
-  footer{padding:24px 0; border-top:1px solid var(--line);}
-  .footer-inner{display:flex; justify-content:space-between; font-size:11px; color:var(--faint); font-family:'IBM Plex Mono',monospace;}
-  .footer-inner a{color:var(--accent);}
+  /* contact + work authorization */
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  @media(max-width:820px){.contact{grid-template-columns:1fr;}}
+  .panel p{color:var(--dim);margin-top:8px;}
+  .links{list-style:none;margin-top:16px;}
+  .links li{border-top:1px solid var(--line);}
+  .links a{display:flex;justify-content:space-between;gap:12px;padding:12px 0;text-decoration:none;font-size:15px;}
+  .links a span{color:var(--faint);}
+  .links a:hover{color:var(--accent);}
+  .auth{display:grid;grid-template-columns:1fr auto;gap:0 16px;margin-top:16px;font-size:15px;}
+  .auth dt,.auth dd{padding:10px 0;border-top:1px solid var(--line);}
+  .auth dt{color:var(--dim);}
+  .auth dd{font-weight:600;color:var(--accent);text-align:right;}
+  .auth dd.warn{color:var(--warn);}
+
+  footer{padding:28px 0 36px;border-top:1px solid var(--line);font-size:14px;color:var(--faint);}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  footer a{color:var(--accent);}
+
+  /* project case study (projects without a notebook page) */
+  .modal{position:fixed;inset:0;z-index:200;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s;}
+  .modal.open{opacity:1;visibility:visible;transition:opacity .2s ease;}
+  .modal-bar{position:sticky;top:0;z-index:2;background:rgba(246,247,244,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .modal-bar .wrap{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px;}
+  .modal-bar button{font:500 15px/1 var(--body);color:var(--dim);background:none;border:0;cursor:pointer;padding:10px 0;}
+  .modal-bar button:hover{color:var(--accent);}
+  .modal-count{font-size:14px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .modal-inner{width:min(780px,100% - 40px);margin:0 auto;padding:48px 0 96px;}
+  .modal-kind{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:10px;}
+  .modal h2{font-size:clamp(26px,3.6vw,36px);font-weight:700;}
+  .modal-intro{font-size:17px;color:var(--dim);margin-top:16px;}
+  .modal-visual{aspect-ratio:2/1;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);overflow:hidden;margin:32px 0 40px;}
+  .modal-visual svg{width:100%;height:100%;}
+  .modal h3{font-size:19px;font-weight:600;margin:32px 0 10px;}
+  .modal-text{color:var(--dim);}
+  .modal ol,.modal ul{color:var(--dim);padding-left:22px;display:grid;gap:8px;}
+  .modal li strong{color:var(--text);font-weight:600;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important;}
+  .chips li{font-size:13.5px;border:1px solid var(--line-strong);background:var(--panel);border-radius:var(--r-sm);padding:4px 10px;}
+  .modal .actions{margin-top:40px;}
+
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{transition:none!important;animation:none!important;}
+  }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-  <div class="ticker">
-    <div class="wrap ticker-inner">
-      <span class="ticker-label mono"><i></i>PROFILE LOG</span>
-      <span class="ticker-line mono" id="tickerLine"></span>
-    </div>
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Shubham Oza</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <nav class="navlinks" id="navLinks" aria-label="Sections">
+      <a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a class="cv" href="Shubham_Oza_Resume.pdf">Resume (PDF)</a>
+    </nav>
   </div>
+</header>
 
-  <div class="wrap"><nav>
-    <div class="brand">Shubham <b>Oza</b></div>
-    <div class="navlinks" id="navLinks">
-      <a href="#experience">EXPERIENCE</a><a href="#projects">PROJECTS</a><a href="#education">EDUCATION</a><a href="#skills">SKILLS</a><a href="#background">BACKGROUND</a><a href="#contact">CONTACT</a>
-    </div>
-    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </nav></div>
-
-  <section id="hero">
-    <div class="grid-tex"></div>
-    <div class="wrap hero-center">
-      <div class="photo">
-          <img src="profile.jpg" alt="Shubham Oza" width="128" height="128" fetchpriority="high" decoding="async">
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <h1>Shubham Oza</h1>
+        <p class="role">Quantitative finance, risk and financial data engineering</p>
+        <p class="lede">MS candidate in <strong>Financial Technology &amp; Analytics</strong> at UT Dallas, graduating May 2027. Currently working as a Financial Data Engineer at <strong>Intellilake</strong> in New York (remote), building financial data pipelines. Before that, four years across <strong>IBM</strong>, <strong>Capgemini</strong>, and <strong>Landytech</strong>, reporting on $1.2B+ AUM and OTC derivatives exposure for institutional clients.</p>
+        <p class="tally" id="tally"></p>
+        <div class="actions">
+          <a class="btn btn-p" href="#projects">See the projects</a>
+          <a class="btn btn-o" href="Shubham_Oza_Resume.pdf">Resume (PDF)</a>
+          <a class="btn btn-o" href="https://www.linkedin.com/in/shubhamozza/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn btn-o" href="https://github.com/shubhamozza" target="_blank" rel="noopener">GitHub</a>
+        </div>
       </div>
-      <div class="hero-name">Shubham Oza</div>
-      <div class="hero-tagline">Quantitative Finance &amp; FinTech</div>
-      <div class="status-row mono">
-        <span class="status-pill">F-1 · CPT ELIGIBLE</span>
-        <span class="status-pill">OPEN TO USA</span>
-        <span class="status-pill">DALLAS, TX</span>
-      </div>
-      <p class="hero-body">
-        MS candidate in <strong>Financial Technology &amp; Analytics</strong> at UT Dallas, graduating May 2027.
-        Currently working as a Financial Data Engineer at <strong>Intellilake</strong> in New York (remote), building financial data pipelines.
-        Before that, four years across <strong>IBM</strong>, <strong>Capgemini</strong>, and <strong>Landytech</strong>, reporting on $1.2B+ AUM
-        and OTC derivatives exposure for institutional clients.
-      </p>
-      <div class="stat-row">
-        <div class="stat"><div class="v">4</div><div class="k">Years Exp</div></div>
-        <div class="stat"><div class="v">May 2027</div><div class="k">Graduation</div></div>
-        <div class="stat"><div class="v">CFA L1</div><div class="k">In Progress</div></div>
+      <div class="hero-side">
+        <img class="photo" src="profile.jpg" alt="Portrait of Shubham Oza" width="148" height="148" fetchpriority="high">
+        <dl class="facts">
+          <div><dt>Based in</dt><dd>Dallas, Texas</dd></div>
+          <div><dt>Work authorization</dt><dd>F-1, eligible for CPT now</dd></div>
+          <div><dt>Graduating</dt><dd>MS FinTech, UT Dallas, May 2027</dd></div>
+          <div><dt>CFA</dt><dd>Level I in progress</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- EXPERIENCE -->
-  <section class="sec" id="experience">
+  <section class="sec" id="projects" aria-labelledby="projects-h">
     <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Experience</div><h2>Work History</h2></div>
+      <div class="sec-head">
+        <h2 id="projects-h">Projects</h2>
+        <p id="projectsIntro"></p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>No projects in this group yet.</p>
+      <div class="more-row"><button class="btn btn-o" id="moreBtn" aria-controls="grid" aria-expanded="false" hidden></button></div>
+    </div>
+  </section>
+
+  <section class="sec" id="experience" aria-labelledby="experience-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="experience-h">Experience</h2></div>
       <div class="timeline">
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Financial Data Engineer</div><div class="tl-company">Intellilake, Inc. · New York, NY · Remote</div></div>
-            <div class="tl-meta"><span class="tl-tag">Data Eng</span><span class="tl-date">Jun 2026 – Present</span></div>
+            <div><h3 class="tl-title">Financial Data Engineer</h3><div class="tl-company">Intellilake, Inc., New York, NY, Remote</div></div>
+            <div class="tl-meta"><span class="tl-tag">Data Eng</span><span class="tl-date">Jun 2026 to Present</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Building and optimizing financial data pipelines as a Financial Data Engineer at a New York-based firm.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Building and optimizing financial data pipelines as a Financial Data Engineer at a New York-based firm.</li></ul></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Graduate Student Assistant</div><div class="tl-company">The University of Texas at Dallas · Richardson, TX</div></div>
-            <div class="tl-meta"><span class="tl-tag">Academic</span><span class="tl-date">Dec 2025 – May 2026</span></div>
+            <div><h3 class="tl-title">Graduate Student Assistant</h3><div class="tl-company">The University of Texas at Dallas, Richardson, TX</div></div>
+            <div class="tl-meta"><span class="tl-tag">Academic</span><span class="tl-date">Dec 2025 to May 2026</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Supported departmental operations at the Naveen Jindal School of Management alongside coursework.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Supported departmental operations at the Naveen Jindal School of Management alongside coursework.</li></ul></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Associate, Financial Data: Client Delivery</div><div class="tl-company">Landytech · Pune, India · Remote</div></div>
-            <div class="tl-meta"><span class="tl-tag">FinTech</span><span class="tl-date">Jan 2025 – Jul 2025</span></div>
+            <div><h3 class="tl-title">Associate, Financial Data: Client Delivery</h3><div class="tl-company">Landytech, Pune, India, Remote</div></div>
+            <div class="tl-meta"><span class="tl-tag">FinTech</span><span class="tl-date">Jan 2025 to Jul 2025</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Managed investment data delivery and performance analytics for institutional clients including family offices and asset managers.</li>
-            <li>Oversaw reconciliation and reporting for portfolios exceeding <strong>$1.2B AUM</strong> across <strong>15+ clients</strong>.</li>
-            <li>Ran performance analytics using MTD/YTD returns, Sharpe, Sortino, Jensen Alpha, and liquidity metrics.</li>
-            <li>Handled non-custodied assets (private equity, co-investments, hedge funds, real estate), ensuring accurate treatment of capital calls, commitments, and distributions.</li>
-            <li>Conducted risk exposure analysis using <strong>Barra One</strong> and <strong>VaR</strong> for derivatives-heavy portfolios.</li>
-            <li>Partnered with product and engineering teams to streamline ETL processes, enhance data quality, and reduce reconciliation delays.</li>
-            <li>Ensured pricing accuracy using <strong>Modified Dietz</strong> and NAV-based pricing models.</li>
-            <li>Supported API integration and standardized cross-source data delivery for seamless reporting.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Managed investment data delivery and performance analytics for institutional clients including family offices and asset managers.</li><li>Oversaw reconciliation and reporting for portfolios exceeding <strong>$1.2B AUM</strong> across <strong>15+ clients</strong>.</li><li>Ran performance analytics using MTD/YTD returns, Sharpe, Sortino, Jensen Alpha, and liquidity metrics.</li></ul><details class="more"><summary>5 more</summary><ul><li>Handled non-custodied assets (private equity, co-investments, hedge funds, real estate), ensuring accurate treatment of capital calls, commitments, and distributions.</li><li>Conducted risk exposure analysis using <strong>Barra One</strong> and <strong>VaR</strong> for derivatives-heavy portfolios.</li><li>Partnered with product and engineering teams to streamline ETL processes, enhance data quality, and reduce reconciliation delays.</li><li>Ensured pricing accuracy using <strong>Modified Dietz</strong> and NAV-based pricing models.</li><li>Supported API integration and standardized cross-source data delivery for seamless reporting.</li></ul></details></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Data Analyst: Implementation</div><div class="tl-company">Landytech · Pune, India · Remote</div></div>
-            <div class="tl-meta"><span class="tl-tag">Data Eng</span><span class="tl-date">Jun 2023 – Dec 2024</span></div>
+            <div><h3 class="tl-title">Data Analyst: Implementation</h3><div class="tl-company">Landytech, Pune, India, Remote</div></div>
+            <div class="tl-meta"><span class="tl-tag">Data Eng</span><span class="tl-date">Jun 2023 to Dec 2024</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Led onboarding for client portfolios across hedge funds, ETFs, private equity, and non-custodied assets on Landytech's flagship platform <strong>Sesame</strong>.</li>
-            <li>Built SQL-based validation checks to flag missing trades, NAV mismatches, and price anomalies, resolving <strong>95% of ETL issues</strong> before reconciliation.</li>
-            <li>Automated data validation workflows, reducing reconciliation time by <strong>25%</strong>.</li>
-            <li>Managed private equity portfolios with <strong>$300M+ AUM</strong>, overseeing capital calls, commitments, and distributions.</li>
-            <li>Created DQC systems to detect anomalies (incorrect FX rates, mismatched valuations), cutting reporting delays by <strong>30%</strong>.</li>
-            <li>Worked with cross-functional teams to optimize onboarding flows, improving data integration speed by <strong>20%</strong>.</li>
-            <li>Configured the Sesame platform to bespoke reporting and performance tracking requirements for each client.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Led onboarding for client portfolios across hedge funds, ETFs, private equity, and non-custodied assets on Landytech's flagship platform <strong>Sesame</strong>.</li><li>Built SQL-based validation checks to flag missing trades, NAV mismatches, and price anomalies, resolving <strong>95% of ETL issues</strong> before reconciliation.</li><li>Automated data validation workflows, reducing reconciliation time by <strong>25%</strong>.</li></ul><details class="more"><summary>4 more</summary><ul><li>Managed private equity portfolios with <strong>$300M+ AUM</strong>, overseeing capital calls, commitments, and distributions.</li><li>Created DQC systems to detect anomalies (incorrect FX rates, mismatched valuations), cutting reporting delays by <strong>30%</strong>.</li><li>Worked with cross-functional teams to optimize onboarding flows, improving data integration speed by <strong>20%</strong>.</li><li>Configured the Sesame platform to bespoke reporting and performance tracking requirements for each client.</li></ul></details></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Senior Analyst: Capital Markets</div><div class="tl-company">Capgemini · Pune, India · Hybrid</div></div>
-            <div class="tl-meta"><span class="tl-tag">Derivatives</span><span class="tl-date">Apr 2022 – Apr 2023</span></div>
+            <div><h3 class="tl-title">Senior Analyst: Capital Markets</h3><div class="tl-company">Capgemini, Pune, India, Hybrid</div></div>
+            <div class="tl-meta"><span class="tl-tag">Derivatives</span><span class="tl-date">Apr 2022 to Apr 2023</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Worked with a US-based investment bank on OTC derivatives: margin accounts, ISDA agreements, and collateral management for triparty and third-party clients.</li>
-            <li>Analyzed ISDA agreements to ensure OTC derivative compliance, identifying risks and recommending corrective actions.</li>
-            <li>Delivered impact analysis on collateral management processes for short-term and long-term strategies, and created reports assessing collateral exposure and sufficiency.</li>
-            <li>Engaged directly with clients to understand requirements, delivering workflow improvements that mitigated operational challenges.</li>
-            <li>Built dashboards in <strong>Power BI</strong> on collateral performance and margin exposure data.</li>
-            <li>Optimized post-trade operations, improving turnaround time and reducing operational risk.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Worked with a US-based investment bank on OTC derivatives: margin accounts, ISDA agreements, and collateral management for triparty and third-party clients.</li><li>Analyzed ISDA agreements to ensure OTC derivative compliance, identifying risks and recommending corrective actions.</li><li>Delivered impact analysis on collateral management processes for short-term and long-term strategies, and created reports assessing collateral exposure and sufficiency.</li></ul><details class="more"><summary>3 more</summary><ul><li>Engaged directly with clients to understand requirements, delivering workflow improvements that mitigated operational challenges.</li><li>Built dashboards in <strong>Power BI</strong> on collateral performance and margin exposure data.</li><li>Optimized post-trade operations, improving turnaround time and reducing operational risk.</li></ul></details></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Analyst: Quality Control</div><div class="tl-company">IBM · Pune, India · Remote</div></div>
-            <div class="tl-meta"><span class="tl-tag">Risk</span><span class="tl-date">Oct 2021 – Apr 2022</span></div>
+            <div><h3 class="tl-title">Analyst: Quality Control</h3><div class="tl-company">IBM, Pune, India, Remote</div></div>
+            <div class="tl-meta"><span class="tl-tag">Risk</span><span class="tl-date">Oct 2021 to Apr 2022</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Optimized financial risk processes for a UK-based investment bank by identifying, analyzing, and mitigating financial irregularities.</li>
-            <li>Identified risk outcomes by analyzing transaction patterns, reducing potential error rates by <strong>95%</strong>.</li>
-            <li>Escalated high-priority cases related to suspicious transactions to senior management.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Optimized financial risk processes for a UK-based investment bank by identifying, analyzing, and mitigating financial irregularities.</li><li>Identified risk outcomes by analyzing transaction patterns, reducing potential error rates by <strong>95%</strong>.</li><li>Escalated high-priority cases related to suspicious transactions to senior management.</li></ul></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Analyst: Risk and Compliance</div><div class="tl-company">IBM · Pune, India · Remote</div></div>
-            <div class="tl-meta"><span class="tl-tag">Compliance</span><span class="tl-date">Apr 2021 – Sep 2021</span></div>
+            <div><h3 class="tl-title">Analyst: Risk and Compliance</h3><div class="tl-company">IBM, Pune, India, Remote</div></div>
+            <div class="tl-meta"><span class="tl-tag">Compliance</span><span class="tl-date">Apr 2021 to Sep 2021</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Supported compliance reporting and in-depth risk reviews for high-risk client portfolios for a UK investment bank.</li>
-            <li>Performed due diligence investigations on client portfolios, ensuring comprehensive risk reporting per regulatory frameworks.</li>
-            <li>Developed customized risk strategies to address portfolio vulnerabilities and implement proactive mitigation measures.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Supported compliance reporting and in-depth risk reviews for high-risk client portfolios for a UK investment bank.</li><li>Performed due diligence investigations on client portfolios, ensuring comprehensive risk reporting per regulatory frameworks.</li><li>Developed customized risk strategies to address portfolio vulnerabilities and implement proactive mitigation measures.</li></ul></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Financial Analyst</div><div class="tl-company">CA Saurabh Shah &amp; Associates · Jalgaon, India</div></div>
-            <div class="tl-meta"><span class="tl-tag">Accounting</span><span class="tl-date">Apr 2020 – Apr 2021</span></div>
+            <div><h3 class="tl-title">Financial Analyst</h3><div class="tl-company">CA Saurabh Shah &amp; Associates, Jalgaon, India</div></div>
+            <div class="tl-meta"><span class="tl-tag">Accounting</span><span class="tl-date">Apr 2020 to Apr 2021</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Prepared and analyzed financial statements to support client credit approvals, reviewing each business's portfolio in depth.</li>
-            <li>Verified client financial information against internal records and interpreted business data to track company performance.</li>
-            <li>Cut analysis and reporting errors to near zero through more rigorous review processes.</li>
-            <li>Managed accounting services for a healthcare client, reviewing books of accounts to track profit and loss on a timely basis.</li>
-            <li>Prepared financial reports for bank credit applications, helping clients reach a <strong>90%</strong> approval rate.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Prepared and analyzed financial statements to support client credit approvals, reviewing each business's portfolio in depth.</li><li>Verified client financial information against internal records and interpreted business data to track company performance.</li><li>Cut analysis and reporting errors to near zero through more rigorous review processes.</li></ul><details class="more"><summary>2 more</summary><ul><li>Managed accounting services for a healthcare client, reviewing books of accounts to track profit and loss on a timely basis.</li><li>Prepared financial reports for bank credit applications, helping clients reach a <strong>90%</strong> approval rate.</li></ul></details></div>
         </div>
 
         <div class="tl-item">
-          <div class="tl-dot"></div>
+          <span class="tl-dot" aria-hidden="true"></span>
           <div class="tl-header">
-            <div><div class="tl-title">Finance Intern</div><div class="tl-company">CA Saurabh Shah &amp; Associates · Jalgaon, India</div></div>
-            <div class="tl-meta"><span class="tl-tag">Finance</span><span class="tl-date">Jun 2019 – Jul 2019</span></div>
+            <div><h3 class="tl-title">Finance Intern</h3><div class="tl-company">CA Saurabh Shah &amp; Associates, Jalgaon, India</div></div>
+            <div class="tl-meta"><span class="tl-tag">Finance</span><span class="tl-date">Jun 2019 to Jul 2019</span></div>
           </div>
-          <div class="tl-body"><ul>
-            <li>Built analytical model libraries using statistical, quantitative, and econometric techniques.</li>
-            <li>Assisted with month-end closing processes and verified journal entries.</li>
-            <li>Monitored daily revenue, risk, and working capital movements.</li>
-            <li>Gathered cost and budget information from clients to help draft and manage their accounts.</li>
-          </ul></div>
+          <div class="tl-body"><ul><li>Built analytical model libraries using statistical, quantitative, and econometric techniques.</li><li>Assisted with month-end closing processes and verified journal entries.</li><li>Monitored daily revenue, risk, and working capital movements.</li></ul><details class="more"><summary>1 more</summary><ul><li>Gathered cost and budget information from clients to help draft and manage their accounts.</li></ul></details></div>
         </div>
 
       </div>
     </div>
   </section>
 
-  <!-- PROJECTS -->
-  <section class="sec" id="projects">
+  <section class="sec" id="skills" aria-labelledby="skills-h">
     <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Project Log</div><p>Case studies in credit risk, alpha research, and portfolio analytics. Step through the log or open a project for the full write-up.</p></div>
-      <div class="carousel">
-        <div class="arrow left" id="prevBtn">‹</div>
-        <div class="arrow right" id="nextBtn">›</div>
-        <div class="car-track" id="track"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- EDUCATION -->
-  <section class="sec" id="education">
-    <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Education</div><h2>Academic Background</h2></div>
-      <div class="edu-section-grid">
-        <div class="card">
-          <div class="card-label">Degrees</div>
-          <div class="edu-item">
-            <div class="edu-school">University of Texas at Dallas</div>
-            <div class="edu-degree">MS, Financial Technology &amp; Analytics · Naveen Jindal School</div>
-            <div class="edu-year">Expected May 2027 · GPA 3.3</div>
-            <div class="course-block">
-              <div class="course-term">Fall 2025</div>
-              <div class="course-tags">
-                <span class="course-tag">Fundamentals of Finance</span>
-                <span class="course-tag">Financial Information and Analytics</span>
-                <span class="course-tag">Fundamentals of Machine Learning</span>
-                <span class="course-tag">Special Topics in Financial Technology and Analytics</span>
-              </div>
-              <div class="course-term">Spring 2026</div>
-              <div class="course-tags">
-                <span class="course-tag">Special Topics in Financial Data Analytics</span>
-                <span class="course-tag">Special Topics in Financial Technology</span>
-                <span class="course-tag">Special Topics in Financial Technology and Analytics</span>
-              </div>
-            </div>
-          </div>
-          <div class="edu-item">
-            <div class="edu-school">North Maharashtra University</div>
-            <div class="edu-degree">MBA, Finance · SSBT's College of Engineering &amp; Technology</div>
-            <div class="edu-year">March 2020 · CGPA 8.03/10</div>
-            <div class="course-block">
-              <div class="course-term">Semester I</div>
-              <div class="course-tags">
-                <span class="course-tag">Management Science</span>
-                <span class="course-tag">Corporate Communication Skills</span>
-                <span class="course-tag">Managerial Economics</span>
-                <span class="course-tag">Human Resource Management</span>
-                <span class="course-tag">Business Accounting &amp; Costing</span>
-                <span class="course-tag">Organizational Behavior I</span>
-                <span class="course-tag">Corporate Social Responsibility</span>
-                <span class="course-tag">Statistics &amp; Quantitative Methods</span>
-              </div>
-              <div class="course-term">Semester II</div>
-              <div class="course-tags">
-                <span class="course-tag">Business Research Methods</span>
-                <span class="course-tag">Information Technology for Managers</span>
-                <span class="course-tag">Global Economic Scenario</span>
-                <span class="course-tag">Marketing Management</span>
-                <span class="course-tag">Financial Management</span>
-                <span class="course-tag">Organizational Behavior II</span>
-                <span class="course-tag">Services Management</span>
-                <span class="course-tag">Operations Management</span>
-              </div>
-              <div class="course-term">Semester III</div>
-              <div class="course-tags">
-                <span class="course-tag">Strategic Management</span>
-                <span class="course-tag">Management Information Systems</span>
-                <span class="course-tag">Legal Aspects of Business</span>
-                <span class="course-tag">Banking &amp; Investment Management</span>
-                <span class="course-tag">Tax Management</span>
-                <span class="course-tag">Strategic Financial Management</span>
-                <span class="course-tag">Tally &amp; Advanced Excel</span>
-                <span class="course-tag">Field Work / Survey Report</span>
-              </div>
-              <div class="course-term">Semester IV</div>
-              <div class="course-tags">
-                <span class="course-tag">Business &amp; Government</span>
-                <span class="course-tag">Innovation Management</span>
-                <span class="course-tag">Indian Commercial Laws</span>
-                <span class="course-tag">Entrepreneurship &amp; Project Management</span>
-                <span class="course-tag">Financial Derivatives</span>
-                <span class="course-tag">International Financial Management</span>
-                <span class="course-tag">Case Studies in Financial Management</span>
-                <span class="course-tag">Project Report &amp; Viva-Voce</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div class="card-label">Undergraduate</div>
-            <div class="edu-item">
-              <div class="edu-school">North Maharashtra University</div>
-              <div class="edu-degree">BCom, Accounting &amp; Finance · KRES's Institute of Management and Research</div>
-              <div class="edu-year">March 2018 · CGPA 4.21/7</div>
-              <div class="course-block">
-                <div class="course-term">Semester I</div>
-                <div class="course-tags">
-                  <span class="course-tag">Compulsory English I</span>
-                  <span class="course-tag">Optional English I</span>
-                  <span class="course-tag">Micro Economics I</span>
-                  <span class="course-tag">Financial &amp; Cost Accounting I</span>
-                  <span class="course-tag">Computing Skills</span>
-                  <span class="course-tag">Modern Office Management I</span>
-                  <span class="course-tag">Marketing &amp; Advertising I</span>
-                </div>
-                <div class="course-term">Semester II</div>
-                <div class="course-tags">
-                  <span class="course-tag">Compulsory English II</span>
-                  <span class="course-tag">Optional English II</span>
-                  <span class="course-tag">Micro Economics II</span>
-                  <span class="course-tag">Financial &amp; Cost Accounting II</span>
-                  <span class="course-tag">Quantitative Techniques</span>
-                  <span class="course-tag">Modern Office Management II</span>
-                  <span class="course-tag">Marketing &amp; Advertising II</span>
-                  <span class="course-tag">Environmental Studies</span>
-                </div>
-                <div class="course-term">Semester III</div>
-                <div class="course-tags">
-                  <span class="course-tag">Macro Economics</span>
-                  <span class="course-tag">Business &amp; Tax Laws</span>
-                  <span class="course-tag">Business Management</span>
-                  <span class="course-tag">Corporate Accounting &amp; Costing</span>
-                  <span class="course-tag">Computing Management</span>
-                  <span class="course-tag">Business Entrepreneurship</span>
-                  <span class="course-tag">Modern Banking &amp; Financial System</span>
-                </div>
-                <div class="course-term">Semester IV</div>
-                <div class="course-tags">
-                  <span class="course-tag">Macro Economics</span>
-                  <span class="course-tag">Business &amp; Tax Laws</span>
-                  <span class="course-tag">Business Management</span>
-                  <span class="course-tag">Corporate Accounting &amp; Costing</span>
-                  <span class="course-tag">Business Communication</span>
-                  <span class="course-tag">Business Entrepreneurship</span>
-                  <span class="course-tag">Modern Banking &amp; Financial System</span>
-                  <span class="course-tag">General Knowledge</span>
-                </div>
-                <div class="course-term">Semester V</div>
-                <div class="course-tags">
-                  <span class="course-tag">Indian Economic Scenario</span>
-                  <span class="course-tag">Principles &amp; Practices of Auditing</span>
-                  <span class="course-tag">Income Tax</span>
-                  <span class="course-tag">Human Resource Management</span>
-                  <span class="course-tag">Modern Management Techniques I</span>
-                  <span class="course-tag">Advanced Accounting I</span>
-                  <span class="course-tag">Advanced Accounting II</span>
-                </div>
-                <div class="course-term">Semester VI</div>
-                <div class="course-tags">
-                  <span class="course-tag">Indian Economic Scenario</span>
-                  <span class="course-tag">Principles &amp; Practices of Auditing</span>
-                  <span class="course-tag">Soft Skills Development</span>
-                  <span class="course-tag">Human Resource Management</span>
-                  <span class="course-tag">Modern Management Techniques II</span>
-                  <span class="course-tag">Advanced Accounting I</span>
-                  <span class="course-tag">Advanced Accounting II</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-label">Certifications</div>
-            <ul class="cert-list">
-              <li>CFA Level I (In Progress)</li>
-              <li>Core Financial Modeling, BIWS</li>
-              <li>Credit Risk Modeling in Python</li>
-              <li>Python and R Fundamentals, DataCamp</li>
-              <li>Complete Financial Analysis 2025, Udemy</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SKILLS -->
-  <section class="sec" id="skills">
-    <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Skills</div><h2>Technical Stack</h2></div>
+      <div class="sec-head"><h2 id="skills-h">Skills</h2></div>
       <div class="skills-grid">
-        <div class="skill-card"><div class="skill-cat">Programming &amp; Data</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Programming &amp; Data</h3><ul class="skill-list">
           <li>Python: Pandas, NumPy, SciPy, scikit-learn, statsmodels, vectorbt, cvxpy, arch, QuantLib</li><li>R: quantmod, forecast, tseries, lmtest, boot</li><li>SQL: window functions, joins, CTEs</li><li>Data sourcing: WRDS API, SEC EDGAR, Yahoo Finance/yfinance</li><li>Advanced Excel: Power Query, VBA</li></ul></div>
-        <div class="skill-card"><div class="skill-cat">Derivatives &amp; Options</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Derivatives &amp; Options</h3><ul class="skill-list">
           <li>Black-Scholes-Merton, Black-76, binomial trees, Heston</li><li>Greeks, delta hedging &amp; PnL attribution</li><li>Arbitrage-free vol surfaces: SVI, SSVI, implied vol calibration</li><li>Monte Carlo simulation &amp; variance reduction</li><li>OTC derivatives, ISDA/CSA, collateral mgmt</li></ul></div>
-        <div class="skill-card"><div class="skill-cat">Risk &amp; Portfolio Management</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Risk &amp; Portfolio Management</h3><ul class="skill-list">
           <li>VaR, Expected Shortfall, Kupiec/Christoffersen backtesting</li><li>GARCH volatility forecasting, EWMA/RiskMetrics</li><li>Black-Litterman allocation, mean-variance &amp; Ledoit-Wolf shrinkage</li><li>Factor investing: cross-sectional IC, momentum &amp; value signals</li><li>Barra One, Sharpe/Sortino/Jensen's Alpha, Modified Dietz</li></ul></div>
-        <div class="skill-card"><div class="skill-cat">Time-Series &amp; Econometrics</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Time-Series &amp; Econometrics</h3><ul class="skill-list">
           <li>ARIMA, Granger causality, ACF/PACF, Ljung-Box</li><li>CAPM, Fama-French factors, regression diagnostics</li><li>Cointegration: Engle-Granger, ADF, Ornstein-Uhlenbeck, Kalman filters</li><li>Bootstrap resampling &amp; hypothesis testing</li></ul></div>
-        <div class="skill-card"><div class="skill-cat">Fixed Income &amp; Asset Classes</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Fixed Income &amp; Asset Classes</h3><ul class="skill-list">
           <li>Yield curve bootstrapping: Nelson-Siegel, Svensson, PCHIP</li><li>Duration, convexity, DV01, key-rate duration</li><li>Equities, Fixed Income, ETFs, Hedge Funds, PE &amp; Real Estate</li><li>PE metrics: DPI, RVPI, TVPI</li></ul></div>
-        <div class="skill-card"><div class="skill-cat">Engineering &amp; Reporting</div><ul class="skill-list">
+        <div class="skill-card"><h3 class="skill-cat">Engineering &amp; Reporting</h3><ul class="skill-list">
           <li>Walk-forward &amp; event-driven backtesting, out-of-sample validation</li><li>Power BI, Tableau, matplotlib/seaborn dashboards</li><li>ETL validation &amp; DQC pipelines, reconciliation &amp; anomaly detection</li><li>Institutional investment reporting &amp; client delivery</li></ul></div>
       </div>
     </div>
   </section>
 
-  <!-- BACKGROUND -->
-  <section class="sec" id="background">
+  <section class="sec" id="education" aria-labelledby="education-h">
     <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Background</div><h2>About</h2></div>
+      <div class="sec-head"><h2 id="education-h">Education</h2></div>
+      <div class="edu">
+        <div class="degrees"><article class="degree"><h3>University of Texas at Dallas</h3><p class="deg">MS, Financial Technology &amp; Analytics, Naveen Jindal School</p><p class="when">Expected May 2027, GPA 3.3</p><details class="courses"><summary>Courses (7 across 2 terms)</summary><p class="term">Fall 2025</p><ul class="course-list"><li>Fundamentals of Finance</li><li>Financial Information and Analytics</li><li>Fundamentals of Machine Learning</li><li>Special Topics in Financial Technology and Analytics</li></ul><p class="term">Spring 2026</p><ul class="course-list"><li>Special Topics in Financial Data Analytics</li><li>Special Topics in Financial Technology</li><li>Special Topics in Financial Technology and Analytics</li></ul></details></article><article class="degree"><h3>North Maharashtra University</h3><p class="deg">MBA, Finance, SSBT's College of Engineering &amp; Technology</p><p class="when">March 2020, CGPA 8.03/10</p><details class="courses"><summary>Courses (32 across 4 terms)</summary><p class="term">Semester I</p><ul class="course-list"><li>Management Science</li><li>Corporate Communication Skills</li><li>Managerial Economics</li><li>Human Resource Management</li><li>Business Accounting &amp; Costing</li><li>Organizational Behavior I</li><li>Corporate Social Responsibility</li><li>Statistics &amp; Quantitative Methods</li></ul><p class="term">Semester II</p><ul class="course-list"><li>Business Research Methods</li><li>Information Technology for Managers</li><li>Global Economic Scenario</li><li>Marketing Management</li><li>Financial Management</li><li>Organizational Behavior II</li><li>Services Management</li><li>Operations Management</li></ul><p class="term">Semester III</p><ul class="course-list"><li>Strategic Management</li><li>Management Information Systems</li><li>Legal Aspects of Business</li><li>Banking &amp; Investment Management</li><li>Tax Management</li><li>Strategic Financial Management</li><li>Tally &amp; Advanced Excel</li><li>Field Work / Survey Report</li></ul><p class="term">Semester IV</p><ul class="course-list"><li>Business &amp; Government</li><li>Innovation Management</li><li>Indian Commercial Laws</li><li>Entrepreneurship &amp; Project Management</li><li>Financial Derivatives</li><li>International Financial Management</li><li>Case Studies in Financial Management</li><li>Project Report &amp; Viva-Voce</li></ul></details></article><article class="degree"><h3>North Maharashtra University</h3><p class="deg">BCom, Accounting &amp; Finance, KRES's Institute of Management and Research</p><p class="when">March 2018, CGPA 4.21/7</p><details class="courses"><summary>Courses (44 across 6 terms)</summary><p class="term">Semester I</p><ul class="course-list"><li>Compulsory English I</li><li>Optional English I</li><li>Micro Economics I</li><li>Financial &amp; Cost Accounting I</li><li>Computing Skills</li><li>Modern Office Management I</li><li>Marketing &amp; Advertising I</li></ul><p class="term">Semester II</p><ul class="course-list"><li>Compulsory English II</li><li>Optional English II</li><li>Micro Economics II</li><li>Financial &amp; Cost Accounting II</li><li>Quantitative Techniques</li><li>Modern Office Management II</li><li>Marketing &amp; Advertising II</li><li>Environmental Studies</li></ul><p class="term">Semester III</p><ul class="course-list"><li>Macro Economics</li><li>Business &amp; Tax Laws</li><li>Business Management</li><li>Corporate Accounting &amp; Costing</li><li>Computing Management</li><li>Business Entrepreneurship</li><li>Modern Banking &amp; Financial System</li></ul><p class="term">Semester IV</p><ul class="course-list"><li>Macro Economics</li><li>Business &amp; Tax Laws</li><li>Business Management</li><li>Corporate Accounting &amp; Costing</li><li>Business Communication</li><li>Business Entrepreneurship</li><li>Modern Banking &amp; Financial System</li><li>General Knowledge</li></ul><p class="term">Semester V</p><ul class="course-list"><li>Indian Economic Scenario</li><li>Principles &amp; Practices of Auditing</li><li>Income Tax</li><li>Human Resource Management</li><li>Modern Management Techniques I</li><li>Advanced Accounting I</li><li>Advanced Accounting II</li></ul><p class="term">Semester VI</p><ul class="course-list"><li>Indian Economic Scenario</li><li>Principles &amp; Practices of Auditing</li><li>Soft Skills Development</li><li>Human Resource Management</li><li>Modern Management Techniques II</li><li>Advanced Accounting I</li><li>Advanced Accounting II</li></ul></details></article></div>
+        <div class="panel"><h3>Certifications</h3><ul class="cert-list">
+              <li>CFA Level I (In Progress)</li>
+              <li>Core Financial Modeling, BIWS</li>
+              <li>Credit Risk Modeling in Python</li>
+              <li>Python and R Fundamentals, DataCamp</li>
+              <li>Complete Financial Analysis 2025, Udemy</li>
+            </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about" aria-labelledby="about-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="about-h">About</h2></div>
       <div class="about-text">
         <p>I studied BCom in Accounting and Finance, then went straight into an MBA in Finance. That combination gave me a solid grounding in how financial systems actually work: trade lifecycles, derivatives, corporate actions, and the everyday plumbing behind capital markets.</p>
         <p>My first job was at <strong>IBM</strong>, working with a UK-based investment bank on their risk and compliance team. I spent my days reading through high-risk client portfolios, building audit trails, and catching the small things in financial data that quietly turn into bigger problems if nobody notices them in time.</p>
@@ -614,139 +417,78 @@
         <p>Then I joined <strong>Landytech</strong>, a London-based fintech, first as a Data Analyst and later as an Associate handling client delivery. I got accurate portfolio and performance data out to institutional clients, reconciled AUM across more than a billion dollars in assets, validated returns, and managed ETL processes across equities, fixed income, hedge funds, private equity, and real estate.</p>
         <p>I came to <strong>UT Dallas</strong> to close the gap between the operational work I'd been doing and the quantitative side I'd always wanted to go deeper on. Alongside coursework, I worked as a Graduate Student Assistant at the Naveen Jindal School of Management, and I'm now working as a Financial Data Engineer at <strong>Intellilake</strong> in New York, remote, building and optimizing financial data pipelines. The projects on this site are where the rest of that shift is heading.</p>
       </div>
-      <div class="card" style="margin-top:24px;">
-        <div class="card-label">Focus Areas</div>
-        <div class="pill-row" style="margin-top:0;">
-          <span class="pill">Portfolio Analytics</span>
-          <span class="pill">Derivatives Risk</span>
-          <span class="pill">Factor Modeling</span>
-          <span class="pill">Time-Series Analysis</span>
-          <span class="pill">ETL Validation</span>
-          <span class="pill">Capital Markets</span>
-        </div>
-      </div>
+      <ul class="focus" aria-label="Focus areas"><li>Portfolio Analytics</li><li>Derivatives Risk</li><li>Factor Modeling</li><li>Time-Series Analysis</li><li>ETL Validation</li><li>Capital Markets</li></ul>
     </div>
   </section>
 
-  <!-- WORK AUTH -->
-  <section class="sec" id="workauth">
+  <section class="sec" id="contact" aria-labelledby="contact-h">
     <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Work Authorization</div><h2>Visa Status</h2></div>
-      <div class="auth-card">
-        <div class="auth-title">Open to US Opportunities</div>
-        <div class="auth-desc">Currently on an F-1 student visa in a STEM-designated MS program at UT Dallas. Eligible for 12-month OPT post-graduation plus a 24-month STEM OPT extension, up to 3 years before H-1B sponsorship is required.</div>
-        <div class="auth-rows">
-          <div class="auth-row"><span class="k">Current Status</span><span class="v">F-1 Student Visa</span></div>
-          <div class="auth-row"><span class="k">CPT / Internships Now</span><span class="v">Eligible</span></div>
-          <div class="auth-row"><span class="k">OPT Post-Graduation</span><span class="v">12 months</span></div>
-          <div class="auth-row"><span class="k">STEM OPT Extension</span><span class="v">+24 months</span></div>
-          <div class="auth-row"><span class="k">H-1B Sponsorship</span><span class="v warn">Required after OPT</span></div>
+      <div class="sec-head"><h2 id="contact-h">Contact</h2></div>
+      <div class="contact">
+        <div class="panel">
+          <h3>Get in touch</h3>
+          <p>I'm happy to talk about quantitative research, portfolio analytics, internships or FinTech in general. I usually reply within a day.</p>
+          <div class="actions"><a class="btn btn-p" href="mailto:Shubham.oza@utdallas.edu">Email me</a><a class="btn btn-o" href="https://www.linkedin.com/in/shubhamozza/" target="_blank" rel="noopener">LinkedIn</a></div>
+          <ul class="links">
+            <li><a href="mailto:Shubham.oza@utdallas.edu">Email <span>Shubham.oza@utdallas.edu</span></a></li>
+            <li><a href="https://www.linkedin.com/in/shubhamozza/" target="_blank" rel="noopener">LinkedIn <span>/in/shubhamozza</span></a></li>
+            <li><a href="https://github.com/shubhamozza" target="_blank" rel="noopener">GitHub <span>github.com/shubhamozza</span></a></li>
+            <li><a href="Shubham_Oza_Resume.pdf" download>Resume <span>PDF download</span></a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Work authorization</h3>
+          <p>I'm on an F-1 student visa in a STEM-designated MS program at UT Dallas. After graduating I'm eligible for 12 months of OPT plus a 24-month STEM OPT extension, so up to 3 years before H-1B sponsorship is needed.</p>
+          <dl class="auth">
+            <dt>Current status</dt><dd>F-1 student visa</dd>
+            <dt>CPT and internships now</dt><dd>Eligible</dd>
+            <dt>OPT after graduation</dt><dd>12 months</dd>
+            <dt>STEM OPT extension</dt><dd>+24 months</dd>
+            <dt>H-1B sponsorship</dt><dd class="warn">Needed after OPT</dd>
+          </dl>
         </div>
       </div>
     </div>
   </section>
+</main>
 
-  <!-- CONTACT -->
-  <section class="sec" id="contact">
-    <div class="wrap">
-      <div class="sec-head"><div class="sec-eyebrow">Contact</div><h2>Get in Touch</h2></div>
-      <div class="contact-grid">
-        <div class="contact-card">
-          <div class="contact-title">Let's Talk</div>
-          <div class="contact-desc">Happy to connect about quantitative research, portfolio analytics, internship opportunities, or fintech generally. Response time is usually within a day.</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="mailto:Shubham.oza@utdallas.edu" class="btn btn-p">SEND EMAIL</a><a href="https://www.linkedin.com/in/shubhamozza/" target="_blank" class="btn btn-o">LINKEDIN ↗</a></div>
-        </div>
-        <div class="contact-card">
-          <div class="contact-title">Links</div>
-          <div class="contact-row"><span class="contact-icon">@</span><a href="mailto:Shubham.oza@utdallas.edu" class="contact-link">Shubham.oza@utdallas.edu</a></div>
-          <div class="contact-row"><span class="contact-icon">in</span><a href="https://www.linkedin.com/in/shubhamozza/" target="_blank" class="contact-link">/in/shubhamozza</a></div>
-          <div class="contact-row"><span class="contact-icon">gh</span><a href="https://github.com/shubhamozza" target="_blank" class="contact-link">github.com/shubhamozza</a></div>
-          <div class="contact-row"><span class="contact-icon">↓</span><a href="Shubham_Oza_Resume.pdf" download class="contact-link">Download Resume (PDF)</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<footer><div class="wrap"><span>&copy; <span id="yr"></span> Shubham Oza, Dallas, Texas</span><a href="https://github.com/shubhamozza" target="_blank" rel="noopener">github.com/shubhamozza</a></div></footer>
 
-
-  <footer><div class="wrap footer-inner"><span>© <span id="yr"></span> Shubham Oza · Dallas, TX</span><span><a href="https://github.com/shubhamozza" target="_blank">github.com/shubhamozza</a></span></div></footer>
-
-  <!-- PROJECT DETAIL MODAL -->
-  <div class="project-modal" id="projectModal">
-    <div class="modal-topbar">
-      <button class="modal-back" id="modalBack">‹ BACK</button>
-      <div class="modal-counter2" id="modalCounter2">PROJECT 01 / 05</div>
-    </div>
-    <div class="project-modal-inner">
-      <div class="modal-cat" id="modalCat"></div>
-      <div class="modal-title2" id="modalTitle2"></div>
-      <p class="modal-intro" id="modalIntro"></p>
-      <div class="modal-divider"></div>
-      <div class="modal-hero-visual" id="modalHeroVisual"></div>
-
-      <div class="modal-section2">
-        <div class="modal-section-label2">Problem</div>
-        <p class="modal-section-text" id="modalProblem2"></p>
-      </div>
-      <div class="modal-section2">
-        <div class="modal-section-label2">Approach</div>
-        <p class="modal-section-text" id="modalApproach"></p>
-      </div>
-      <div class="modal-section2">
-        <div class="modal-section-label2">Architecture</div>
-        <ul class="modal-arch-list" id="modalArch"></ul>
-      </div>
-      <div class="modal-section2">
-        <div class="modal-section-label2">Results</div>
-        <ul class="modal-results-list" id="modalResults2"></ul>
-      </div>
-      <div class="modal-section2">
-        <div class="modal-section-label2">Tech Stack</div>
-        <div class="modal-stack-row" id="modalStack2"></div>
-      </div>
-
-      <div class="modal-links2" id="modalLinks2"></div>
-    </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-bar"><div class="wrap">
+    <button id="modalClose">&larr; Back to projects</button>
+    <span class="modal-count" id="modalCount"></span>
+  </div></div>
+  <div class="modal-inner">
+    <p class="modal-kind" id="modalKind"></p>
+    <h2 id="modalTitle"></h2>
+    <p class="modal-intro" id="modalIntro"></p>
+    <div class="modal-visual" id="modalVisual" aria-hidden="true"></div>
+    <h3>Problem</h3><p class="modal-text" id="modalProblem"></p>
+    <h3>Approach</h3><p class="modal-text" id="modalApproach"></p>
+    <h3>How it is built</h3><ol id="modalArch"></ol>
+    <h3>Results</h3><ul id="modalResults"></ul>
+    <h3>Tools</h3><ul class="chips" id="modalStack"></ul>
+    <div class="actions" id="modalLinks"></div>
   </div>
+</div>
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // Mobile nav
+  // mobile menu
   const navLinks = document.getElementById('navLinks');
-  const hamburger = document.getElementById('hamburger');
-  function toggleMenu(){
-    const open = navLinks.classList.toggle('open');
-    hamburger.setAttribute('aria-expanded', open);
+  const menuBtn = document.getElementById('menuBtn');
+  function setMenu(open){
+    navLinks.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-  }));
+  menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
-  const tickerItems = [
-    'Currently: Financial Data Engineer at Intellilake, New York (Remote)',
-    '4 yrs enterprise experience: IBM, Capgemini, Landytech',
-    'MS Financial Technology & Analytics, UT Dallas, May 2027',
-    'CFA Level I, in progress',
-    '$1.2B+ AUM reported on at Landytech',
-    '10-K analysis: Apollo vs. KKR OCI exposure',
-    '1.22M ETF observations analyzed across 2,259 funds'
-  ];
-  let tIdx = 0;
-  const tickerLine = document.getElementById('tickerLine');
-  function showTicker(i){ tickerLine.textContent = tickerItems[i]; }
-  showTicker(0);
-  setInterval(() => {
-    tickerLine.classList.add('fade');
-    setTimeout(() => {
-      tIdx = (tIdx + 1) % tickerItems.length;
-      showTicker(tIdx);
-      tickerLine.classList.remove('fade');
-    }, 400);
-  }, 3600);
-
-  // Each project card + modal case study is generated from one of these objects.
-  // link points at a PDF report in the repo root when one exists, otherwise the GitHub repo.
+  // Each project card is built from one of these objects. Cards with a page open the
+  // notebook page; the others open the case study pop-up and link to a PDF, site or repo.
   const projects = [
     {
       tag: "Course project",
@@ -829,41 +571,6 @@
         <rect x="224" y="66" width="56" height="64" rx="3" fill="#B5432F" opacity="0.6"/>
         <text x="252" y="60" font-family="IBM Plex Mono,monospace" font-size="9" fill="#B5432F" text-anchor="middle">B−</text>
         <text x="252" y="144" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" text-anchor="middle">Blackstone</text>
-      </svg>`
-    },
-    {
-      tag: 'Research',
-      title: 'ETF Risk-Reward Tradeoff Analysis',
-      desc: 'Analyzed 1,224,378 daily ETF observations across 2,259 funds (Jan 2024–Mar 2026) using ETFG Red/Green Diamond scores from WRDS. Found near-zero risk-reward correlation (r=0.0082), challenging efficient market assumptions. Built a 4-page Power BI dashboard for interactive screening.',
-      problem: 'Standard finance theory assumes reward scales with risk. Testing that assumption directly at the ETF level, across nearly the full universe of listed funds, required pulling and reconciling a large panel dataset rather than relying on a handful of illustrative examples.',
-      approach: 'Pulled 1,224,378 daily observations across 2,259 ETFs (Jan 2024–Mar 2026) from WRDS using ETFG Red/Green Diamond risk and reward scores. Classified funds into a risk-reward quadrant framework, computed a risk-reward ratio per fund, and built a 4-page Power BI dashboard for interactive screening by quadrant, sector, and ratio.',
-      architecture: [
-        'WRDS API pull of ETFG Red/Green Diamond scores, 2,259 ETFs',
-        'Daily panel construction: 1,224,378 observations (Jan 2024–Mar 2026)',
-        'Risk-reward quadrant classification and ratio calculation',
-        '4-page Power BI dashboard for interactive screening'
-      ],
-      results: [
-        'Found near-zero risk-reward correlation (<strong>r = 0.0082</strong>), challenging the assumption that reward scales with risk',
-        '<strong>55.3%</strong> of ETFs fell in the Low Reward / High Risk quadrant, and 25% scored zero on reward; top performers by RR ratio: ZJPN (2.16), XLF (1.60), VTWO (1.54)'
-      ],
-      stack: ['Python', 'WRDS API', 'SQL', 'Power BI'],
-      link: 'ETF_Risk_Reward_Paper.pdf',
-      thumb: `<svg viewBox="0 0 320 160" preserveAspectRatio="none">
-        <line x1="160" y1="0" x2="160" y2="160" stroke="rgba(20,30,20,.12)" stroke-width="1" stroke-dasharray="4,3"/>
-        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(20,30,20,.12)" stroke-width="1" stroke-dasharray="4,3"/>
-        <circle cx="55" cy="30" r="5" fill="#2B7A50" opacity="0.75"/>
-        <circle cx="85" cy="50" r="4" fill="#2B7A50" opacity="0.6"/>
-        <circle cx="115" cy="26" r="3.5" fill="#2B7A50" opacity="0.55"/>
-        <circle cx="200" cy="36" r="4" fill="#4E9973" opacity="0.6"/>
-        <circle cx="235" cy="55" r="5" fill="#4E9973" opacity="0.55"/>
-        <circle cx="60" cy="112" r="4" fill="rgba(20,30,20,.25)" opacity="0.7"/>
-        <circle cx="100" cy="130" r="3.5" fill="rgba(20,30,20,.25)" opacity="0.6"/>
-        <circle cx="190" cy="100" r="5" fill="#B5432F" opacity="0.7"/>
-        <circle cx="220" cy="128" r="6" fill="#B5432F" opacity="0.6"/>
-        <circle cx="250" cy="108" r="5" fill="#B5432F" opacity="0.65"/>
-        <circle cx="280" cy="132" r="5" fill="#B5432F" opacity="0.55"/>
-        <circle cx="245" cy="146" r="4" fill="#B5432F" opacity="0.5"/>
       </svg>`
     },
     {
@@ -1120,81 +827,159 @@
     }
   ];
 
-  // Project log: small-card slider that opens the full-page project modal
-  let currentProject = 0;
+  const KINDS = [
+    {tag: 'Replication', label: 'Paper replications', one: 'Paper replication'},
+    {tag: 'Course project', label: 'Course projects', one: 'Course project', word: ['course project', 'course projects']},
+    {tag: 'Research', label: 'Research', one: 'Research paper', word: ['research paper', 'research papers']},
+    {tag: 'Hackathon', label: 'Hackathon', one: 'Hackathon', word: ['hackathon entry', 'hackathon entries']},
+  ];
+  const kindOf = tag => KINDS.find(k => k.tag === tag) || {tag, label: tag, one: tag};
+  const count = tag => projects.filter(p => p.tag === tag).length;
+  const caseStudies = projects.map((p, i) => i).filter(i => !projects[i].page);
+  const opensAs = p => p.page ? 'Notebook' : (p.link || '').endsWith('.pdf') ? 'Case study and PDF' : 'Case study';
 
-  function renderLinks(container, p){
-    container.innerHTML = '';
-    if(p.link){
-      const a = document.createElement('a');
-      a.href = p.link;
-      a.target = '_blank';
-      a.className = 'btn btn-p';
-      a.textContent = p.link.endsWith('.pdf') ? 'VIEW REPORT ↗' : 'GITHUB ↗';
-      container.appendChild(a);
-    }
+  // counts come from the project list, so they stay right when a project is added
+  const rest = KINDS.filter(k => k.word && count(k.tag)).map(k => `${count(k.tag)} ${k.word[count(k.tag) === 1 ? 0 : 1]}`);
+  const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  document.getElementById('tally').textContent =
+    `Of the ${projects.length} projects on this site, ${count('Replication')} replicate a published paper. The rest are ${andList(rest)}. Each comes with its code.`;
+  document.getElementById('projectsIntro').textContent =
+    `${projects.length - caseStudies.length} cards open the full notebook: the question, the data, every step with a plain reading of the result, and what did not hold up. The other ${caseStudies.length} open a short case study that links to the report, site or code.`;
+
+  const grid = document.getElementById('grid');
+  const moreBtn = document.getElementById('moreBtn');
+  const empty = document.getElementById('empty');
+  const STEP = 9;
+  let filter = 'all', expanded = false;
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const plain = s => String(s).replace(/<[^>]+>/g, '');
+
+  function card(p, i){
+    const el = document.createElement('article');
+    el.className = 'pcard';
+    const titleEl = p.page
+      ? `<a href="${esc(p.page)}">${esc(p.title)}</a>`
+      : `<button type="button" data-i="${i}" aria-haspopup="dialog">${esc(p.title)}</button>`;
+    el.innerHTML = `
+      <div class="pthumb" aria-hidden="true">${p.thumb}</div>
+      <div class="pbody">
+        <p class="pkind">${esc(kindOf(p.tag).one)}</p>
+        <h3 class="ptitle">${titleEl}</h3>
+        <p class="pdesc">${esc(plain(p.desc))}</p>
+        <div class="pfoot"><span>${p.stack.map(esc).join(', ')}</span><span class="opens">${opensAs(p)}</span></div>
+      </div>`;
+    const svg = el.querySelector('.pthumb svg');
+    if (svg) svg.setAttribute('focusable', 'false');
+    return el;
   }
 
-  const track = document.getElementById('track');
-  projects.forEach((p, i) => {
-    const card = document.createElement('div');
-    card.className = 'pcard';
-    card.innerHTML = `
-      <div class="pthumb">${p.thumb}<span class="tag">${p.tag}</span></div>
-      <div class="pbody"><div class="ptitle">${p.title}</div><p class="pdesc">${p.desc}</p></div>
-      <div class="pfoot"><div class="pstack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</div><span class="pcta">${p.page ? 'OPEN NOTEBOOK →' : 'VIEW PROJECT ↗'}</span></div>
-    `;
-    card.addEventListener('click', () => { if (p.page) window.location.href = p.page; else openProjectModal(i); });
-    track.appendChild(card);
+  function render(){
+    const list = projects.map((p, i) => [p, i]).filter(([p]) => filter === 'all' || p.tag === filter);
+    const shown = expanded ? list : list.slice(0, STEP);
+    grid.replaceChildren(...shown.map(([p, i]) => card(p, i)));
+    empty.hidden = list.length > 0;
+    moreBtn.hidden = list.length <= STEP;
+    moreBtn.textContent = expanded ? 'Show fewer projects' : `Show all ${list.length} projects`;
+    moreBtn.setAttribute('aria-expanded', String(expanded));
+  }
+
+  const filters = document.getElementById('filters');
+  const groups = [{tag: 'all', label: 'All', n: projects.length}]
+    .concat(KINDS.filter(k => count(k.tag)).map(k => ({tag: k.tag, label: k.label, n: count(k.tag)})));
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tag = g.tag;
+    b.setAttribute('aria-pressed', String(g.tag === 'all'));
+    b.innerHTML = `${esc(g.label)}<span class="n">${g.n}</span>`;
+    filters.appendChild(b);
   });
+  // the chosen group is kept in the address (?group=replication) so a filtered view can be shared
+  const slug = t => t.toLowerCase().replace(/\s+/g, '-');
+  function setFilter(tag, push){
+    filter = tag; expanded = false;
+    filters.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tag === tag)));
+    if (push){
+      const u = new URL(location.href);
+      if (tag === 'all') u.searchParams.delete('group'); else u.searchParams.set('group', slug(tag));
+      history.replaceState(null, '', u);
+    }
+    render();
+  }
+  filters.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) setFilter(b.dataset.tag, true);
+  });
+  const wanted = new URLSearchParams(location.search).get('group');
+  const start = groups.find(g => slug(g.tag) === wanted);
+  if (start) filter = start.tag;
+  filters.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tag === filter)));
+  moreBtn.addEventListener('click', () => {
+    const wasExpanded = expanded;
+    expanded = !expanded; render();
+    if (wasExpanded) document.getElementById('projects').scrollIntoView();
+    else grid.children[STEP] && grid.children[STEP].querySelector('a,button').focus({preventScroll:true});
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (b) openModal(+b.dataset.i, b);
+  });
+  render();
 
-  document.getElementById('nextBtn').onclick = () => track.scrollBy({left: 340, behavior:'smooth'});
-  document.getElementById('prevBtn').onclick = () => track.scrollBy({left: -340, behavior:'smooth'});
-
-  function openProjectModal(i){
-    currentProject = i;
-    renderModal();
-    document.getElementById('projectModal').classList.add('open');
+  // case study pop-up
+  const modal = document.getElementById('modal');
+  let current = 0, opener = null;
+  function fillModal(){
+    const p = projects[current];
+    const k = caseStudies.indexOf(current);
+    document.getElementById('modalCount').textContent = `Case study ${k + 1} of ${caseStudies.length}`;
+    document.getElementById('modalKind').textContent = kindOf(p.tag).one;
+    document.getElementById('modalTitle').textContent = p.title;
+    document.getElementById('modalIntro').textContent = plain(p.desc);
+    document.getElementById('modalVisual').innerHTML = p.thumb;
+    document.getElementById('modalProblem').textContent = p.problem || '';
+    document.getElementById('modalApproach').textContent = p.approach || '';
+    document.getElementById('modalArch').innerHTML = (p.architecture || []).map(s => `<li>${s}</li>`).join('');
+    document.getElementById('modalResults').innerHTML = (p.results || []).map(r => `<li>${r}</li>`).join('');
+    document.getElementById('modalStack').innerHTML = p.stack.map(s => `<li>${esc(s)}</li>`).join('');
+    const links = document.getElementById('modalLinks');
+    links.innerHTML = '';
+    if (p.link){
+      const a = document.createElement('a');
+      a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn btn-p';
+      a.textContent = p.link.endsWith('.pdf') ? 'Read the report (PDF)' : p.link.includes('github.com') ? 'Code on GitHub' : 'Open the project site';
+      links.appendChild(a);
+    }
+    modal.scrollTop = 0;
+  }
+  function openModal(i, from){
+    current = i; opener = from || null; fillModal();
+    modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => { modal.classList.add('open'); document.getElementById('modalClose').focus(); });
   }
-
-  function closeProjectModal(){
-    document.getElementById('projectModal').classList.remove('open');
+  function closeModal(){
+    modal.classList.remove('open');
     document.body.style.overflow = '';
+    setTimeout(() => { modal.hidden = true; }, 200);
+    if (opener) opener.focus();
   }
-
-  function stepModalProject(dir){
-    // projects with a notebook page don't have a pop-up, so step over them
-    do {
-      currentProject = (currentProject + dir + projects.length) % projects.length;
-    } while (projects[currentProject].page);
-    renderModal();
+  function step(dir){
+    const k = caseStudies.indexOf(current);
+    current = caseStudies[(k + dir + caseStudies.length) % caseStudies.length];
+    fillModal();
   }
-
-  function renderModal(){
-    const p = projects[currentProject];
-    document.getElementById('modalCounter2').textContent =
-      'PROJECT ' + String(currentProject + 1).padStart(2, '0') + ' / ' + String(projects.length).padStart(2, '0');
-    document.getElementById('modalCat').textContent = p.tag;
-    document.getElementById('modalTitle2').textContent = p.title;
-    document.getElementById('modalIntro').textContent = p.desc;
-    document.getElementById('modalHeroVisual').innerHTML = p.thumb;
-    document.getElementById('modalProblem2').textContent = p.problem;
-    document.getElementById('modalApproach').textContent = p.approach;
-    document.getElementById('modalArch').innerHTML = p.architecture.map((s, i) => `<li data-step="${i + 1}">${s}</li>`).join('');
-    document.getElementById('modalResults2').innerHTML = p.results.map(r => `<li>${r}</li>`).join('');
-    document.getElementById('modalStack2').innerHTML = p.stack.map(s => `<span class="chip">${s}</span>`).join('');
-    renderLinks(document.getElementById('modalLinks2'), p);
-    document.querySelector('.project-modal-inner').scrollTop = 0;
-  }
-
-  document.getElementById('modalBack').onclick = closeProjectModal;
-
+  document.getElementById('modalClose').addEventListener('click', closeModal);
   document.addEventListener('keydown', e => {
-    if(!document.getElementById('projectModal').classList.contains('open')) return;
-    if(e.key === 'Escape') closeProjectModal();
-    if(e.key === 'ArrowLeft') stepModalProject(-1);
-    if(e.key === 'ArrowRight') stepModalProject(1);
+    if (modal.hidden) { if (e.key === 'Escape') setMenu(false); return; }
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'Tab'){
+      const f = [...modal.querySelectorAll('a[href],button')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
   });
 </script>
 </body>
