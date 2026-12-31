@@ -1,0 +1,3760 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Can Three Numbers Forecast the Yield Curve? Replicating Diebold and Li (2006)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Diebold, F. X. and Li, C. (2006), &quot;Forecasting the term structure of government bond yields&quot;, Journal of Econometrics 130(2), 337-364. An…">
+<meta property="og:title" content="Can Three Numbers Forecast the Yield Curve? Replicating Diebold and Li (2006)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Diebold, F. X. and Li, C. (2006), &quot;Forecasting the term structure of government bond yields&quot;, Journal of Econometrics 130(2), 337-364. An…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">Can Three Numbers Forecast the Yield Curve? Replicating Diebold and Li (2006)</div><a class="repo" href="https://github.com/ShubhamOzza/yield-curve-forecasting-diebold-li-2006" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=feebbaeb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="Can-three-numbers-forecast-the-Treasury-yield-curve?-Replicating-Diebold-and-Li-(2006)">Can three numbers forecast the Treasury yield curve? Replicating Diebold and Li (2006)<a class="anchor-link" href="#Can-three-numbers-forecast-the-Treasury-yield-curve?-Replicating-Diebold-and-Li-(2006)">¶</a></h1><p>Replication of Diebold, F. X. and Li, C. (2006), "Forecasting the term structure of government bond yields",
+Journal of Econometrics 130(2), 337-364. An independent project for my portfolio; the idea came from a post of
+quant project ideas that listed yield curve modelling with Nelson-Siegel factors.</p>
+<p>Short version. Diebold and Li fit the Nelson-Siegel curve to each month's Treasury yields by least squares, with
+one shape parameter lambda held fixed, so each month's curve becomes three numbers they read as level, slope and
+curvature. They forecast each number with an AR(1) and rebuild the curve from the forecasts. On 1985 to 2000 data,
+their forecasts tie the random walk a month ahead and beat it, and ten other models, a year ahead. I rebuilt
+Tables 1 to 7 on Liu and Wu's public zero yields, which come from the same CRSP quotes as the paper's data, and then
+ran the same exercise on the 300 months after the paper ends.</p>
+<p>Main results. The descriptive part replicates: yield means within 0.09 of Table 1, factor
+autocorrelations within 0.006 of Table 3 and the same unit-root pattern. The
+forecasting part only half does. Once I used the paper's evaluation window (which I misread at first), the random walk
+matches Table 6 to within 5%, and 134 of the 134 RMSE cells
+in Tables 4 to 6 is within 25% of the paper. But Nelson-Siegel beats the random walk a year ahead at
+4 of 5 maturities, not 5, and none of the gains is statistically significant. After 2000 it
+loses to the random walk at every maturity and horizon. 10 of my 15 pre-registered
+claims hold; section 12 goes through the ones that do not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a29d87d4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>yc</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any model
+was fitted, with a <code>post_hoc</code> block added after the first run. <code>paper/targets.json</code> holds the numbers taken from the
+paper with page references, and <code>reports/results.json</code> what the run produced. The yield files are downloaded on
+first use and kept out of the repository.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0d256397">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">yc</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span><span class="p">,</span> <span class="n">ns</span><span class="p">,</span> <span class="n">qlcheck</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">yc.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0217d9f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>The Nelson-Siegel curve gives the yield at maturity tau (in months) as</p>
+<p>y(tau) = beta1 + beta2 (1 - e^(-lambda tau)) / (lambda tau) + beta3 [(1 - e^(-lambda tau)) / (lambda tau) - e^(-lambda tau)]</p>
+<p>The first loading is 1 at every maturity, so beta1 moves the whole curve: the level. The second starts at 1 and
+decays to 0, so beta2 moves short yields more than long ones: the slope. The third starts at 0, rises and decays, so
+beta3 moves the middle: the curvature. With lambda fixed, the curve is linear in the betas, and each month's fit is
+an ordinary regression of 17 yields on three columns. The recipe:</p>
+<pre><code>data: end-of-month zero yields at 17 maturities, 3 to 120 months, Jan 1985 to Dec 2000      # Sect. 2
+lambda = 0.0609, the value that peaks the curvature loading at 30 months                    # p.347
+for each month t: (b1_t, b2_t, b3_t) = OLS of y_t(tau) on the three loadings                # Sect. 3.1
+for each origin t from 1994 (recursive, data from 1985:1 to t only):                        # Sect. 3.4
+    b_i,t+h = c_i + g_i b_i,t   fitted by regressing b_i,s on b_i,s-h for s &lt;= t              # footnote 11
+    forecast y_t+h(tau) = loadings(tau) @ (b_1,t+h, b_2,t+h, b_3,t+h)
+compare RMSE with ten competitors at h = 1, 6, 12 months for 3m, 1y, 3y, 5y, 10y           # Tables 4-6
+Diebold-Mariano tests against the random walk and the Fama-Bliss regression                 # Table 7
+</code></pre>
+<p>Paper against this replication:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yields</td>
+<td>Unsmoothed Fama-Bliss zero yields from CRSP (licensed)</td>
+<td>Liu and Wu (2021) zero yields from CRSP quotes, public; checked against the Fed's GSW curve</td>
+</tr>
+<tr>
+<td>Sample</td>
+<td>1985:01 to 2000:12, 17 maturities</td>
+<td>Same months and maturities, plus 2001:01 to 2025-12 for the extension</td>
+</tr>
+<tr>
+<td>lambda</td>
+<td>0.0609, fixed</td>
+<td>Same; lambda chosen by fit as a robustness check</td>
+</tr>
+<tr>
+<td>Factor forecasts</td>
+<td>AR(1) by direct h-step regression; VAR(1) for comparison</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Competitors</td>
+<td>Ten models, defined on pp.357-358</td>
+<td>All ten, coded from those definitions</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>Recursive, 1994:1 to 2000:12</td>
+<td>Registered: forecast origins from 1994:1. Post hoc: target dates 1994:1 to 2000:12, which matches the paper</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Diebold-Mariano, h = 1 and 12</td>
+<td>Same, Newey-West variance with h - 1 lags</td>
+</tr>
+<tr>
+<td>Forward rates</td>
+<td>From the Fama-Bliss discount curve</td>
+<td>From the zero yields, checked with QuantLib</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices that are mine, with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>Liu-Wu monthly file</td>
+<td>Built from the same CRSP Treasury quotes; its 1985-2000 means sit within 0.09 of Table 1</td>
+</tr>
+<tr>
+<td>Forward rate</td>
+<td>f = ((h + tau) y(h + tau) - h y(h)) / tau, continuous compounding</td>
+<td>Liu-Wu yields are continuously compounded at every month to 360, so no interpolation is needed</td>
+</tr>
+<tr>
+<td>ADF test</td>
+<td>Constant, lags by BIC (statsmodels)</td>
+<td>Table 3's note: SIC lag choice, MacKinnon critical values</td>
+</tr>
+<tr>
+<td>DM variance</td>
+<td>Bartlett weights, h - 1 lags</td>
+<td>h-step errors overlap, so they are autocorrelated up to lag h - 1 by construction</td>
+</tr>
+<tr>
+<td>VAR and ECM on changes</td>
+<td>Regress the h-month change on the current one-month changes and spreads</td>
+<td>The paper writes these as forecasts of z_t+h; a direct h-step version keeps every model estimated "in the same way" (footnote 11)</td>
+</tr>
+<tr>
+<td>Principal components</td>
+<td>Eigenvectors of the yield covariance over the estimation window only</td>
+<td>Recomputing them at each origin keeps the forecast free of future data</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f4602533">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-data">2. The data<a class="anchor-link" href="#2.-The-data">¶</a></h2><p>The paper's yields are the unsmoothed Fama-Bliss series from CRSP, which need a licence and which I could not find
+in public form. Liu and Wu (2021, Journal of Financial Economics) publish monthly zero yields built from the same CRSP
+Treasury quotes with a kernel method, at every maturity from 1 to 360 months, free. The cell below loads the file
+and profiles the panel the paper uses.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a1d3bc6a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">Y</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">liu_wu</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="n">mats</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"maturities"</span><span class="p">]</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">Y</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"start"</span><span class="p">]:</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"end"</span><span class="p">],</span> <span class="n">mats</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"file covers"</span><span class="p">,</span> <span class="n">Y</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"to"</span><span class="p">,</span> <span class="n">Y</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"with"</span><span class="p">,</span> <span class="n">Y</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"maturities"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"paper's panel:"</span><span class="p">,</span> <span class="n">panel</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"months x"</span><span class="p">,</span> <span class="n">panel</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"maturities, missing values:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+<span class="n">panel</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">16</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>file covers 1961-06 to 2025-12 with 360 maturities
+paper's panel: 192 months x 17 maturities, missing values: 0
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>3</th>
+<th>12</th>
+<th>24</th>
+<th>60</th>
+<th>120</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>1985-01</th>
+<td>8.088</td>
+<td>8.891</td>
+<td>9.729</td>
+<td>10.632</td>
+<td>10.952</td>
+</tr>
+<tr>
+<th>1985-02</th>
+<td>8.631</td>
+<td>9.646</td>
+<td>10.381</td>
+<td>11.348</td>
+<td>11.657</td>
+</tr>
+<tr>
+<th>2000-11</th>
+<td>6.131</td>
+<td>5.974</td>
+<td>5.604</td>
+<td>5.440</td>
+<td>5.526</td>
+</tr>
+<tr>
+<th>2000-12</th>
+<td>5.732</td>
+<td>5.453</td>
+<td>5.130</td>
+<td>5.028</td>
+<td>5.264</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a63a0225">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The paper's panel is complete: 192 months, 17 maturities and
+0 missing values. Since this is not the authors' file, I checked it against an independent
+source: the Federal Reserve's Gurkaynak-Sack-Wright zero curve, which fits a smooth function to Treasury notes and
+bonds. The two agree closely. The largest mean absolute gap at any maturity and period is
+0.070 percentage points, and the lowest correlation is 0.9993.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c62ebeb7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"gsw"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Period</th>
+<th>Maturity</th>
+<th>Months</th>
+<th>Mean gap</th>
+<th>Mean abs gap</th>
+<th>Max abs gap</th>
+<th>Correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1985-2000</td>
+<td>1 years</td>
+<td>192</td>
+<td>-0.050</td>
+<td>0.050</td>
+<td>0.151</td>
+<td>0.9998</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1985-2000</td>
+<td>2 years</td>
+<td>192</td>
+<td>-0.019</td>
+<td>0.023</td>
+<td>0.166</td>
+<td>0.9999</td>
+</tr>
+<tr>
+<th>2</th>
+<td>1985-2000</td>
+<td>3 years</td>
+<td>192</td>
+<td>-0.006</td>
+<td>0.023</td>
+<td>0.099</td>
+<td>0.9998</td>
+</tr>
+<tr>
+<th>3</th>
+<td>1985-2000</td>
+<td>5 years</td>
+<td>192</td>
+<td>-0.001</td>
+<td>0.027</td>
+<td>0.123</td>
+<td>0.9997</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1985-2000</td>
+<td>7 years</td>
+<td>192</td>
+<td>-0.024</td>
+<td>0.036</td>
+<td>0.197</td>
+<td>0.9995</td>
+</tr>
+<tr>
+<th>5</th>
+<td>1985-2000</td>
+<td>10 years</td>
+<td>192</td>
+<td>-0.068</td>
+<td>0.070</td>
+<td>0.196</td>
+<td>0.9993</td>
+</tr>
+<tr>
+<th>6</th>
+<td>2001-2025</td>
+<td>1 years</td>
+<td>300</td>
+<td>-0.008</td>
+<td>0.017</td>
+<td>0.104</td>
+<td>0.9999</td>
+</tr>
+<tr>
+<th>7</th>
+<td>2001-2025</td>
+<td>2 years</td>
+<td>300</td>
+<td>-0.010</td>
+<td>0.018</td>
+<td>0.119</td>
+<td>0.9999</td>
+</tr>
+<tr>
+<th>8</th>
+<td>2001-2025</td>
+<td>3 years</td>
+<td>300</td>
+<td>-0.009</td>
+<td>0.023</td>
+<td>0.166</td>
+<td>0.9998</td>
+</tr>
+<tr>
+<th>9</th>
+<td>2001-2025</td>
+<td>5 years</td>
+<td>300</td>
+<td>-0.007</td>
+<td>0.019</td>
+<td>0.202</td>
+<td>0.9998</td>
+</tr>
+<tr>
+<th>10</th>
+<td>2001-2025</td>
+<td>7 years</td>
+<td>300</td>
+<td>-0.018</td>
+<td>0.028</td>
+<td>0.201</td>
+<td>0.9996</td>
+</tr>
+<tr>
+<th>11</th>
+<td>2001-2025</td>
+<td>10 years</td>
+<td>300</td>
+<td>-0.043</td>
+<td>0.051</td>
+<td>0.186</td>
+<td>0.9993</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=58dded65">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The gap is widest at 10 years and in the early years, probably because the two methods smooth the long end
+differently. A few hundredths of a point is small next to the forecast errors in this project, which
+run from about a fifth of a point a month ahead to a point or more a year ahead.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=81945f7b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_yields.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-01.webp" width="1216" height="542" alt="Figure 1 from the section &quot;2. The data&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b8a2f6b7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Yields fell from double digits in 1985 to near zero after 2008 and rose fast in 2022. The shaded part is the
+paper's sample. Everything after it is new data for the forecasting test in section 10.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c64ee487">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-Table-1:-the-yields">3. Table 1: the yields<a class="anchor-link" href="#3.-Table-1:-the-yields">¶</a></h2><p>Table 1 describes each maturity's yield, plus the empirical slope (10-year minus 3-month) and curvature (twice the
+2-year minus the 3-month and 10-year). I compute the same statistics from the Liu-Wu data. If the data are a good
+stand-in, these should be close; this was the one thing I looked at before pre-registering.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ac60e99e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"table1"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Series</th>
+<th>Mean (paper)</th>
+<th>Mean (mine)</th>
+<th>SD (paper)</th>
+<th>SD (mine)</th>
+<th>rho(1) (paper)</th>
+<th>rho(1) (mine)</th>
+<th>rho(12) (paper)</th>
+<th>rho(12) (mine)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>3 months</td>
+<td>5.630</td>
+<td>5.647</td>
+<td>1.488</td>
+<td>1.473</td>
+<td>0.978</td>
+<td>0.979</td>
+<td>0.569</td>
+<td>0.576</td>
+</tr>
+<tr>
+<th>1</th>
+<td>6 months</td>
+<td>5.785</td>
+<td>5.818</td>
+<td>1.482</td>
+<td>1.485</td>
+<td>0.976</td>
+<td>0.978</td>
+<td>0.555</td>
+<td>0.568</td>
+</tr>
+<tr>
+<th>2</th>
+<td>9 months</td>
+<td>5.907</td>
+<td>5.966</td>
+<td>1.492</td>
+<td>1.491</td>
+<td>0.973</td>
+<td>0.975</td>
+<td>0.545</td>
+<td>0.555</td>
+</tr>
+<tr>
+<th>3</th>
+<td>12 months</td>
+<td>6.067</td>
+<td>6.095</td>
+<td>1.501</td>
+<td>1.493</td>
+<td>0.969</td>
+<td>0.971</td>
+<td>0.539</td>
+<td>0.540</td>
+</tr>
+<tr>
+<th>4</th>
+<td>15 months</td>
+<td>6.225</td>
+<td>6.208</td>
+<td>1.504</td>
+<td>1.492</td>
+<td>0.968</td>
+<td>0.968</td>
+<td>0.527</td>
+<td>0.527</td>
+</tr>
+<tr>
+<th>5</th>
+<td>18 months</td>
+<td>6.308</td>
+<td>6.302</td>
+<td>1.496</td>
+<td>1.488</td>
+<td>0.965</td>
+<td>0.966</td>
+<td>0.513</td>
+<td>0.514</td>
+</tr>
+<tr>
+<th>6</th>
+<td>21 months</td>
+<td>6.375</td>
+<td>6.373</td>
+<td>1.484</td>
+<td>1.482</td>
+<td>0.963</td>
+<td>0.963</td>
+<td>0.502</td>
+<td>0.502</td>
+</tr>
+<tr>
+<th>7</th>
+<td>24 months</td>
+<td>6.401</td>
+<td>6.433</td>
+<td>1.464</td>
+<td>1.473</td>
+<td>0.960</td>
+<td>0.961</td>
+<td>0.481</td>
+<td>0.493</td>
+</tr>
+<tr>
+<th>8</th>
+<td>30 months</td>
+<td>6.550</td>
+<td>6.549</td>
+<td>1.462</td>
+<td>1.458</td>
+<td>0.957</td>
+<td>0.958</td>
+<td>0.479</td>
+<td>0.481</td>
+</tr>
+<tr>
+<th>9</th>
+<td>36 months</td>
+<td>6.644</td>
+<td>6.657</td>
+<td>1.439</td>
+<td>1.443</td>
+<td>0.956</td>
+<td>0.955</td>
+<td>0.471</td>
+<td>0.472</td>
+</tr>
+<tr>
+<th>10</th>
+<td>48 months</td>
+<td>6.838</td>
+<td>6.844</td>
+<td>1.439</td>
+<td>1.439</td>
+<td>0.951</td>
+<td>0.952</td>
+<td>0.457</td>
+<td>0.458</td>
+</tr>
+<tr>
+<th>11</th>
+<td>60 months</td>
+<td>6.928</td>
+<td>6.963</td>
+<td>1.430</td>
+<td>1.425</td>
+<td>0.951</td>
+<td>0.952</td>
+<td>0.464</td>
+<td>0.463</td>
+</tr>
+<tr>
+<th>12</th>
+<td>72 months</td>
+<td>7.082</td>
+<td>7.081</td>
+<td>1.457</td>
+<td>1.453</td>
+<td>0.953</td>
+<td>0.953</td>
+<td>0.454</td>
+<td>0.452</td>
+</tr>
+<tr>
+<th>13</th>
+<td>84 months</td>
+<td>7.142</td>
+<td>7.156</td>
+<td>1.425</td>
+<td>1.436</td>
+<td>0.948</td>
+<td>0.951</td>
+<td>0.448</td>
+<td>0.455</td>
+</tr>
+<tr>
+<th>14</th>
+<td>96 months</td>
+<td>7.226</td>
+<td>7.228</td>
+<td>1.413</td>
+<td>1.414</td>
+<td>0.954</td>
+<td>0.953</td>
+<td>0.468</td>
+<td>0.470</td>
+</tr>
+<tr>
+<th>15</th>
+<td>108 months</td>
+<td>7.270</td>
+<td>7.291</td>
+<td>1.428</td>
+<td>1.421</td>
+<td>0.953</td>
+<td>0.953</td>
+<td>0.475</td>
+<td>0.470</td>
+</tr>
+<tr>
+<th>16</th>
+<td>120 months</td>
+<td>7.254</td>
+<td>7.345</td>
+<td>1.432</td>
+<td>1.409</td>
+<td>0.953</td>
+<td>0.955</td>
+<td>0.467</td>
+<td>0.480</td>
+</tr>
+<tr>
+<th>17</th>
+<td>slope</td>
+<td>1.624</td>
+<td>1.698</td>
+<td>1.213</td>
+<td>1.179</td>
+<td>0.961</td>
+<td>0.964</td>
+<td>0.405</td>
+<td>0.406</td>
+</tr>
+<tr>
+<th>18</th>
+<td>curvature</td>
+<td>-0.081</td>
+<td>-0.126</td>
+<td>0.648</td>
+<td>0.622</td>
+<td>0.896</td>
+<td>0.896</td>
+<td>0.337</td>
+<td>0.304</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=92750e71">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Means agree within 0.091, standard deviations within 0.023 and
+first-order autocorrelations within 0.003, so both Table 1 claims pass. The largest gap is
+at the long end, where the Liu-Wu 10-year yield averages 7.345 against the paper's
+7.254. That difference matters later: it feeds straight into the level factor.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3482bbfe">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-lambda-and-the-loadings">4. lambda and the loadings<a class="anchor-link" href="#4.-lambda-and-the-loadings">¶</a></h2><p>The paper fixes lambda at 0.0609 and says this is the value at which the curvature loading peaks at exactly 30
+months, the middle of the two-to-three-year range usually taken as "medium". I check that with a one-dimensional
+optimiser, along with the two loading identities on pp.341-342, which say how much of beta2 and beta3 shows up in the
+empirical slope and curvature.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ba0c76c3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">lam</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"lambda"</span><span class="p">]</span>
+<span class="n">peak</span> <span class="o">=</span> <span class="n">ns</span><span class="o">.</span><span class="n">curvature_peak</span><span class="p">(</span><span class="n">lam</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"curvature loading peaks at </span><span class="si">{</span><span class="n">peak</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> months for lambda = </span><span class="si">{</span><span class="n">lam</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lambda that peaks it at 30 months: </span><span class="si">{</span><span class="n">ns</span><span class="o">.</span><span class="n">lambda_for_peak</span><span class="p">(</span><span class="mf">30.0</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">L</span> <span class="o">=</span> <span class="n">ns</span><span class="o">.</span><span class="n">loadings</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="n">lam</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"y(120) - y(3)          = </span><span class="si">%.4f</span><span class="s2"> b2 + </span><span class="si">%.4f</span><span class="s2"> b3"</span> <span class="o">%</span> <span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">L</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"2y(24) - y(3) - y(120) = </span><span class="si">%.5f</span><span class="s2"> b2 + </span><span class="si">%.4f</span><span class="s2"> b3"</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">L</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">L</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>curvature loading peaks at 29.45 months for lambda = 0.0609
+lambda that peaks it at 30 months: 0.0598
+y(120) - y(3)          = -0.7772 b2 + 0.0551 b3
+2y(24) - y(3) - y(120) = 0.00038 b2 + 0.3703 b3
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=06271046">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The identities match the paper (-0.78 and 0.06 for the slope,
+0.00053 and 0.37 for the curvature) within
+0.0049. The peak does not. At lambda = 0.0609 the curvature loading peaks at
+29.4 months, not 30, and the lambda that puts it at 30 months is 0.0598. My
+registered window was 29.5 to 30.5 months, so this claim fails. It is a small slip in the paper and changes nothing
+downstream, because the loading is flat near its peak (figure 2): at 30 months it is within 0.00004 of
+its maximum.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c0b5b82">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_loadings.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-02.webp" width="900" height="571" alt="Figure 2 from the section &quot;4. lambda and the loadings&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ac3669c7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-Fitting-the-curve-each-month-(Table-2)">5. Fitting the curve each month (Table 2)<a class="anchor-link" href="#5.-Fitting-the-curve-each-month-(Table-2)">¶</a></h2><p>With lambda fixed, each month is one least-squares regression of 17 yields on the three loadings. The cell runs all
+192 of them at once and summarises the residuals by maturity.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ca9a66b4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">B</span><span class="p">,</span> <span class="n">resid</span> <span class="o">=</span> <span class="n">ns</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">B</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]])</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"table2"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>       beta1  beta2  beta3
+mean   7.641 -2.107 -0.339
+std    1.510  1.607  1.639
+min    4.524 -5.605 -5.506
+max   12.168  0.919  4.230
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Maturity</th>
+<th>Mean (paper)</th>
+<th>Mean (mine)</th>
+<th>RMSE (paper)</th>
+<th>RMSE (mine)</th>
+<th>rho(1) (paper)</th>
+<th>rho(1) (mine)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>3 months</td>
+<td>-0.018</td>
+<td>-0.041</td>
+<td>0.082</td>
+<td>0.079</td>
+<td>0.777</td>
+<td>0.754</td>
+</tr>
+<tr>
+<th>1</th>
+<td>6 months</td>
+<td>-0.013</td>
+<td>-0.009</td>
+<td>0.044</td>
+<td>0.018</td>
+<td>0.291</td>
+<td>0.498</td>
+</tr>
+<tr>
+<th>2</th>
+<td>9 months</td>
+<td>-0.026</td>
+<td>0.012</td>
+<td>0.067</td>
+<td>0.039</td>
+<td>0.704</td>
+<td>0.695</td>
+</tr>
+<tr>
+<th>3</th>
+<td>12 months</td>
+<td>0.013</td>
+<td>0.026</td>
+<td>0.081</td>
+<td>0.053</td>
+<td>0.563</td>
+<td>0.767</td>
+</tr>
+<tr>
+<th>4</th>
+<td>15 months</td>
+<td>0.063</td>
+<td>0.035</td>
+<td>0.080</td>
+<td>0.052</td>
+<td>0.650</td>
+<td>0.789</td>
+</tr>
+<tr>
+<th>5</th>
+<td>18 months</td>
+<td>0.048</td>
+<td>0.033</td>
+<td>0.059</td>
+<td>0.042</td>
+<td>0.496</td>
+<td>0.776</td>
+</tr>
+<tr>
+<th>6</th>
+<td>21 months</td>
+<td>0.026</td>
+<td>0.018</td>
+<td>0.040</td>
+<td>0.026</td>
+<td>0.370</td>
+<td>0.684</td>
+</tr>
+<tr>
+<th>7</th>
+<td>24 months</td>
+<td>-0.027</td>
+<td>-0.001</td>
+<td>0.052</td>
+<td>0.018</td>
+<td>0.667</td>
+<td>0.603</td>
+</tr>
+<tr>
+<th>8</th>
+<td>30 months</td>
+<td>-0.020</td>
+<td>-0.023</td>
+<td>0.041</td>
+<td>0.033</td>
+<td>0.398</td>
+<td>0.636</td>
+</tr>
+<tr>
+<th>9</th>
+<td>36 months</td>
+<td>-0.037</td>
+<td>-0.031</td>
+<td>0.059</td>
+<td>0.047</td>
+<td>0.597</td>
+<td>0.750</td>
+</tr>
+<tr>
+<th>10</th>
+<td>48 months</td>
+<td>-0.018</td>
+<td>-0.023</td>
+<td>0.067</td>
+<td>0.055</td>
+<td>0.754</td>
+<td>0.819</td>
+</tr>
+<tr>
+<th>11</th>
+<td>60 months</td>
+<td>-0.053</td>
+<td>-0.035</td>
+<td>0.079</td>
+<td>0.061</td>
+<td>0.758</td>
+<td>0.847</td>
+</tr>
+<tr>
+<th>12</th>
+<td>72 months</td>
+<td>0.010</td>
+<td>-0.013</td>
+<td>0.081</td>
+<td>0.064</td>
+<td>0.904</td>
+<td>0.908</td>
+</tr>
+<tr>
+<th>13</th>
+<td>84 months</td>
+<td>0.001</td>
+<td>-0.011</td>
+<td>0.062</td>
+<td>0.041</td>
+<td>0.589</td>
+<td>0.783</td>
+</tr>
+<tr>
+<th>14</th>
+<td>96 months</td>
+<td>0.032</td>
+<td>0.003</td>
+<td>0.055</td>
+<td>0.032</td>
+<td>0.697</td>
+<td>0.748</td>
+</tr>
+<tr>
+<th>15</th>
+<td>108 months</td>
+<td>0.033</td>
+<td>0.021</td>
+<td>0.057</td>
+<td>0.037</td>
+<td>0.669</td>
+<td>0.767</td>
+</tr>
+<tr>
+<th>16</th>
+<td>120 months</td>
+<td>-0.016</td>
+<td>0.038</td>
+<td>0.073</td>
+<td>0.063</td>
+<td>0.623</td>
+<td>0.813</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6f4f28e7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The fit is tighter than the paper's: the residual RMSE averages 0.045 across
+maturities against 0.063 in Table 2, so the residual claim passes. That is what I
+expected. Liu and Wu's kernel smooths across maturities, and the unsmoothed Fama-Bliss yields keep more bond-specific
+noise, which Nelson-Siegel cannot fit. The pattern across maturities is therefore not comparable cell by cell, and I
+registered only the average.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9e625cc3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_fits.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-03.webp" width="1361" height="531" alt="Figure 3 from the section &quot;5. Fitting the curve each month (Table 2)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f2b57c85">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The best month, 1992-08, has a residual RMSE of 0.011, about a basis
+point. The worst, 1987-11, is the month after the October 1987 crash, when yields rose steeply over
+the first two years of maturity and then bent over, a shape three smooth loadings cannot follow exactly. Its RMSE is
+0.126 and its largest miss 0.29 points.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a55401e4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-The-three-factors-(Table-3)">6. The three factors (Table 3)<a class="anchor-link" href="#6.-The-three-factors-(Table-3)">¶</a></h2><p>The fitted betas form three monthly time series. Table 3 describes them and runs an augmented Dickey-Fuller test on
+each. The paper also reports their correlations with the empirical level, slope and curvature (p.348).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8ffa796f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">res</span><span class="p">[</span><span class="s2">"factor_corr"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="s2">"paper:"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"factor_corr"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"level"</span><span class="p">,</span> <span class="s2">"slope"</span><span class="p">,</span> <span class="s2">"curvature"</span><span class="p">)})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ADF 5</span><span class="si">% c</span><span class="s2">ritical value:"</span><span class="p">,</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"adf_crit"</span><span class="p">][</span><span class="s2">"5%"</span><span class="p">])</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'level': 0.965, 'slope': -0.993, 'curvature': 0.997} paper: {'level': 0.97, 'slope': -0.99, 'curvature': 0.99}
+ADF 5% critical value: -2.8704
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Factor</th>
+<th>Source</th>
+<th>Mean</th>
+<th>SD</th>
+<th>Min</th>
+<th>Max</th>
+<th>rho(1)</th>
+<th>rho(12)</th>
+<th>rho(30)</th>
+<th>ADF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>beta 1</td>
+<td>paper</td>
+<td>7.579</td>
+<td>1.524</td>
+<td>4.427</td>
+<td>12.088</td>
+<td>0.957</td>
+<td>0.511</td>
+<td>0.454</td>
+<td>-2.410</td>
+</tr>
+<tr>
+<th>1</th>
+<td>beta 1</td>
+<td>mine</td>
+<td>7.641</td>
+<td>1.510</td>
+<td>4.524</td>
+<td>12.168</td>
+<td>0.957</td>
+<td>0.509</td>
+<td>0.461</td>
+<td>-2.145</td>
+</tr>
+<tr>
+<th>2</th>
+<td>beta 2</td>
+<td>paper</td>
+<td>-2.098</td>
+<td>1.608</td>
+<td>-5.616</td>
+<td>0.919</td>
+<td>0.969</td>
+<td>0.452</td>
+<td>-0.082</td>
+<td>-1.205</td>
+</tr>
+<tr>
+<th>3</th>
+<td>beta 2</td>
+<td>mine</td>
+<td>-2.107</td>
+<td>1.607</td>
+<td>-5.605</td>
+<td>0.919</td>
+<td>0.970</td>
+<td>0.452</td>
+<td>-0.081</td>
+<td>-1.371</td>
+</tr>
+<tr>
+<th>4</th>
+<td>beta 3</td>
+<td>paper</td>
+<td>-0.162</td>
+<td>1.687</td>
+<td>-5.249</td>
+<td>4.234</td>
+<td>0.901</td>
+<td>0.353</td>
+<td>-0.006</td>
+<td>-3.516</td>
+</tr>
+<tr>
+<th>5</th>
+<td>beta 3</td>
+<td>mine</td>
+<td>-0.339</td>
+<td>1.639</td>
+<td>-5.506</td>
+<td>4.230</td>
+<td>0.895</td>
+<td>0.308</td>
+<td>-0.046</td>
+<td>-3.679</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0033c0e9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The factors are what the paper says they are. beta1 correlates 0.97 with the 10-year
+yield, beta2 -0.99 with the 10-year minus 3-month spread (negative because a positive slope
+loading raises short yields more than long ones), and beta3 1.00 with the empirical
+curvature. Means are within 0.177 of Table 3, with the largest gap in beta3, and
+first-order autocorrelations within 0.006.</p>
+<p>The ADF pattern holds as well. Level and slope do not reject a unit root at 5% (-2.14 and
+-1.37 against -2.87), and curvature does (-3.68).
+So level and slope are close to random walks over this sample. That matters for the forecasts: an AR(1) on a nearly
+nonstationary series pulls it back toward a sample mean that may not be where it is heading.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9489f79a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_factors.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-04.webp" width="1321" height="909" alt="Figure 4 from the section &quot;6. The three factors (Table 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a5b7b19">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-The-forecasting-design">7. The forecasting design<a class="anchor-link" href="#7.-The-forecasting-design">¶</a></h2><p>Every model is refitted at each forecast origin t using data from 1985:1 up to t only, and every model is a direct
+h-step regression: the target at month s is regressed on information at s - h, for all s up to t, and the fitted
+equation is applied to the information at t. This is footnote 11's method, and it means nothing after t enters a
+forecast.</p>
+<p>The paper says forecasts are made "beginning in 1994:1 and extending through 2000:12". I registered this as forecast
+origins from 1994:1, with every target inside the sample. Under that reading the random walk, which has no parameters,
+gave a 12-month RMSE of 0.888 at 3 months against the paper's
+1.019. Since the random walk depends only on the data and the window, I tried target
+dates 1994:1 to 2000:12 instead: 1.011. Across every horizon and maturity, the random
+walk's RMSE is within 5.4% of the paper under the target-date reading and up to
+22% away under mine. So the paper's window is target dates, and I report both: the
+claims are scored on the registered window and the post hoc window sits beside them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=58160139">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"registered"</span><span class="p">,</span> <span class="s2">"targets"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"first_origin"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"last_target"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"n"</span><span class="p">])</span> <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">res</span><span class="p">[</span><span class="s2">"forecast"</span><span class="p">][</span><span class="n">w</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>registered {'1': ('1994-01', '2000-12', 83), '6': ('1994-01', '2000-12', 78), '12': ('1994-01', '2000-12', 72)}
+targets {'1': ('1993-12', '2000-12', 84), '6': ('1993-07', '2000-12', 84), '12': ('1993-01', '2000-12', 84)}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=37e171f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The Fama-Bliss and Cochrane-Piazzesi regressions use forward rates. I compute them from the zero yields with
+one line of arithmetic, so I checked that line against QuantLib, which builds a zero curve and computes forwards its
+own way. The cell checks every forward rate the two regressions use on the last origin of the paper's sample.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=03425131">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">Yall</span> <span class="o">=</span> <span class="n">Y</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"1985-01"</span><span class="p">:</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"extension"</span><span class="p">][</span><span class="s2">"oos_end"</span><span class="p">]]</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({(</span><span class="n">h</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"forecast"</span><span class="p">][</span><span class="s2">"horizons"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"forecast"</span><span class="p">][</span><span class="s2">"maturities"</span><span class="p">]}</span> <span class="o">|</span> <span class="p">{(</span><span class="mi">12</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)})</span>
+<span class="n">row</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">Yall</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"2000-12"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qlcheck</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">Yall</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">pairs</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'max_abs_diff': 5.773159728050814e-14, 'max_df_diff': 1.1102230246251565e-16, 'n': 23}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b1e94233">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>QuantLib and my formula agree to 5.8e-14 percentage points on all
+23 forward rates, on each of the dates in config.yaml, and the discount factors agree to
+1.1e-16. The forward-rate regressions are fed correctly.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3bb88811">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-The-forecasts-(Tables-4-to-6)">8. The forecasts (Tables 4 to 6)<a class="anchor-link" href="#8.-The-forecasts-(Tables-4-to-6)">¶</a></h2><p>Each cell is my RMSE in percentage points with the paper's in brackets. The paper does not report NS-VAR, the
+two ECMs or principal components at 1 and 6 months, so those cells have no bracket. I show the paper's window here,
+since it is the one comparable to the paper; the registered-window tables are in results.json and in the README.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=359fd7bf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"6"</span><span class="p">,</span> <span class="s2">"12"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"h = </span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rmse_targets_h</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>h = 1
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>0.184 (0.176)</td>
+<td>0.226 (0.236)</td>
+<td>0.279 (0.279)</td>
+<td>0.282 (0.292)</td>
+<td>0.246 (0.260)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Nelson-Siegel, VAR(1) factors</td>
+<td>0.181</td>
+<td>0.221</td>
+<td>0.293</td>
+<td>0.297</td>
+<td>0.249</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Random walk</td>
+<td>0.178 (0.179)</td>
+<td>0.228 (0.241)</td>
+<td>0.278 (0.279)</td>
+<td>0.276 (0.276)</td>
+<td>0.246 (0.254)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Slope regression</td>
+<td>n/a</td>
+<td>0.234 (0.247)</td>
+<td>0.286 (0.288)</td>
+<td>0.283 (0.285)</td>
+<td>0.250 (0.260)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Fama-Bliss forward regression</td>
+<td>0.174 (0.172)</td>
+<td>0.234 (0.242)</td>
+<td>0.286 (0.287)</td>
+<td>0.283 (0.280)</td>
+<td>0.248 (0.254)</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Cochrane-Piazzesi regression</td>
+<td>n/a</td>
+<td>0.203 (0.241)</td>
+<td>0.264 (0.289)</td>
+<td>0.273 (0.300)</td>
+<td>0.262 (0.281)</td>
+</tr>
+<tr>
+<th>6</th>
+<td>AR(1) on yields</td>
+<td>0.180 (0.182)</td>
+<td>0.227 (0.239)</td>
+<td>0.275 (0.276)</td>
+<td>0.275 (0.276)</td>
+<td>0.247 (0.258)</td>
+</tr>
+<tr>
+<th>7</th>
+<td>VAR(1) on yield levels</td>
+<td>0.165 (0.176)</td>
+<td>0.237 (0.263)</td>
+<td>0.288 (0.305)</td>
+<td>0.287 (0.310)</td>
+<td>0.260 (0.288)</td>
+</tr>
+<tr>
+<th>8</th>
+<td>VAR(1) on yield changes</td>
+<td>0.173 (0.181)</td>
+<td>0.215 (0.232)</td>
+<td>0.271 (0.277)</td>
+<td>0.271 (0.277)</td>
+<td>0.247 (0.264)</td>
+</tr>
+<tr>
+<th>9</th>
+<td>ECM, one common trend</td>
+<td>0.169</td>
+<td>0.233</td>
+<td>0.288</td>
+<td>0.289</td>
+<td>0.263</td>
+</tr>
+<tr>
+<th>10</th>
+<td>ECM, two common trends</td>
+<td>0.174</td>
+<td>0.230</td>
+<td>0.282</td>
+<td>0.282</td>
+<td>0.255</td>
+</tr>
+<tr>
+<th>11</th>
+<td>AR(1) principal components</td>
+<td>0.182</td>
+<td>0.260</td>
+<td>0.273</td>
+<td>0.286</td>
+<td>0.349</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>h = 6
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>0.562 (0.517)</td>
+<td>0.655 (0.669)</td>
+<td>0.763 (0.750)</td>
+<td>0.786 (0.777)</td>
+<td>0.716 (0.721)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Nelson-Siegel, VAR(1) factors</td>
+<td>0.616</td>
+<td>0.812</td>
+<td>0.973</td>
+<td>0.976</td>
+<td>0.861</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Random walk</td>
+<td>0.610 (0.605)</td>
+<td>0.762 (0.779)</td>
+<td>0.872 (0.879)</td>
+<td>0.846 (0.861)</td>
+<td>0.739 (0.758)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Slope regression</td>
+<td>n/a</td>
+<td>0.866 (0.914)</td>
+<td>0.966 (0.985)</td>
+<td>0.939 (0.962)</td>
+<td>0.821 (0.845)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Fama-Bliss forward regression</td>
+<td>0.676 (0.739)</td>
+<td>0.866 (0.902)</td>
+<td>0.982 (0.997)</td>
+<td>0.952 (0.958)</td>
+<td>0.815 (0.825)</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Cochrane-Piazzesi regression</td>
+<td>n/a</td>
+<td>0.801 (0.859)</td>
+<td>0.923 (0.934)</td>
+<td>0.942 (0.937)</td>
+<td>0.945 (0.905)</td>
+</tr>
+<tr>
+<th>6</th>
+<td>AR(1) on yields</td>
+<td>0.622 (0.584)</td>
+<td>0.743 (0.725)</td>
+<td>0.806 (0.801)</td>
+<td>0.790 (0.802)</td>
+<td>0.738 (0.755)</td>
+</tr>
+<tr>
+<th>7</th>
+<td>VAR(1) on yield levels</td>
+<td>0.673 (0.673)</td>
+<td>0.876 (0.901)</td>
+<td>0.952 (0.951)</td>
+<td>0.927 (0.955)</td>
+<td>0.878 (0.907)</td>
+</tr>
+<tr>
+<th>8</th>
+<td>VAR(1) on yield changes</td>
+<td>0.672 (0.731)</td>
+<td>0.853 (0.900)</td>
+<td>0.969 (0.981)</td>
+<td>0.927 (0.949)</td>
+<td>0.795 (0.831)</td>
+</tr>
+<tr>
+<th>9</th>
+<td>ECM, one common trend</td>
+<td>0.716</td>
+<td>0.885</td>
+<td>0.931</td>
+<td>0.889</td>
+<td>0.783</td>
+</tr>
+<tr>
+<th>10</th>
+<td>ECM, two common trends</td>
+<td>0.737</td>
+<td>0.893</td>
+<td>0.944</td>
+<td>0.892</td>
+<td>0.777</td>
+</tr>
+<tr>
+<th>11</th>
+<td>AR(1) principal components</td>
+<td>0.473</td>
+<td>0.764</td>
+<td>0.813</td>
+<td>0.825</td>
+<td>0.753</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>h = 12
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>0.852 (0.739)</td>
+<td>0.843 (0.841)</td>
+<td>1.011 (0.918)</td>
+<td>1.120 (0.978)</td>
+<td>1.145 (0.981)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Nelson-Siegel, VAR(1) factors</td>
+<td>1.193 (1.102)</td>
+<td>1.389 (1.293)</td>
+<td>1.565 (1.393)</td>
+<td>1.578 (1.385)</td>
+<td>1.469 (1.279)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Random walk</td>
+<td>1.011 (1.019)</td>
+<td>1.171 (1.197)</td>
+<td>1.229 (1.237)</td>
+<td>1.168 (1.191)</td>
+<td>1.016 (1.052)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Slope regression</td>
+<td>n/a</td>
+<td>1.455 (1.526)</td>
+<td>1.408 (1.464)</td>
+<td>1.336 (1.403)</td>
+<td>1.181 (1.261)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Fama-Bliss forward regression</td>
+<td>1.286 (1.381)</td>
+<td>1.426 (1.547)</td>
+<td>1.503 (1.567)</td>
+<td>1.440 (1.484)</td>
+<td>1.186 (1.317)</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Cochrane-Piazzesi regression</td>
+<td>n/a</td>
+<td>1.326 (1.285)</td>
+<td>1.430 (1.330)</td>
+<td>1.436 (1.334)</td>
+<td>1.410 (1.327)</td>
+</tr>
+<tr>
+<th>6</th>
+<td>AR(1) on yields</td>
+<td>0.916 (0.845)</td>
+<td>1.051 (0.970)</td>
+<td>1.016 (1.002)</td>
+<td>1.003 (1.007)</td>
+<td>1.094 (1.030)</td>
+</tr>
+<tr>
+<th>7</th>
+<td>VAR(1) on yield levels</td>
+<td>1.197 (1.043)</td>
+<td>1.431 (1.266)</td>
+<td>1.499 (1.325)</td>
+<td>1.484 (1.317)</td>
+<td>1.500 (1.295)</td>
+</tr>
+<tr>
+<th>8</th>
+<td>VAR(1) on yield changes</td>
+<td>1.196 (1.290)</td>
+<td>1.392 (1.426)</td>
+<td>1.426 (1.480)</td>
+<td>1.326 (1.398)</td>
+<td>1.112 (1.207)</td>
+</tr>
+<tr>
+<th>9</th>
+<td>ECM, one common trend</td>
+<td>1.267 (1.228)</td>
+<td>1.382 (1.376)</td>
+<td>1.280 (1.321)</td>
+<td>1.152 (1.250)</td>
+<td>0.962 (1.108)</td>
+</tr>
+<tr>
+<th>10</th>
+<td>ECM, two common trends</td>
+<td>1.312 (1.296)</td>
+<td>1.396 (1.519)</td>
+<td>1.285 (1.323)</td>
+<td>1.145 (1.231)</td>
+<td>0.945 (1.058)</td>
+</tr>
+<tr>
+<th>11</th>
+<td>AR(1) principal components</td>
+<td>0.785 (0.802)</td>
+<td>1.023 (1.064)</td>
+<td>1.021 (1.022)</td>
+<td>1.068 (1.087)</td>
+<td>0.959 (1.009)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=33c5ef70">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Most of the table replicates. Under the paper's window, 134 of the 134 cells are within
+25% of the paper (120 under the registered window), and the ranking of the competitors is
+mostly the same: Fama-Bliss, slope regression, Cochrane-Piazzesi and the VARs lose to the random walk a year ahead,
+and principal components and AR(1) on yields beat it at most maturities.</p>
+<p>Nelson-Siegel with AR(1) factors is the exception. A month ahead it ties the random walk, as the paper says, and my
+registered claim passes (its RMSE is at most 1.025 times the random walk's). A year
+ahead its ratio to the random walk runs from 0.72 to 1.13
+across maturities. It beats the random walk at 4 of 5 maturities and is the best model at
+2 (the best by maturity: AR(1) principal components, Nelson-Siegel, AR(1) factors, Nelson-Siegel, AR(1) factors, AR(1) on yields, ECM, two common trends). The paper has
+it best at 5.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=52a4274c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_ns_vs_rw.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-05.webp" width="1347" height="517" alt="Figure 5 from the section &quot;8. The forecasts (Tables 4 to 6)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f1150862">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The 1-month panel lines up with the paper. At 6 and 12 months my Nelson-Siegel is less far ahead, and the gap
+grows with maturity: at 10 years a year ahead it is 1.13 times the random walk's
+RMSE, where the paper has 0.93. The registered window (blue) is worse again. It drops the targets in 1994, the year
+the 3-month yield rose 2.58 points and the 10-year 1.73, which is when a
+no-change forecast does worst.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b565175d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_rmse_ratio_h12.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-06.webp" width="1571" height="790" alt="Figure 6 from the section &quot;8. The forecasts (Tables 4 to 6)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7f5dfc83">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Side by side, the two heat maps agree everywhere except the top row. NS-VAR is worse than NS-AR at every
+maturity in both, as the paper predicts, so that claim passes. Every other row tracks the paper: the largest gap in a ratio is
+0.25.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=62d77150">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Diebold-Mariano-tests-(Table-7)">9. Diebold-Mariano tests (Table 7)<a class="anchor-link" href="#9.-Diebold-Mariano-tests-(Table-7)">¶</a></h2><p>The test asks whether two forecasts have the same mean squared error. A negative statistic favours Nelson-Siegel. The
+paper marks values beyond 1.645 in absolute size; its note calls that 10% significance and its text calls it 5%, and I
+use the note. My statistic first, the paper's in brackets.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=40a33f29">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"paper's window"</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"dm_targets"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"registered window"</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"dm_registered"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>paper's window
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Maturity</th>
+<th>h=1 vs RW</th>
+<th>h=1 vs FB</th>
+<th>h=12 vs RW</th>
+<th>h=12 vs FB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>3m</td>
+<td>0.54 (-0.27)</td>
+<td>0.64 (0.18)</td>
+<td>-0.61 (-1.65)</td>
+<td>-1.36 (-2.43)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1y</td>
+<td>-0.32 (-0.64)</td>
+<td>-0.96 (-0.56)</td>
+<td>-1.08 (-2.04)</td>
+<td>-1.35 (-2.31)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>3y</td>
+<td>0.12 (-0.02)</td>
+<td>-0.69 (-0.58)</td>
+<td>-0.81 (-2.11)</td>
+<td>-1.11 (-2.18)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>5y</td>
+<td>0.61 (0.97)</td>
+<td>-0.05 (0.57)</td>
+<td>-0.21 (-1.61)</td>
+<td>-0.83 (-1.90)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>10y</td>
+<td>0.18 (0.49)</td>
+<td>-0.34 (0.34)</td>
+<td>0.72 (-0.63)</td>
+<td>-0.14 (-1.35)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>registered window
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Maturity</th>
+<th>h=1 vs RW</th>
+<th>h=1 vs FB</th>
+<th>h=12 vs RW</th>
+<th>h=12 vs FB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>3m</td>
+<td>0.40 (-0.27)</td>
+<td>0.52 (0.18)</td>
+<td>-0.57 (-1.65)</td>
+<td>-1.27 (-2.43)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1y</td>
+<td>-0.48 (-0.64)</td>
+<td>-1.13 (-0.56)</td>
+<td>-0.67 (-2.04)</td>
+<td>-1.05 (-2.31)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>3y</td>
+<td>-0.10 (-0.02)</td>
+<td>-0.88 (-0.58)</td>
+<td>0.18 (-2.11)</td>
+<td>-0.26 (-2.18)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>5y</td>
+<td>0.46 (0.97)</td>
+<td>-0.22 (0.57)</td>
+<td>0.91 (-1.61)</td>
+<td>0.43 (-1.90)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>10y</td>
+<td>0.12 (0.49)</td>
+<td>-0.46 (0.34)</td>
+<td>1.64 (-0.63)</td>
+<td>1.01 (-1.35)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b23dbb2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>None of my 12-month statistics against the random walk passes -1.645. The most negative is
+-1.08 under the paper's window and -0.67 under mine,
+where the paper finds significance at three maturities, so this registered claim fails. At 12 months the signs agree with
+the paper's everywhere except at 10 years against the random walk, so the direction of the result mostly holds, but
+its strength does not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5cd87fcd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Why-my-Nelson-Siegel-row-differs">10. Why my Nelson-Siegel row differs<a class="anchor-link" href="#10.-Why-my-Nelson-Siegel-row-differs">¶</a></h2><p>All the other models reproduce, so the evaluation window and the competitor code are fine, and the problem is
+confined to the NS-AR row. Its
+12-month errors have about the same spread as the paper's (standard deviations within
+0.09), but its mean error at 3 months is -0.37 against the paper's
+0.15, a gap of -0.52. For every other model the
+3-month mean error is within 0.10 of the paper's. My forecasts run too high.</p>
+<p>I checked the code first: statsmodels OLS gives the same factor forecast as my regression to rounding error
+(tests/test_forecast.py). Then,
+as post hoc diagnostics only, I tried two other ways of estimating the factor AR(1)s.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a20abbaf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"ns_ar_variants"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Version</th>
+<th>Statistic</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Direct regression (the paper's method, my code)</td>
+<td>mean error</td>
+<td>-0.366</td>
+<td>-0.299</td>
+<td>-0.568</td>
+<td>-0.757</td>
+<td>-0.882</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Direct regression (the paper's method, my code)</td>
+<td>RMSE</td>
+<td>0.852</td>
+<td>0.843</td>
+<td>1.011</td>
+<td>1.120</td>
+<td>1.145</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Iterated one-step AR(1)</td>
+<td>mean error</td>
+<td>-0.090</td>
+<td>0.007</td>
+<td>-0.196</td>
+<td>-0.343</td>
+<td>-0.422</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Iterated one-step AR(1)</td>
+<td>RMSE</td>
+<td>0.833</td>
+<td>0.899</td>
+<td>0.965</td>
+<td>0.990</td>
+<td>0.944</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Direct, fitted once on the whole sample (look-...</td>
+<td>mean error</td>
+<td>0.112</td>
+<td>0.191</td>
+<td>0.003</td>
+<td>-0.113</td>
+<td>-0.148</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Direct, fitted once on the whole sample (look-...</td>
+<td>RMSE</td>
+<td>0.679</td>
+<td>0.796</td>
+<td>0.868</td>
+<td>0.871</td>
+<td>0.813</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Paper, Table 6</td>
+<td>mean error</td>
+<td>0.150</td>
+<td>0.173</td>
+<td>-0.123</td>
+<td>-0.337</td>
+<td>-0.531</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Paper, Table 6</td>
+<td>RMSE</td>
+<td>0.739</td>
+<td>0.841</td>
+<td>0.918</td>
+<td>0.978</td>
+<td>0.981</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6acd7343">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Neither matches. Iterating a one-step AR(1) shrinks the bias but leaves the RMSE above the paper's from 3 months to 5 years. Fitting
+the direct regression once on the whole sample uses data from after the forecast date, so it is not a real forecast,
+and it overshoots the paper in the other direction. The most likely cause is the data at the long end. My level factor
+averages 7.641 against the paper's 7.579, and over a sample
+where yields trend down, an AR(1) that reverts toward a higher mean forecasts too high. I cannot confirm this without
+the authors' file, so I leave the gap as unexplained.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d2205fef">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-After-the-paper:-2001-to-2025">11. After the paper: 2001 to 2025<a class="anchor-link" href="#11.-After-the-paper:-2001-to-2025">¶</a></h2><p>Diebold and Li could only test up to 2000. Liu and Wu's file runs to 2025-12, so I ran the same recursive
+exercise with targets from 2001:01 to 2025-12, keeping estimation from 1985:1. I kept four models:
+Nelson-Siegel, the random walk, Fama-Bliss and AR(1) on yields.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ca200618">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"ext_targets"</span><span class="p">));</span> <span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"ext_dm_targets"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>h</th>
+<th>Model</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1</td>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>0.266</td>
+<td>0.236</td>
+<td>0.290</td>
+<td>0.311</td>
+<td>0.280</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1</td>
+<td>Random walk</td>
+<td>0.211</td>
+<td>0.219</td>
+<td>0.265</td>
+<td>0.275</td>
+<td>0.268</td>
+</tr>
+<tr>
+<th>2</th>
+<td>1</td>
+<td>Fama-Bliss forward regression</td>
+<td>0.194</td>
+<td>0.216</td>
+<td>0.266</td>
+<td>0.276</td>
+<td>0.269</td>
+</tr>
+<tr>
+<th>3</th>
+<td>1</td>
+<td>AR(1) on yields</td>
+<td>0.212</td>
+<td>0.220</td>
+<td>0.267</td>
+<td>0.277</td>
+<td>0.269</td>
+</tr>
+<tr>
+<th>4</th>
+<td>6</td>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>0.979</td>
+<td>0.949</td>
+<td>0.873</td>
+<td>0.821</td>
+<td>0.643</td>
+</tr>
+<tr>
+<th>5</th>
+<td>6</td>
+<td>Random walk</td>
+<td>0.843</td>
+<td>0.814</td>
+<td>0.728</td>
+<td>0.683</td>
+<td>0.599</td>
+</tr>
+<tr>
+<th>6</th>
+<td>6</td>
+<td>Fama-Bliss forward regression</td>
+<td>0.780</td>
+<td>0.821</td>
+<td>0.752</td>
+<td>0.704</td>
+<td>0.609</td>
+</tr>
+<tr>
+<th>7</th>
+<td>6</td>
+<td>AR(1) on yields</td>
+<td>0.860</td>
+<td>0.843</td>
+<td>0.774</td>
+<td>0.727</td>
+<td>0.633</td>
+</tr>
+<tr>
+<th>8</th>
+<td>12</td>
+<td>Nelson-Siegel, AR(1) factors</td>
+<td>1.697</td>
+<td>1.624</td>
+<td>1.404</td>
+<td>1.254</td>
+<td>0.956</td>
+</tr>
+<tr>
+<th>9</th>
+<td>12</td>
+<td>Random walk</td>
+<td>1.474</td>
+<td>1.402</td>
+<td>1.129</td>
+<td>0.979</td>
+<td>0.803</td>
+</tr>
+<tr>
+<th>10</th>
+<td>12</td>
+<td>Fama-Bliss forward regression</td>
+<td>1.419</td>
+<td>1.430</td>
+<td>1.189</td>
+<td>1.048</td>
+<td>0.834</td>
+</tr>
+<tr>
+<th>11</th>
+<td>12</td>
+<td>AR(1) on yields</td>
+<td>1.536</td>
+<td>1.494</td>
+<td>1.264</td>
+<td>1.111</td>
+<td>0.918</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>h</th>
+<th>Against</th>
+<th>3m</th>
+<th>1y</th>
+<th>3y</th>
+<th>5y</th>
+<th>10y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1</td>
+<td>Random walk</td>
+<td>4.78</td>
+<td>2.86</td>
+<td>3.62</td>
+<td>3.79</td>
+<td>1.60</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1</td>
+<td>Fama-Bliss forward regression</td>
+<td>6.06</td>
+<td>3.10</td>
+<td>2.99</td>
+<td>3.26</td>
+<td>1.49</td>
+</tr>
+<tr>
+<th>2</th>
+<td>12</td>
+<td>Random walk</td>
+<td>1.82</td>
+<td>1.73</td>
+<td>2.38</td>
+<td>2.79</td>
+<td>2.89</td>
+</tr>
+<tr>
+<th>3</th>
+<td>12</td>
+<td>Fama-Bliss forward regression</td>
+<td>1.99</td>
+<td>1.47</td>
+<td>1.55</td>
+<td>1.62</td>
+<td>1.45</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cc3cd9e3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Out of sample, the result reverses. Nelson-Siegel is worse than the random walk at every maturity and every
+horizon. A year ahead its RMSE is 1.15 to 1.28 times the
+random walk's, and the Diebold-Mariano statistics, positive here because the random walk wins, pass 1.645 at
+5 of 5 maturities a year ahead and 4 of 5 a month
+ahead. The registered extension claim fails under both windows.</p>
+<p>The reason shows in the mean errors. A year ahead, Nelson-Siegel's mean error runs from
+-0.56 to -0.36 points, against
+-0.10 to -0.07 for the random walk. Its forecasts are
+too high on average. AR(1) on yields has the same problem. Both pull yields back toward their average since 1985, and
+for most of 2009 to 2021 yields sat far below that average, so the models kept predicting a rise that did not come.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fe7c30ef">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_extension.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-07.webp" width="1297" height="567" alt="Figure 7 from the section &quot;11. After the paper: 2001 to 2025&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=50b12a88">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The losses build mostly in two stretches: 2002 to 2004, while the Fed cut its target rate to 1%, and 2009 to
+2013, with short rates at zero. Nelson-Siegel wins back some ground in 2007-08, 2020 and 2022-23, but never enough to
+cover the earlier losses.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bd9af5a8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="lambda-chosen-by-fit">lambda chosen by fit<a class="anchor-link" href="#lambda-chosen-by-fit">¶</a></h3><p>lambda = 0.0609 is a choice, not an estimate. As a robustness check, I chose lambda to minimise the summed squared
+residuals over 1985 to 2000 on a grid from 0.01 to 0.2.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d19ebc12">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_lambda.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/yield-curve-forecasting-diebold-li-2006/fig-08.webp" width="894" height="546" alt="Figure 8 from the section &quot;lambda chosen by fit&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=983d72b0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The best fit is at lambda = 0.0655, which peaks the curvature loading at
+27.4 months. It lowers the squared residuals by only 1.1%, and the
+12-month NS-AR RMSEs move by at most 0.006. The forecasting result does not depend on
+lambda.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=318367b3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="12.-Re-evaluation">12. Re-evaluation<a class="anchor-link" href="#12.-Re-evaluation">¶</a></h2><h3 id="Claims">Claims<a class="anchor-link" href="#Claims">¶</a></h3><p>Each claim is scored on the registered forecast window. The last column re-scores the forecasting claims on the
+paper's window, which I found after the first run (section 7).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d09cfaa2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Registered</th>
+<th>Paper's window (post hoc)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Table 1 means and SDs within 0.10 at all 17 ma...</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Table 1 rho(1) within 0.02 at all 17 maturities</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>2</th>
+<td>lambda = 0.0609 puts the curvature peak at 30 ...</td>
+<td>fail</td>
+<td>same</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Slope and curvature loading identities (pp.341...</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Each factor correlates with its empirical prox...</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Factor means within 0.25 of Table 3</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Factor rho(1) within 0.03 of Table 3</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>7</th>
+<td>ADF at 5%: beta 1 and beta 2 do not reject a u...</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Mean residual RMSE across maturities at most 0.10</td>
+<td>pass</td>
+<td>same</td>
+</tr>
+<tr>
+<th>9</th>
+<td>h = 1: NS-AR RMSE within 5% of the random walk...</td>
+<td>pass</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>h = 12: NS-AR beats the random walk at all fiv...</td>
+<td>fail</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>11</th>
+<td>h = 12: NS-AR has the lowest RMSE of the twelv...</td>
+<td>fail</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>12</th>
+<td>h = 12: NS-VAR worse than NS-AR at all five ma...</td>
+<td>pass</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>h = 12: DM against the random walk significant...</td>
+<td>fail</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>14</th>
+<td>2001-2025, h = 12: NS-AR beats the random walk...</td>
+<td>fail</td>
+<td>fail</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bfec63ee">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-replicates">What replicates<a class="anchor-link" href="#What-replicates">¶</a></h3><p>The whole descriptive part: the yields' statistics (Table 1), the loading identities, a tight monthly fit (Table 2),
+factors that behave as level, slope and curvature with the paper's means, persistence and unit-root pattern
+(Table 3), and the factor-proxy correlations. In the forecasts, everything except the Nelson-Siegel AR(1) row
+replicates under the paper's window: the random walk within 5%, 134 of
+134 RMSE cells within 25%, the ranking of the competitors, the 1-month tie with the random walk, and
+NS-VAR losing to NS-AR.</p>
+<h3 id="What-does-not,-and-why,-most-likely-cause-first">What does not, and why, most likely cause first<a class="anchor-link" href="#What-does-not,-and-why,-most-likely-cause-first">¶</a></h3><ol>
+<li>Nelson-Siegel is not the best model a year ahead, and its gains over the random walk are not significant. The
+likeliest cause is the data: my level factor averages 7.64 against
+7.58, and the bias in this one row is about half a point while every other row
+matches. Next most likely is some detail of the paper's factor regressions that the text does not state; neither
+variant I tried reproduces the row.</li>
+<li>The curvature peak at lambda = 0.0609 is 29.4 months. The paper's arithmetic is slightly off;
+nothing depends on it.</li>
+<li>After 2000, Nelson-Siegel loses to the random walk everywhere, with the same code that reproduces the 1994-2000
+competitors. The cause is the model: its AR(1) factors revert to an average that stopped describing yields after
+2008.</li>
+</ol>
+<h3 id="What-I-got-wrong">What I got wrong<a class="anchor-link" href="#What-I-got-wrong">¶</a></h3><p>I read the forecast window as origins when the paper meant target dates. I should have checked the one model with no
+parameters before registering, since it pins the window down without fitting anything. I also wrote in HISTORY entry 2
+that the other models' biases match within about 0.07; the largest gap is
+0.10, and I corrected the entry.</p>
+<h3 id="Against-my-proposal">Against my proposal<a class="anchor-link" href="#Against-my-proposal">¶</a></h3><p>The proposal expected Table 2 to differ most, because of the data, and it did. It did not expect the forecasting
+comparison to hinge on one row of Table 6. The extension and both cross-checks ran as planned.</p>
+<h3 id="Changes-after-pre-registration">Changes after pre-registration<a class="anchor-link" href="#Changes-after-pre-registration">¶</a></h3><p>Two, both in config.yaml's post_hoc block and reported beside the registered results: the target-date window for
+Tables 4 to 7 (and for the extension), and the two NS-AR diagnostics in section 10, which carry no claim.</p>
+<h3 id="If-I-took-this-further">If I took this further<a class="anchor-link" href="#If-I-took-this-further">¶</a></h3><p>Fama-Bliss yields from WRDS would settle whether the NS-AR gap is the data. A rolling estimation window instead of an
+expanding one would test the mean-reversion explanation for the post-2000 losses directly, and the dynamic
+Nelson-Siegel state-space model of Diebold, Rudebusch and Aruoba (2006) estimates lambda and the factors together.</p>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><p>Liu-Wu yields are smoothed, so the residuals and anything that depends on the short end can differ from
+the paper's for reasons that have nothing to do with the method. The DM test is asymptotic, and with
+84 overlapping 12-month errors its size is rough. The extension uses one long expanding window, which is the paper's
+design but not the only reasonable one.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3951ca1a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="13.-Wrap-up">13. Wrap up<a class="anchor-link" href="#13.-Wrap-up">¶</a></h2><p>Can three numbers forecast the Treasury yield curve? They can describe it: three Nelson-Siegel factors fit each
+month's curve to a few basis points and track level, slope and curvature almost perfectly, and that part of Diebold and
+Li replicates on public data. As a forecaster, the AR(1) version was at best roughly as good as simpler models in my
+rebuild of the 1994-2000 test. It beat the random walk a year ahead at 4 of 5 maturities,
+never significantly, and it lost to the random walk at every maturity over the 25 years that followed. The paper's
+headline result, a year-ahead win over every competitor, does not hold on this data, and the model's edge was gone
+after 2000.</p>
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Diebold, F. X. and Li, C. (2006). Forecasting the term structure of government bond yields. Journal of
+Econometrics 130(2), 337-364.</li>
+<li>Liu, Y. and Wu, J. C. (2021). Reconstructing the yield curve. Journal of Financial Economics 142(3), 1395-1425.</li>
+<li>Gurkaynak, R. S., Sack, B. and Wright, J. H. (2007). The U.S. Treasury yield curve: 1961 to the present. Journal
+of Monetary Economics 54(8), 2291-2304.</li>
+<li>Nelson, C. R. and Siegel, A. F. (1987). Parsimonious modeling of yield curves. Journal of Business 60(4), 473-489.</li>
+<li>Diebold, F. X. and Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business and Economic
+Statistics 13(3), 253-263.</li>
+<li>Fama, E. F. and Bliss, R. R. (1987). The information in long-maturity forward rates. American Economic Review
+77(4), 680-692.</li>
+<li>Cochrane, J. H. and Piazzesi, M. (2005). Bond risk premia. American Economic Review 95(1), 138-160.</li>
+<li>Diebold, F. X., Rudebusch, G. D. and Aruoba, S. B. (2006). The macroeconomy and the yield curve: a dynamic latent
+factor approach. Journal of Econometrics 131(1-2), 309-338.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
