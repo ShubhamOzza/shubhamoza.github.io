@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>What Do Option Prices Say the Market Expects? Replicating Malz (2014)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Malz, A. M. (2014), &quot;A Simple and Reliable Way to Compute Option-Based Risk-Neutral Distributions&quot;, Federal Reserve Bank of New York Staff…">
+<meta property="og:title" content="What Do Option Prices Say the Market Expects? Replicating Malz (2014)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Malz, A. M. (2014), &quot;A Simple and Reliable Way to Compute Option-Based Risk-Neutral Distributions&quot;, Federal Reserve Bank of New York Staff…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">What Do Option Prices Say the Market Expects? Replicating Malz (2014)</div><a class="repo" href="https://github.com/ShubhamOzza/risk-neutral-density-malz-2014-breeden-litzenberger" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=adf3f848">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="What-do-option-prices-say-the-market-expects?-Replicating-Malz-(2014)-on-the-risk-neutral-density">What do option prices say the market expects? Replicating Malz (2014) on the risk-neutral density<a class="anchor-link" href="#What-do-option-prices-say-the-market-expects?-Replicating-Malz-(2014)-on-the-risk-neutral-density">¶</a></h1><p>Replication of Malz, A. M. (2014), "A Simple and Reliable Way to Compute Option-Based Risk-Neutral Distributions",
+Federal Reserve Bank of New York Staff Reports no. 677, which turns the Breeden and Litzenberger (1978) result into a
+recipe for real option quotes. An independent project for my portfolio; the idea came from a post of quant project
+ideas that listed recovering the risk-neutral density from option prices.</p>
+<p>Short version. Breeden and Litzenberger showed that the second derivative of the call price with respect to the
+strike is the discounted probability density the market is pricing for the future price. Malz's recipe gets that
+derivative from a handful of implied volatilities: fit a clamped cubic spline to the smile, price calls with
+Black-Scholes at the fitted vols, and take finite differences. I rebuilt his Table 1 cell by cell, ran his
+21 December 2012 smile through the recipe, and then used it on the SPY option chain at the close of
+2026-12-30 for four expiries from 30 to 182 days.</p>
+<p>Main results. The 2014 block of Table 1 comes back to within 0.002% on every call. The
+2008 block misses by up to 0.8% with the printed rates and matches once the dividend
+yield is fitted, at 2.30% instead of the printed 2.4377%. On
+SPY, the 3-month density puts a 2.9% chance on a fall of 20% or more, about
+3 times how often SPY has fallen that much over 3 months since
+1993. Raw quotes needed three fixes I had not planned (T-bill discounting, a stale-quote
+screen, wider knot spacing), and all three are reported next to the registered version.
+8 of my 14 pre-registered claims hold; section 10 goes through the
+ones that do not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dd0e191f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>rnd</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any option
+data was downloaded, with a <code>post_hoc</code> block added after the first run. <code>paper/targets.json</code> holds the numbers I
+took from the paper with page references, and <code>reports/results.json</code> what the run produced. The option snapshot is
+committed in <code>reports/</code> so the run can be repeated; prices and T-bill yields are downloaded on first use.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ab9f3d8f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rnd</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">replicate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rnd.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c5fd2d4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>A European call pays max(S_T - X, 0). Its price is the discounted risk-neutral expectation of that payoff, so
+differentiating twice with respect to the exercise price X gives Breeden and Litzenberger's result (Malz eqs. 1 to 3):
+the first derivative gives the cumulative probability Pi(X) = 1 + e^{r tau} dc/dX, and the second gives the density
+pi(X) = e^{r tau} d2c/dX2. The catch is that quotes exist at a few strikes only, and differentiating noisy prices
+twice is unstable. Malz's recipe:</p>
+<pre><code>input: implied vols at a few moneyness levels X / S (Bloomberg smile), spot S, rate r, dividend yield q, tenor tau
+smile(x) = clamped cubic spline through the points, slope zero at both ends, flat beyond them   # Sect. 2.3
+c(X) = BlackScholes(S, X, tau, smile(X / S), r, q)                                                # eq. 4
+Pi(X) ~ 1 + e^{r tau} [c(X + D/2) - c(X - D/2)] / D                                                # Sect. 2.2
+pi(X) ~ e^{r tau} [c(X + D) + c(X - D) - 2 c(X)] / D^2,   D = 0.025 x forward                     # p.13
+diagnostics (Table 1): call value, delta, vega / ATM vega, model-free bounds on Pi from successive
+                       call differences, and the spline-based Pi, at nine exercise prices
+tail risk: probability of a 20% fall in 3 months, and the first percentile of the return            # p.15
+</code></pre>
+<p>The clamp matters most. Flat extrapolation means the vols of very deep out-of-the-money options equal the vol
+at the last quoted strike, and clamping makes the spline arrive there with zero slope, so the call function stays
+smooth and the tails of the density are lognormal beyond the data.</p>
+<p>Paper against this replication:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>Bloomberg 3-month SPX smiles, nine moneyness levels</td>
+<td>Table 1 inputs from the paper; for the application, every SPY quote at the close of 2026-12-30 from yfinance</td>
+</tr>
+<tr>
+<td>Rates</td>
+<td>3-month T-bill and trailing 12-month dividend yield (p.13)</td>
+<td>Table 1: footnote rates for 2008, fitted to the calls for 2014; SPY: FRED T-bill yields and the parity forward</td>
+</tr>
+<tr>
+<td>Tenor</td>
+<td>3 months</td>
+<td>0.25 years for Table 1; 30, 58, 91 and 182 days for SPY</td>
+</tr>
+<tr>
+<td>Spline</td>
+<td>Clamped cubic, flat extrapolation</td>
+<td>Same (scipy CubicSpline with zero end slopes)</td>
+</tr>
+<tr>
+<td>Step D</td>
+<td>0.025 of the forward, chosen so the density stays positive</td>
+<td>0.025 of the forward, and a scan over [0.005, 0.01, 0.025, 0.05, 0.1]</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Table 1, Figure 2, tail-risk time series since 2005</td>
+<td>Table 1, Figure 2, a one-day SPY cross-section across four expiries; no time series</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices that are mine, with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2014 rates</td>
+<td>r and q by least squares on the nine printed calls</td>
+<td>The footnote's inputs belong to 21 Dec 2012, not to the 2014 block (paper/targets.json notes)</td>
+</tr>
+<tr>
+<td>SPY quotes</td>
+<td>Out-of-the-money only: puts below the forward, calls above</td>
+<td>They carry the information and the least early-exercise value; SPY options are American</td>
+</tr>
+<tr>
+<td>Quote filter</td>
+<td>Bid at least 0.01, spread at most 50% of mid</td>
+<td>Zero bids and very wide quotes are not prices</td>
+</tr>
+<tr>
+<td>Implied vol</td>
+<td>Black on the forward with the T-bill discount factor</td>
+<td>Puts and calls then share one forward, as put-call parity requires</td>
+</tr>
+<tr>
+<td>Holdout</td>
+<td>Registered: fit on every other strike, price the rest. Post hoc: price every quote that is not a knot</td>
+<td>A density is only as good as the prices it reproduces</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Overlapping windows of the same calendar length since 1993-01-29, price returns</td>
+<td>The options pay on the price, not on total return</td>
+</tr>
+<tr>
+<td>Realized vol</td>
+<td>Last 252 daily log returns of the dividend-adjusted close</td>
+<td>The usual one-year measure</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=af4e7679">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-data">2. The data<a class="anchor-link" href="#2.-The-data">¶</a></h2><p>Two sources. For the replication, the paper itself: Table 1 (printed p.27) was transcribed into
+<code>paper/targets.json</code> by a script reading the PDF text, along with the footnote inputs and the p.13 smile. For the
+application, the yfinance SPY chain for the four expiries nearest [30, 60, 91, 182] days, cached when
+first downloaded. The cell below profiles the snapshot: how many quotes came down and how many survive the filter.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2b3c9fd5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">q</span><span class="p">,</span> <span class="n">meta</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">meta</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"asof"</span><span class="p">,</span> <span class="s2">"spot"</span><span class="p">,</span> <span class="s2">"expiries"</span><span class="p">)})</span>
+<span class="n">q</span><span class="p">[</span><span class="s2">"mid"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span> <span class="o">+</span> <span class="n">q</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">kept</span> <span class="o">=</span> <span class="n">apply</span><span class="o">.</span><span class="n">clean</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"application"</span><span class="p">])</span>
+<span class="n">prof</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"quotes"</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"expiry"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">(),</span>
+                     <span class="s2">"after filter"</span><span class="p">:</span> <span class="n">kept</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"expiry"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">(),</span>
+                     <span class="s2">"median spread / mid"</span><span class="p">:</span> <span class="p">((</span><span class="n">kept</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span> <span class="o">-</span> <span class="n">kept</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">])</span> <span class="o">/</span> <span class="n">kept</span><span class="p">[</span><span class="s2">"mid"</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="n">kept</span><span class="p">[</span><span class="s2">"expiry"</span><span class="p">],</span> <span class="n">kept</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]])</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)})</span>
+<span class="n">prof</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'asof': '2026-12-30', 'spot': 729.6099853516, 'expiries': ['2027-01-29', '2027-02-26', '2027-03-31', '2027-06-30']}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th></th>
+<th>quotes</th>
+<th>after filter</th>
+<th>median spread / mid</th>
+</tr>
+<tr>
+<th>expiry</th>
+<th>type</th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th rowspan="2" valign="top">2027-01-29</th>
+<th>call</th>
+<td>234</td>
+<td>152</td>
+<td>0.051</td>
+</tr>
+<tr>
+<th>put</th>
+<td>200</td>
+<td>180</td>
+<td>0.064</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">2027-02-26</th>
+<th>call</th>
+<td>185</td>
+<td>167</td>
+<td>0.047</td>
+</tr>
+<tr>
+<th>put</th>
+<td>187</td>
+<td>181</td>
+<td>0.043</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">2027-03-31</th>
+<th>call</th>
+<td>215</td>
+<td>168</td>
+<td>0.030</td>
+</tr>
+<tr>
+<th>put</th>
+<td>204</td>
+<td>192</td>
+<td>0.046</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">2027-06-30</th>
+<th>call</th>
+<td>184</td>
+<td>162</td>
+<td>0.047</td>
+</tr>
+<tr>
+<th>put</th>
+<td>166</td>
+<td>156</td>
+<td>0.049</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66a020ee">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The snapshot has 1575 quotes with SPY at 729.61. Strikes are as
+little as $1 apart near the money and wider in the wings, so each expiry has far more points than the nine Malz
+worked with.
+Quotes are end of day: the session ran before the 31 December open, so they are the 30 December closing quotes. A
+quote can still be stale, meaning a bid and ask left over from earlier that nobody updated, and section 5 shows
+that this matters.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=04b01f55">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-Table-1,-cell-by-cell">3. Table 1, cell by cell<a class="anchor-link" href="#3.-Table-1,-cell-by-cell">¶</a></h2><p>For each date I take the nine exercise prices and vols, price the calls with Black-Scholes, and compute the delta,
+the vega relative to the at-the-money vega, the model-free bounds on Pi from successive call differences (p.12), and
+the spline-based Pi with D = 0.025 of the forward. The cell recomputes everything and prints the largest error in
+each column.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e6c71742">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">rep</span> <span class="o">=</span> <span class="n">replicate</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">"max_abs"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rep</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="s2">"errors"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)}</span>
+              <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"07Aug2008"</span><span class="p">,</span> <span class="s2">"07Aug2008_fitted"</span><span class="p">,</span> <span class="s2">"04Apr2014"</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>call</th>
+<th>delta</th>
+<th>vega_ratio</th>
+<th>lower</th>
+<th>upper</th>
+<th>Pi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>07Aug2008</th>
+<td>0.41932</td>
+<td>0.00150</td>
+<td>0.00248</td>
+<td>0.00138</td>
+<td>0.00138</td>
+<td>0.00191</td>
+</tr>
+<tr>
+<th>07Aug2008_fitted</th>
+<td>0.00199</td>
+<td>0.00005</td>
+<td>0.00005</td>
+<td>0.00005</td>
+<td>0.00005</td>
+<td>0.00154</td>
+</tr>
+<tr>
+<th>04Apr2014</th>
+<td>0.00315</td>
+<td>0.00004</td>
+<td>0.00004</td>
+<td>0.00005</td>
+<td>0.00005</td>
+<td>0.00318</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=66882e80">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_table1.png"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"rep_errors"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-01.webp" width="1649" height="606" alt="Figure 1 from the section &quot;3. Table 1, cell by cell&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Date and inputs</th>
+<th>r</th>
+<th>q</th>
+<th>Calls inside tolerance</th>
+<th>Largest call error</th>
+<th>Largest delta error</th>
+<th>Largest vega-ratio error</th>
+<th>Largest bound error</th>
+<th>Largest Pi error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>7 Aug 2008, footnote rates (registered)</td>
+<td>1.6750%</td>
+<td>2.4377%</td>
+<td>6 of 9</td>
+<td>0.808%</td>
+<td>0.0015</td>
+<td>0.0025</td>
+<td>0.0014</td>
+<td>0.0019</td>
+</tr>
+<tr>
+<th>1</th>
+<td>7 Aug 2008, rates fitted to the calls (post hoc)</td>
+<td>1.6805%</td>
+<td>2.3048%</td>
+<td>9 of 9</td>
+<td>0.002%</td>
+<td>0.0001</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0015</td>
+</tr>
+<tr>
+<th>2</th>
+<td>4 Apr 2014, rates fitted to the calls (registe...</td>
+<td>0.0300%</td>
+<td>1.9631%</td>
+<td>9 of 9</td>
+<td>0.002%</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0001</td>
+<td>0.0032</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0e1e4919">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The 4 April 2014 block matches. With r = 0.0300% and q = 1.9631% fitted to
+its own calls (the fit leaves a largest relative residual of 4.5e-05), every call is within
+0.002%, the largest delta, vega-ratio and bound errors are
+3.8e-05, 4.1e-05 and
+5.0e-05, and the spline Pi is within 0.0032.</p>
+<p>The 7 August 2008 block does not, with the inputs the footnote prints (S = 1266,
+r = 1.675%, q = 2.4377%). Only
+6 of the 9 calls are within my 0.5% tolerance and the largest miss is
+0.81%; only 3 deltas are within 0.001. The Pi column
+still passes, because Pi depends mostly on the shape of the smile and little on the rate level. Fitting r and q to the
+2008 calls, as I did for 2014, gives r = 1.6805% and q = 2.3048%, and
+then every cell is inside tolerance. So the 2008 table looks computed with a dividend yield about
+0.13% lower than the one printed. The footnote's forward of
+1264 agrees with the printed yield, not the fitted one (with the printed inputs and a
+0.25-year tenor I get 1263.66; with the fitted yield 1264.10), so the
+footnote and the table disagree with each other. The tenor implied by that forward is
+0.2446 years, a little under the 0.25 I used. Using that tenor instead makes the largest call
+error 4.2%, so the tenor is not the explanation.</p>
+<p>Every spline Pi sits inside its model-free bounds on both dates, which is Malz's sanity check on the interpolation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0899dbed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-Malz's-Figure-2:-the-21-December-2012-smile">4. Malz's Figure 2: the 21 December 2012 smile<a class="anchor-link" href="#4.-Malz's-Figure-2:-the-21-December-2012-smile">¶</a></h2><p>Page 13 prints the Bloomberg smile behind Figure 2 but no output numbers, so this is a check by eye: the smile with
+its clamped spline, then the distribution and density it implies.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b7767e1a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_malz_figure2.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-02.webp" width="1841" height="542" alt="Figure 2 from the section &quot;4. Malz&#x27;s Figure 2: the 21 December 2012 smile&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=32c74cde">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The spline runs flat beyond the first and last points, as designed, and the density has the shape of Malz's
+Figure 2: a main mode just above the forward and a second, smaller hump in the left tail between the 0.8 and 0.9
+knots. Malz explains that hump on p.14. The low-strike vols are the highest on the smile, which holds the call
+function up and raises the density there, and a knot forces an inflection where the smile goes from steep to flat,
+which opens a dip next to it. He calls it both an authentic result and an artifact of the technique, and a larger D
+smooths it away.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=629953ac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-SPY:-the-forward-and-the-discount-factor">5. SPY: the forward and the discount factor<a class="anchor-link" href="#5.-SPY:-the-forward-and-the-discount-factor">¶</a></h2><p>Black's formula needs the forward and the discount factor for each expiry. I registered a regression of C - P on K
+over strikes within 10% of spot, where put-call parity says C - P = DF F - DF K. The cell
+runs that regression for the 3-month expiry and compares it with the post hoc estimate.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c8ca7c27">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">e</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"prose"</span><span class="p">][</span><span class="s2">"e91"</span><span class="p">]</span>
+<span class="n">spot</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"spot"</span><span class="p">])</span>
+<span class="n">ex</span> <span class="o">=</span> <span class="n">apply</span><span class="o">.</span><span class="n">clean</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">q</span><span class="p">[</span><span class="s2">"expiry"</span><span class="p">]</span> <span class="o">==</span> <span class="n">e</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"application"</span><span class="p">])</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">ex</span><span class="p">[</span><span class="n">ex</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"call"</span><span class="p">],</span> <span class="n">ex</span><span class="p">[</span><span class="n">ex</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"put"</span><span class="p">]</span>
+<span class="n">ols</span> <span class="o">=</span> <span class="n">apply</span><span class="o">.</span><span class="n">parity</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"application"</span><span class="p">][</span><span class="s2">"parity_band"</span><span class="p">])</span>
+<span class="n">rates</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">tbills</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"asof"</span><span class="p">])</span>
+<span class="n">tau</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"prose"</span><span class="p">][</span><span class="s2">"s91"</span><span class="p">][</span><span class="s2">"tau"</span><span class="p">]</span>
+<span class="n">DF</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">data</span><span class="o">.</span><span class="n">rate_for</span><span class="p">(</span><span class="n">rates</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"prose"</span><span class="p">][</span><span class="s2">"s91"</span><span class="p">][</span><span class="s2">"days"</span><span class="p">])</span> <span class="o">*</span> <span class="n">tau</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"registered OLS:  DF"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ols</span><span class="p">[</span><span class="s2">"DF"</span><span class="p">],</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">" implied r"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ols</span><span class="p">[</span><span class="s1">'DF'</span><span class="p">])</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tau</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" F"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ols</span><span class="p">[</span><span class="s2">"F"</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span>
+      <span class="s2">" largest residual"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ols</span><span class="p">[</span><span class="s2">"max_abs_resid"</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"post hoc:        DF"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">DF</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">" T-bill r"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">DF</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tau</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" F"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">apply</span><span class="o">.</span><span class="n">parity_forward</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"application"</span><span class="p">][</span><span class="s2">"parity_band"</span><span class="p">],</span> <span class="n">DF</span><span class="p">)[</span><span class="s2">"F"</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>registered OLS:  DF 1.0569  implied r -22.21%  F 733.06  largest residual 42.04
+post hoc:        DF 0.9891  T-bill r 4.41%  F 733.24
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3295c658">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The registered regression fails outright. It gives a discount factor above 1 for every expiry (up to
+1.057), which means a negative interest rate, as low as -24% a year.
+Two things in the quotes cause it. Some deep in-the-money calls have stale quotes about 12 points away from where
+parity puts them, and in-the-money SPY puts are American, so they are worth more than the European put parity
+assumes, and the gap grows with the strike. Both tilt the slope.</p>
+<p>Malz finances at T-bill yields, so the post hoc version takes the discount factor from the FRED 4-week, 3-month and
+6-month bill yields (continuously compounded rates of 4.20% to 4.62%,
+interpolated by maturity) and the forward as the median of K + (C - P) / DF across the same strikes, which ignores the
+stale points. For the 3-month expiry that gives a forward of 733.24 and an implied dividend yield of
+2.42%. That yield also absorbs any gap between the T-bill rate and the financing rate built into
+option prices, so I read it as a fitted carry rather than a dividend forecast.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ae06ac23">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-SPY-smiles-and-stale-quotes">6. SPY smiles and stale quotes<a class="anchor-link" href="#6.-SPY-smiles-and-stale-quotes">¶</a></h2><p>Each out-of-the-money quote is turned into a Black implied vol. Registered, every one of them becomes a spline knot.
+The figure shows the four smiles; the circles are the knots of the post hoc version and the red crosses the quotes its
+screen removed.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d3fb4a71">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_spy_smiles.png"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"screen_sweep"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-03.webp" width="1243" height="642" alt="Figure 3 from the section &quot;6. SPY smiles and stale quotes&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Fit</th>
+<th>Floor</th>
+<th>Chosen</th>
+<th>30d dropped / holdout</th>
+<th>58d dropped / holdout</th>
+<th>91d dropped / holdout</th>
+<th>182d dropped / holdout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>line</td>
+<td>0.001</td>
+<td></td>
+<td>0 / 100%</td>
+<td>1 / 89%</td>
+<td>4 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>line</td>
+<td>0.002</td>
+<td></td>
+<td>0 / 100%</td>
+<td>0 / 89%</td>
+<td>2 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>line</td>
+<td>0.005</td>
+<td></td>
+<td>0 / 100%</td>
+<td>0 / 89%</td>
+<td>1 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>quadratic</td>
+<td>0.001</td>
+<td>yes</td>
+<td>3 / 100%</td>
+<td>2 / 100%</td>
+<td>4 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>quadratic</td>
+<td>0.002</td>
+<td></td>
+<td>1 / 100%</td>
+<td>0 / 89%</td>
+<td>2 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>quadratic</td>
+<td>0.005</td>
+<td></td>
+<td>0 / 100%</td>
+<td>0 / 89%</td>
+<td>1 / 99%</td>
+<td>6 / 98%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f707aab0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>All four smiles slope down steeply, the usual equity skew, and steeper for the shorter expiries: the 30-day
+smile reaches 43% at 0.75 of spot against an at-the-money vol of
+14%. The lowest
+strike with a usable quote is at 0.62 of spot, so the data reach well into the left tail.</p>
+<p>Through hundreds of knots $1 apart, the registered spline follows every rounding error, and a few quotes are plainly
+stale (a 182-day put at 674 priced 5 above its neighbours). Section 7 shows what that does to the density. The post
+hoc version drops a quote when its vol sits off a local quadratic fit to its neighbours, then keeps one knot per
+0.025 of moneyness, about the spacing of Malz's vendor smiles. The table lists the six screen
+settings I tried. I chose the quadratic with the smallest floor because it gave the best holdout, so the post hoc
+holdout figures in section 8 are optimistic. It removes 2 to 6
+quotes per expiry and leaves 16 to 23 knots.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=12dcaab2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-The-densities">7. The densities<a class="anchor-link" href="#7.-The-densities">¶</a></h2><p>With the smile and the forward in hand, the call function and its finite differences give the density for each
+expiry. The table has the registered and the post hoc version side by side.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9ed20c45">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_spy_densities.png"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"application"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-04.webp" width="1175" height="642" alt="Figure 4 from the section &quot;7. The densities&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Version</th>
+<th>Expiry</th>
+<th>Days</th>
+<th>Quotes</th>
+<th>Forward</th>
+<th>r</th>
+<th>q</th>
+<th>ATM vol</th>
+<th>RN vol</th>
+<th>Skew</th>
+<th>Excess kurtosis</th>
+<th>Knots</th>
+<th>Negative mass</th>
+<th>Pi in bounds</th>
+<th>Holdout in spread</th>
+<th>P(fall 20%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>registered</td>
+<td>2027-01-29</td>
+<td>30</td>
+<td>145</td>
+<td>729.29</td>
+<td>4.20%</td>
+<td>4.73%</td>
+<td>14.4%</td>
+<td>18.0%</td>
+<td>-2.98</td>
+<td>18.9</td>
+<td>145</td>
+<td>0.30%</td>
+<td>38%</td>
+<td>100%</td>
+<td>0.57%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>registered</td>
+<td>2027-02-26</td>
+<td>58</td>
+<td>179</td>
+<td>731.74</td>
+<td>4.30%</td>
+<td>2.47%</td>
+<td>14.9%</td>
+<td>18.7%</td>
+<td>-2.58</td>
+<td>11.2</td>
+<td>179</td>
+<td>0.69%</td>
+<td>42%</td>
+<td>100%</td>
+<td>1.54%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>registered</td>
+<td>2027-03-31</td>
+<td>91</td>
+<td>198</td>
+<td>733.24</td>
+<td>4.41%</td>
+<td>2.42%</td>
+<td>15.2%</td>
+<td>20.5%</td>
+<td>-3.42</td>
+<td>20.3</td>
+<td>198</td>
+<td>0.98%</td>
+<td>41%</td>
+<td>95%</td>
+<td>2.88%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>registered</td>
+<td>2027-06-30</td>
+<td>182</td>
+<td>160</td>
+<td>740.18</td>
+<td>4.62%</td>
+<td>1.73%</td>
+<td>16.9%</td>
+<td>20.6%</td>
+<td>-1.96</td>
+<td>4.9</td>
+<td>160</td>
+<td>12.40%</td>
+<td>47%</td>
+<td>87%</td>
+<td>6.25%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>screened</td>
+<td>2027-01-29</td>
+<td>30</td>
+<td>142</td>
+<td>729.29</td>
+<td>4.20%</td>
+<td>4.73%</td>
+<td>14.3%</td>
+<td>18.0%</td>
+<td>-2.98</td>
+<td>18.9</td>
+<td>16</td>
+<td>0.35%</td>
+<td>88%</td>
+<td>100%</td>
+<td>0.54%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>screened</td>
+<td>2027-02-26</td>
+<td>58</td>
+<td>177</td>
+<td>731.74</td>
+<td>4.30%</td>
+<td>2.47%</td>
+<td>15.0%</td>
+<td>18.8%</td>
+<td>-2.58</td>
+<td>11.2</td>
+<td>17</td>
+<td>0.95%</td>
+<td>88%</td>
+<td>100%</td>
+<td>1.45%</td>
+</tr>
+<tr>
+<th>6</th>
+<td>screened</td>
+<td>2027-03-31</td>
+<td>91</td>
+<td>194</td>
+<td>733.24</td>
+<td>4.41%</td>
+<td>2.42%</td>
+<td>15.4%</td>
+<td>20.1%</td>
+<td>-3.00</td>
+<td>14.9</td>
+<td>23</td>
+<td>0.65%</td>
+<td>87%</td>
+<td>99%</td>
+<td>2.90%</td>
+</tr>
+<tr>
+<th>7</th>
+<td>screened</td>
+<td>2027-06-30</td>
+<td>182</td>
+<td>154</td>
+<td>740.18</td>
+<td>4.62%</td>
+<td>1.73%</td>
+<td>16.8%</td>
+<td>20.5%</td>
+<td>-1.96</td>
+<td>4.9</td>
+<td>22</td>
+<td>2.42%</td>
+<td>91%</td>
+<td>98%</td>
+<td>6.23%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bf4c1a6a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Every density is skewed to the left (skewness from -3.0 to -2.0) and
+has a long, thin left tail, and the 3-month density falls off faster on the right than the lognormal with the same
+at-the-money vol. The mode sits above the forward at every expiry, by
+1.9% to 6.4% (the market prices a modest rise as the most likely outcome and pays for it with a fat left tail). For the 3-month expiry the standard deviation of the log return is 20.1% a year
+against an at-the-money vol of 15.4%; the gap is the tail.</p>
+<p>Mass and mean pass at every expiry: each density integrates to 1 and its
+mean is the forward to within 0.25%, which is a check on the numerics more than on the data, since the call function
+is built on that forward. The 182-day density is bimodal near the money. Malz finds multi-modal densities typical
+for SPX and treats them as partly real and partly an artifact of the knots (p.13).</p>
+<p>The negative-mass column shows the problem. Registered, the 182-day density has 12.4% of its mass
+below zero, because its spline bends around stale quotes. Post hoc it is 2.4%.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fcfcea82">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Checks-on-the-density">8. Checks on the density<a class="anchor-link" href="#8.-Checks-on-the-density">¶</a></h2><p>Four checks, each against something the density has to satisfy: Malz's model-free bounds, quotes the spline
+never saw, the choice of step, and a case where the answer is known.</p>
+<h3 id="Model-free-bounds">Model-free bounds<a class="anchor-link" href="#Model-free-bounds">¶</a></h3><p>Malz's bounds come straight from call differences between neighbouring strikes, with no spline. Registered I check
+them at every quoted strike; the table below is the SPY version of his Table 1, at the quotes nearest his nine
+moneyness levels for the 3-month expiry.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d6130593">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"spy_table1"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>X</th>
+<th>Strike</th>
+<th>Strike / spot</th>
+<th>Vol</th>
+<th>Call value</th>
+<th>Delta</th>
+<th>Vega / ATM vega</th>
+<th>Lower bound</th>
+<th>Upper bound</th>
+<th>Pi(X)</th>
+<th>Inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>0.800</td>
+<td>584</td>
+<td>0.800</td>
+<td>29.29</td>
+<td>150.04</td>
+<td>0.9426</td>
+<td>0.2667</td>
+<td>0.0000</td>
+<td>0.0566</td>
+<td>0.0292</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>1</th>
+<td>0.900</td>
+<td>657</td>
+<td>0.900</td>
+<td>22.28</td>
+<td>81.93</td>
+<td>0.8462</td>
+<td>0.5839</td>
+<td>0.0566</td>
+<td>0.1392</td>
+<td>0.0993</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>2</th>
+<td>0.950</td>
+<td>695</td>
+<td>0.953</td>
+<td>18.83</td>
+<td>49.57</td>
+<td>0.7269</td>
+<td>0.8312</td>
+<td>0.1392</td>
+<td>0.2221</td>
+<td>0.1895</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>3</th>
+<td>0.975</td>
+<td>712</td>
+<td>0.976</td>
+<td>17.27</td>
+<td>36.49</td>
+<td>0.6456</td>
+<td>0.9338</td>
+<td>0.2221</td>
+<td>0.3134</td>
+<td>0.2651</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1.000</td>
+<td>730</td>
+<td>1.001</td>
+<td>15.70</td>
+<td>24.27</td>
+<td>0.5349</td>
+<td>1.0007</td>
+<td>0.3134</td>
+<td>0.4213</td>
+<td>0.3589</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>5</th>
+<td>1.025</td>
+<td>749</td>
+<td>1.027</td>
+<td>13.87</td>
+<td>13.39</td>
+<td>0.3902</td>
+<td>0.9686</td>
+<td>0.4213</td>
+<td>0.6013</td>
+<td>0.5125</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>6</th>
+<td>1.050</td>
+<td>765</td>
+<td>1.049</td>
+<td>12.71</td>
+<td>7.08</td>
+<td>0.2607</td>
+<td>0.8210</td>
+<td>0.6013</td>
+<td>0.8449</td>
+<td>0.6853</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>7</th>
+<td>1.100</td>
+<td>805</td>
+<td>1.103</td>
+<td>11.49</td>
+<td>0.95</td>
+<td>0.0546</td>
+<td>0.2802</td>
+<td>0.8449</td>
+<td>0.9687</td>
+<td>0.9471</td>
+<td>yes</td>
+</tr>
+<tr>
+<th>8</th>
+<td>1.200</td>
+<td>825</td>
+<td>1.131</td>
+<td>11.53</td>
+<td>0.33</td>
+<td>0.0216</td>
+<td>0.1308</td>
+<td>0.9687</td>
+<td>1.0000</td>
+<td>0.9812</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f893a455">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At these nine strikes every Pi sits inside its bounds (9 of
+9), as in Malz's table. The top row cannot match its label: the highest quoted strike is
+1.13 of spot, so the 1.2 row reuses a strike near the top of the data. The deltas run from
+0.98 to 0.02, so the quotes reach far into both tails, and the
+vega ratio falls to 0.27 at the lowest of the nine strikes and
+0.13 at the highest. Malz reads small end vegas as a sign that the extrapolation has
+little influence.</p>
+<p>The registered check over every quoted strike fails badly: only 38% to
+47% of strikes pass. With strikes $1 apart, a penny of rounding in two neighbouring
+calls moves their difference, and so the bounds, by more than the width of the interval; at 43
+to 69 strikes per expiry the lower bound is above the upper one, which no Pi can satisfy.
+On the post hoc knots, which are further apart, 87% to 91%
+pass. The bounds are a useful check on smoothed vendor data and a poor one on raw quotes at fine strike spacing.</p>
+<h3 id="Repricing-quotes-the-spline-never-saw">Repricing quotes the spline never saw<a class="anchor-link" href="#Repricing-quotes-the-spline-never-saw">¶</a></h3>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e61702e9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_holdout.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-05.webp" width="1145" height="592" alt="Figure 5 from the section &quot;Repricing quotes the spline never saw&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8cc6270a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Registered (fit on every other strike, price the rest), the share of held-out quotes repriced inside the bid-ask
+spread falls to 87% for the 182-day expiry, below my 90%
+bar, because the stale quotes are on both sides of the split. Post hoc, pricing every screened quote from
+16 to 23 knots, at least 98% land inside the
+spread at every expiry. Remember that the screen was chosen with this number in view.</p>
+<h3 id="The-finite-difference-step">The finite-difference step<a class="anchor-link" href="#The-finite-difference-step">¶</a></h3>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d25b4b4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_step_and_screen.png"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"step_scan"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-06.webp" width="1734" height="606" alt="Figure 6 from the section &quot;The finite-difference step&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Expiry</th>
+<th>Days</th>
+<th>Step 0.005</th>
+<th>Step 0.01</th>
+<th>Step 0.025</th>
+<th>Step 0.05</th>
+<th>Step 0.1</th>
+<th>Smallest clean step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>2027-01-29</td>
+<td>30</td>
+<td>0.88%</td>
+<td>0.73%</td>
+<td>0.35%</td>
+<td>0.10%</td>
+<td>0.00%</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>1</th>
+<td>2027-02-26</td>
+<td>58</td>
+<td>1.91%</td>
+<td>1.67%</td>
+<td>0.95%</td>
+<td>0.24%</td>
+<td>0.00%</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>2</th>
+<td>2027-03-31</td>
+<td>91</td>
+<td>1.75%</td>
+<td>1.42%</td>
+<td>0.65%</td>
+<td>0.25%</td>
+<td>0.00%</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>3</th>
+<td>2027-06-30</td>
+<td>182</td>
+<td>5.32%</td>
+<td>4.51%</td>
+<td>2.42%</td>
+<td>0.77%</td>
+<td>0.00%</td>
+<td>0.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6b5340d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Malz picks the smallest D that keeps the density from going negative. On these quotes no step in my grid below
+0.1 of the forward manages it, for any expiry. At 0.025 the post hoc densities keep
+0.65% negative mass for the 3-month expiry, mostly just inside the lowest strike, where the
+clamp forces the steep put skew to flatten within one knot interval. A step of 0.10 removes the negative values but,
+as the left panel shows, it also flattens the peak and fattens both shoulders. Malz reports that D = 0.025 and 0.10 give
+tail-probability series that correlate 0.997 over his sample (p.15); I have one day, so
+I cannot test that.</p>
+<h3 id="A-density-with-a-known-answer">A density with a known answer<a class="anchor-link" href="#A-density-with-a-known-answer">¶</a></h3>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dad7471b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_synthetic.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-07.webp" width="1041" height="568" alt="Figure 7 from the section &quot;A density with a known answer&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0bdacdce">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>With a flat 20% smile the right answer is the lognormal, and the method returns it
+to within 0.54% of the peak. The small gap is the step: a second difference over D smooths the
+density like averaging over a window of width 2D, which widens it slightly (implied volatility
+20.11% instead of 20%).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ba8df716">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-What-the-options-price,-against-what-has-happened">9. What the options price, against what has happened<a class="anchor-link" href="#9.-What-the-options-price,-against-what-has-happened">¶</a></h2><p>Malz's tail-risk measure is the risk-neutral probability of a 20% fall over 3 months (p.15). I compare it, for every
+expiry, with how often SPY's price has fallen 20% or more over the same calendar length since
+1993-01-29, and the risk-neutral volatility with realized volatility.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=be9e05db">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_tail.png"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"tail"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/risk-neutral-density-malz-2014-breeden-litzenberger/fig-08.webp" width="1080" height="564" alt="Figure 8 from the section &quot;9. What the options price, against what has happened&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Expiry</th>
+<th>Days</th>
+<th>Risk-neutral</th>
+<th>Historical</th>
+<th>Ratio</th>
+<th>1st percentile return</th>
+<th>RN vol</th>
+<th>Realized vol (1y)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>2027-01-29</td>
+<td>30</td>
+<td>0.54%</td>
+<td>0.33%</td>
+<td>1.6</td>
+<td>-15.6%</td>
+<td>18.0%</td>
+<td>15.9%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>2027-02-26</td>
+<td>58</td>
+<td>1.45%</td>
+<td>0.76%</td>
+<td>1.9</td>
+<td>-30.9%</td>
+<td>18.8%</td>
+<td>15.9%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>2027-03-31</td>
+<td>91</td>
+<td>2.90%</td>
+<td>0.97%</td>
+<td>3.0</td>
+<td>-41.7%</td>
+<td>20.1%</td>
+<td>15.9%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>2027-06-30</td>
+<td>182</td>
+<td>6.23%</td>
+<td>2.43%</td>
+<td>2.6</td>
+<td>-41.5%</td>
+<td>20.5%</td>
+<td>15.9%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0b36187f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The options price a fall of 20% or more within 3 months at 2.90%. In
+8,475 overlapping 3-month windows since 1993, SPY fell that much
+0.97% of the time, so the risk-neutral probability is about 3.0 times
+the historical frequency. Across the four expiries the ratio runs from 1.6 to
+3.0. Risk-neutral volatility (18.0% to
+20.5%) is above the 15.9% realized over the last year at every expiry.</p>
+<p>This is not a forecast that crashes are three times likelier than history says. A risk-neutral probability is a
+price: it is the real-world probability reweighted by how much investors dislike losing money in that state, so
+insurance against a crash costs more than its actuarial value. The ratio measures that premium, and it is the
+variance risk premium in another form. Two caveats on the history side: the overlapping windows hold far fewer
+independent observations than their count suggests, and the 3-month windows that contain such a fall start in
+2001, 2002, 2008, 2019, 2020, so they come from a handful of episodes.</p>
+<p>The first percentile of the 3-month return, Malz's other tail measure, is 41.7% below spot.
+That is beyond the lowest quoted strike (0.62 of spot), so it rests on the flat
+extrapolation. This is why Malz prefers the 20% probability, which sits inside the data.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b094d8f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Re-evaluation">10. Re-evaluation<a class="anchor-link" href="#10.-Re-evaluation">¶</a></h2><p>The claims first, scored on the registered version, then what replicates, what does not and why.</p>
+<h3 id="Claims">Claims<a class="anchor-link" href="#Claims">¶</a></h3>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d199fcc8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Table 1 call values within 0.5% (0.01 below 2)...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Table 1 deltas within 0.001, both dates</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Table 1 vega ratios within 0.001, both dates</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Table 1 model-free bounds within 0.001, both d...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Table 1 spline Pi(X) within 0.005, both dates</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>5</th>
+<td>My Pi(X) inside my own bounds at every Table 1...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>6</th>
+<td>SPY density integrates to 1 within 0.01, every...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>7</th>
+<td>SPY density mean within 0.25% of the forward, ...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>8</th>
+<td>SPY Pi(X) inside the model-free bounds at 95% ...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Held-out SPY quotes repriced inside the bid-as...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>10</th>
+<td>SPY risk-neutral density skewed left, every ex...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Risk-neutral chance of a 20% fall (3-month) ab...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Risk-neutral volatility above trailing one-yea...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>13</th>
+<td>Flat-smile test returns the lognormal density ...</td>
+<td>holds</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=22f97644">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-replicates">What replicates<a class="anchor-link" href="#What-replicates">¶</a></h3><p>The recipe itself: Black-Scholes values, deltas, vega ratios, bounds and spline Pi reproduce the 2014 block of
+Table 1 to four decimals, and the 2008 block once its dividend yield is fitted. The 21 December 2012 density has the
+left-tail hump Malz describes. On SPY the density integrates to one, has the forward as its mean, passes the
+model-free bounds on Malz's nine-strike layout, recovers a lognormal from a flat smile, and gives a 3-month chance
+of a 20% fall of a few percent, which is where Malz's series sat when he wrote (p.15).</p>
+<h3 id="What-does-not,-and-why,-most-likely-cause-first">What does not, and why, most likely cause first<a class="anchor-link" href="#What-does-not,-and-why,-most-likely-cause-first">¶</a></h3><ol>
+<li>Four Table 1 claims (calls, deltas, vega ratios, bounds) fail because of the 2008 block alone. Its printed
+dividend yield does not produce its printed calls; a yield 0.13% lower does. This is an
+input discrepancy in the paper, not a failure of the method.</li>
+<li>The bounds share. On raw quotes $1 apart, penny rounding makes the bounds cross, so the registered check at every
+quoted strike cannot pass. It works on the coarser grid the bounds were designed for.</li>
+<li>The registered holdout at 182 days (87%). Stale quotes, which the registered version had
+no way to remove.</li>
+</ol>
+<h3 id="What-I-got-wrong">What I got wrong<a class="anchor-link" href="#What-I-got-wrong">¶</a></h3><p>I registered a parity regression without thinking about American puts or stale quotes, and it produced negative
+interest rates; Malz's own choice of T-bill financing was the better plan and was in the paper all along. I also
+assumed that more knots would mean a better smile. With an interpolating spline it is the opposite: every knot is
+honoured exactly, so noise becomes curvature and curvature becomes density. My first stale-quote screen threw away
+real wing quotes, and I only saw it on the smile plot.</p>
+<h3 id="Against-my-proposal">Against my proposal<a class="anchor-link" href="#Against-my-proposal">¶</a></h3><p>Everything in the plan was done except the parity forward, which I replaced for the reason above. The proposal named
+stale yfinance quotes and American exercise as risks; both happened and both mattered more than I expected.</p>
+<h3 id="Changes-after-pre-registration">Changes after pre-registration<a class="anchor-link" href="#Changes-after-pre-registration">¶</a></h3><p>All in the <code>post_hoc</code> block of config.yaml and in HISTORY.md: T-bill discount factors with a median parity forward,
+the stale-quote screen (chosen from six settings by its holdout), one knot per 0.025 of
+moneyness, the 2008 rates fitted to the calls, an SPY version of Table 1, and the first-percentile measure. Every
+registered number is still reported, and every claim in the table is scored on the registered version.</p>
+<h3 id="If-I-took-this-further">If I took this further<a class="anchor-link" href="#If-I-took-this-further">¶</a></h3><p>Build the tail-probability time series of Malz's Figure 3 from daily snapshots, which needs historical option data
+(OptionMetrics through WRDS). Strip the early-exercise premium from the puts with a binomial model instead of relying
+on out-of-the-money quotes. Compare the clamped spline with an arbitrage-free smile parameterization such as SVI,
+which avoids negative densities by construction.</p>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><p>One end-of-day snapshot; yfinance quotes with no exchange timestamps for the bid and ask; American options treated as
+European; a post hoc screen chosen with its own test in view; and history from a single index over three decades.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=997a2014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-Wrap-up">11. Wrap up<a class="anchor-link" href="#11.-Wrap-up">¶</a></h2><p>What do option prices say the market expects? For the next three months the SPY chain prices a density centred just
+above the forward, skewed hard to the left, with a 2.9% chance of a fall of 20% or more, about
+3 times the historical rate. That gap is the price of crash insurance rather than a
+forecast. Malz's recipe reproduces his own table where its inputs are consistent, and it works on raw quotes once
+the quotes are treated the way his vendor data already were: discounted at T-bill rates, cleared of stale prices and
+sampled a few moneyness points apart.</p>
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Malz, A. M. (2014). A Simple and Reliable Way to Compute Option-Based Risk-Neutral Distributions. Federal Reserve
+Bank of New York Staff Reports no. 677.</li>
+<li>Breeden, D. T. and Litzenberger, R. H. (1978). Prices of State-Contingent Claims Implicit in Option Prices.
+Journal of Business 51(4), 621-651.</li>
+<li>Black, F. and Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy
+81(3), 637-654.</li>
+<li>Black, F. (1976). The Pricing of Commodity Contracts. Journal of Financial Economics 3(1-2), 167-179.</li>
+<li>Klugman, S. A., Panjer, H. H. and Willmot, G. E. (2008). Loss Models: From Data to Decisions, 3rd ed. Wiley (the
+clamped spline recipe Malz cites).</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
