@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>How much of a stock correlation matrix is noise? RMT replication</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999), &quot;Noise Dressing of Financial Correlation Matrices&quot;, Physical Review Letters…">
+<meta property="og:title" content="How much of a stock correlation matrix is noise? RMT replication">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999), &quot;Noise Dressing of Financial Correlation Matrices&quot;, Physical Review Letters…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">How much of a stock correlation matrix is noise? RMT replication</div><a class="repo" href="https://github.com/ShubhamOzza/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5e7ab948">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="How-much-of-a-stock-correlation-matrix-is-noise?-Replicating-Laloux,-Cizeau,-Bouchaud-&amp;-Potters-(1999)">How much of a stock correlation matrix is noise? Replicating Laloux, Cizeau, Bouchaud &amp; Potters (1999)<a class="anchor-link" href="#How-much-of-a-stock-correlation-matrix-is-noise?-Replicating-Laloux,-Cizeau,-Bouchaud-&amp;-Potters-(1999)">¶</a></h1><p>Replication of Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999), "Noise Dressing of Financial
+Correlation Matrices", Physical Review Letters 83(7), 1467-1470, with the portfolio test from the same group's 2005
+review (Potters, Bouchaud and Laloux, "Financial Applications of Random Matrix Theory: Old Laces and New Pieces").
+An independent project for my portfolio; the idea came from a post of quant project ideas that listed
+Marchenko-Pastur cleaning of correlation matrices.</p>
+<p>Short version. A Markowitz optimizer needs a correlation matrix, and with N stocks that matrix has N(N-1)/2
+entries estimated from T days. The paper compares its eigenvalues with what pure noise would produce and finds that
+almost all of them could be noise. I rebuilt that comparison on today's S&amp;P 500 members for a 1990s window and for
+the latest 1,309 trading days, checked the paper's eigenvector test and the review's formula for how
+much an optimized portfolio understates its own risk, and then tested whether cleaning the matrix lowers the risk a
+minimum-variance portfolio actually delivers, every month from 2005-01-03 to 2026-11-13.</p>
+<p>Main results. On the 1990s window the paper's numbers come back: a best-fit noise variance of
+0.755 against 0.74, and 92%
+of eigenvalues inside the noise band against 94%. Today's market is more tightly
+correlated, and only 81% of eigenvalues sit in the band. Out of sample, raw
+minimum variance delivers 14.8% volatility after predicting
+5.6%; clipping the noise eigenvalues brings the delivered risk down to
+12.6%. 7 of my 11
+pre-registered claims hold, and section 9 explains the ones that do not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ac39c4f2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>rmt</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting (committed before any price was
+downloaded), <code>paper/targets.json</code> the numbers I took from the paper with page references, and
+<code>reports/results.json</code> what the run produced. Prices come from yfinance and are cached in <code>data/</code>, which is not
+committed; <code>python -m rmt.run_all</code> downloads them on first use.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=4c40a2ae">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rmt</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span><span class="p">,</span> <span class="n">spectrum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rmt.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=59880f05">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>Take N stocks and T days of returns, standardize each stock and form the correlation matrix C = M M' / T. If the
+stocks were truly uncorrelated, C would still not be the identity: finite data gives it a spread of eigenvalues, and
+random-matrix theory says exactly what that spread looks like when N and T are large with Q = T/N fixed. It is the
+Marchenko-Pastur law, with all eigenvalues between lambda_min = sigma^2 (1 - 1/sqrt(Q))^2 and
+lambda_max = sigma^2 (1 + 1/sqrt(Q))^2. Any eigenvalue inside that band is indistinguishable from noise.</p>
+<p>The paper's test, step by step:</p>
+<pre><code>returns: N = 406 S&amp;P 500 stocks, T = 1309 days (1991-1996), each stock demeaned and scaled to unit variance
+C = M M' / T                                  # eq. (1)
+eigenvalues of C  -&gt;  smoothed density
+compare with Marchenko-Pastur for Q = T/N     # eq. (3)
+    sigma^2 = 1:            the top eigenvalue (the market) is 25 times the edge
+    sigma^2 = 1 - lambda_1/N: remove the market's share of the variance
+    sigma^2 free:           best fit 0.74; 94% of eigenvalues inside, the rest carry 26% of the variance
+eigenvectors: components of bulk eigenvectors should be N(0, 1) (Porter-Thomas, eq. 4); the top one is the market
+conclusion: the small eigenvalues, which Markowitz relies on for the least risky portfolios, are mostly noise
+</code></pre>
+<p>The 2005 review adds two things I use. Equation (13) says how much the in-sample risk of an optimized portfolio
+understates the true and the out-of-sample risk when the true matrix is the identity, and equation (17) is the
+cleaning recipe: keep the eigenvalues above the band, replace the rest by their average.</p>
+<p>Paper against this replication:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stocks</td>
+<td>406 S&amp;P 500 members, 1991-96</td>
+<td>Today's members: all 239 with clean data in the 1990s window; 406 drawn at random in the latest window</td>
+</tr>
+<tr>
+<td>Days</td>
+<td>1,309</td>
+<td>1,309 in both windows (1991-10-29 to 1996-12-31; 2021-09-14 to 2026-11-30)</td>
+</tr>
+<tr>
+<td>Q = T/N</td>
+<td>3.22</td>
+<td>5.48 and 3.22</td>
+</tr>
+<tr>
+<td>Density and fit</td>
+<td>"Smoothed density", fitting method not given</td>
+<td>Gaussian kernel, sigma^2 by least squares on a grid (config.yaml)</td>
+</tr>
+<tr>
+<td>Eigenvectors</td>
+<td>Fig. 2, by eye</td>
+<td>Kolmogorov-Smirnov test against N(0, 1)</td>
+</tr>
+<tr>
+<td>Eq. (13)</td>
+<td>Stated</td>
+<td>Checked by simulation</td>
+</tr>
+<tr>
+<td>Portfolio test</td>
+<td>Fig. 1 of the 2005 review, no numbers</td>
+<td>Frontier on today's data, and a rolling minimum-variance test of five estimates</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices that are mine, with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Universe</td>
+<td>Today's S&amp;P 500 list and yfinance prices</td>
+<td>Free and reproducible; historical membership is not public, so the 1990s window has survivors only</td>
+</tr>
+<tr>
+<td>Returns</td>
+<td>Log price changes, standardized</td>
+<td>The paper uses price changes rescaled to unit volatility</td>
+</tr>
+<tr>
+<td>Bad data</td>
+<td>Drop a stock with any missing day or a daily log move above 0.5</td>
+<td>yfinance has occasional bad prints; a correlation matrix needs complete columns</td>
+</tr>
+<tr>
+<td>sigma^2 fit</td>
+<td>Least squares between the smoothed density and the MP density weighted by the share inside the band</td>
+<td>The paper does not say how it fitted; this keeps the curve's mass equal to the bulk's</td>
+</tr>
+<tr>
+<td>Cleaning edge</td>
+<td>MP edge with sigma^2 = 1 - lambda_1/N</td>
+<td>The paper's own market-removed value; no fitting inside the rolling test</td>
+</tr>
+<tr>
+<td>Out-of-sample test</td>
+<td>250 stocks, 500-day estimate, 21-day hold, from 2005-01-01</td>
+<td>q = N/T = 0.5, the value the authors' 2009 review uses</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4478e668">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-data">2. The data<a class="anchor-link" href="#2.-The-data">¶</a></h2><p>The constituent list is a public CSV of today's S&amp;P 500 members with their GICS sectors. Prices are daily closes
+adjusted for splits and dividends. The cell below shows what came down and how many stocks have complete data in
+each window.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0189aba4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">log_returns</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"data"</span><span class="p">])</span>
+<span class="n">stop</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">last_full_month_end</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"1990s window"</span><span class="p">,</span> <span class="s2">"1996-12-31"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"latest window"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">stop</span><span class="o">.</span><span class="n">date</span><span class="p">()))]:</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="n">end</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"spectrum"</span><span class="p">][</span><span class="s2">"T"</span><span class="p">]:]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"first day"</span><span class="p">:</span> <span class="n">block</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="s2">"last day"</span><span class="p">:</span> <span class="n">block</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+                  <span class="s2">"stocks with no missing day"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                  <span class="s2">"after the bad-print filter"</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">clean_columns</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'constituents_sha256': '2d77a78a569d00c0ecc915d982c023d3a91598f21045877dd975c364eb276c0f', 'n_constituents': 503, 'downloaded': '2026-12-31', 'first_price': '1990-01-02', 'last_price': '2026-12-30', 'n_tickers': 503, 'oos_universe': 349}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>first day</th>
+<th>last day</th>
+<th>stocks with no missing day</th>
+<th>after the bad-print filter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>1990s window</th>
+<td>1991-10-29</td>
+<td>1996-12-31</td>
+<td>242</td>
+<td>239</td>
+</tr>
+<tr>
+<th>latest window</th>
+<td>2021-09-14</td>
+<td>2026-11-30</td>
+<td>491</td>
+<td>484</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a47b8e1b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The 1990s window has only 239 usable stocks, because many of today's members were not listed then
+(and the firms that left the index since are missing altogether). With all of them Q is 5.48, not
+3.22, so the noise band is narrower than in the paper. The latest window has enough stocks to draw
+406 and keep the paper's Q exactly.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2ad38212">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-One-correlation-matrix-by-hand">3. One correlation matrix by hand<a class="anchor-link" href="#3.-One-correlation-matrix-by-hand">¶</a></h2><p>Before the figures, the cell below builds the latest window's matrix directly and prints the quantities the paper
+reads off its Fig. 1: the top eigenvalue, the noise edge for sigma^2 = 1 and for the market-removed sigma^2, and how
+many eigenvalues lie above each.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d7b249b7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"seed"</span><span class="p">])</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">window</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"1996-12-31"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"spectrum"</span><span class="p">][</span><span class="s2">"T"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"spectrum"</span><span class="p">][</span><span class="s2">"N"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>   <span class="c1"># same draw order as run_all</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">window</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"latest"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"spectrum"</span><span class="p">][</span><span class="s2">"T"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"spectrum"</span><span class="p">][</span><span class="s2">"N"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">eigs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">spectrum</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())))[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">T</span><span class="p">,</span> <span class="n">N</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">shape</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">T</span> <span class="o">/</span> <span class="n">N</span>
+<span class="n">s2m</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">eigs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">N</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"N = </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2">, T = </span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">, Q = </span><span class="si">{</span><span class="n">Q</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"top eigenvalue </span><span class="si">{</span><span class="n">eigs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">; next four </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">eigs</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">s2</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"sigma^2 = 1"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"sigma^2 = 1 - lambda_1/N = </span><span class="si">{</span><span class="n">s2m</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">s2m</span><span class="p">)]:</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">mp_edges</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">s2</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: band </span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, eigenvalues above it: </span><span class="si">{</span><span class="p">(</span><span class="n">eigs</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>N = 406, T = 1309, Q = 3.22
+top eigenvalue 114.9; next four [30.48 15.35 12.2   9.31]
+sigma^2 = 1: band 0.196 to 2.424, eigenvalues above it: 16
+sigma^2 = 1 - lambda_1/N = 0.72: band 0.141 to 1.738, eigenvalues above it: 24
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=011cddd3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>This matches the stored run (114.9 for the top eigenvalue). The market eigenvalue alone is
+28% of the total variance (the trace is N), against roughly
+60 / 406 in the paper's sample. Even against the market-removed edge,
+24 eigenvalues sit above it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8de4a281">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-The-eigenvalue-density-(Fig.-1-of-the-paper)">4. The eigenvalue density (Fig. 1 of the paper)<a class="anchor-link" href="#4.-The-eigenvalue-density-(Fig.-1-of-the-paper)">¶</a></h2><p>The figure puts the smoothed density of my eigenvalues next to the Marchenko-Pastur density for two values of
+sigma^2: the market-removed one and the best fit. The table lists every number the paper quotes next to mine.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2415d60b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_eigen_density.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-01.webp" width="1423" height="671" alt="Figure 1 from the section &quot;4. The eigenvalue density (Fig. 1 of the paper)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=855f1927">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"spectrum"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Quantity</th>
+<th>Paper</th>
+<th>1990s (mine)</th>
+<th>Latest (mine)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Stocks N</td>
+<td>406</td>
+<td>239</td>
+<td>406</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Days T</td>
+<td>1,309</td>
+<td>1,309</td>
+<td>1,309</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Q = T/N</td>
+<td>3.22</td>
+<td>5.48</td>
+<td>3.22</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Top eigenvalue</td>
+<td>60.0</td>
+<td>29.2</td>
+<td>114.9</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Top / edge (sigma^2 = 1)</td>
+<td>25.0</td>
+<td>14.3</td>
+<td>47.4</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Top / edge (sigma^2 = 1 - lambda_1/N)</td>
+<td>30.0</td>
+<td>16.3</td>
+<td>66.1</td>
+</tr>
+<tr>
+<th>6</th>
+<td>sigma^2 = 1 - lambda_1/N</td>
+<td>0.85</td>
+<td>0.88</td>
+<td>0.72</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Best-fit sigma^2</td>
+<td>0.740</td>
+<td>0.755</td>
+<td>0.345</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Share inside the band</td>
+<td>94.0%</td>
+<td>92.1%</td>
+<td>80.5%</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Variance above the edge</td>
+<td>26.0%</td>
+<td>31.4%</td>
+<td>75.1%</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Eigenvalues above the edge</td>
+<td></td>
+<td>19</td>
+<td>79</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Average pairwise correlation</td>
+<td></td>
+<td>0.106</td>
+<td>0.266</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=696e4486">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>On the 1990s window the picture is the paper's: the best-fit sigma^2 is 0.755 against
+0.74, 92.1% of the eigenvalues fall inside the band against
+94%, and the 19 outside carry 31% of
+the variance against the paper's 26%. The top eigenvalue is
+14.3 times the sigma^2 = 1 edge, below the paper's 25 and just under my
+bar of 15. The market eigenvalue grows with the number of stocks, and I have
+239 rather than 406, so the ratio is not like for like.</p>
+<p>The latest window is different. The average pairwise correlation is 0.27 against
+0.11 in the 1990s, the top eigenvalue is 115, and the best-fit sigma^2 drops to
+0.35. Even that fit leaves 79 eigenvalues above the edge and a
+shoulder of the density just above the edge that the fitted curve does not cover. Today's correlation
+matrix has more structure than the 1990s one, so less of it is pure noise.</p>
+<p>A note on the paper's own numbers: the text says the top eigenvalue is 25 times the edge
+and the caption says 30 times. Both describe one eigenvalue of about
+60, measured against the sigma^2 = 1 edge and against the sigma^2 =
+0.85 edge, and 0.85 is what 1 - 60 /
+406 gives. My table has both
+rows for that reason.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5e43bec8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-The-eigenvectors-(Fig.-2-of-the-paper)">5. The eigenvectors (Fig. 2 of the paper)<a class="anchor-link" href="#5.-The-eigenvectors-(Fig.-2-of-the-paper)">¶</a></h2><p>If an eigenvector carries no information, its N components, scaled so their squares sum to N, should look like
+draws from a standard normal (the Porter-Thomas law). I take five eigenvectors evenly spaced inside the band and
+test each with Kolmogorov-Smirnov, and do the same for the top eigenvector.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dd88f902">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_porter_thomas.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-02.webp" width="1396" height="616" alt="Figure 2 from the section &quot;5. The eigenvectors (Fig. 2 of the paper)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0130dbc0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"porter_thomas"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Period</th>
+<th>Eigenvector</th>
+<th>Eigenvalue</th>
+<th>KS p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1990s (paper period)</td>
+<td>#56</td>
+<td>1.142</td>
+<td>0.902</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1990s (paper period)</td>
+<td>#93</td>
+<td>0.883</td>
+<td>0.931</td>
+</tr>
+<tr>
+<th>2</th>
+<td>1990s (paper period)</td>
+<td>#130</td>
+<td>0.691</td>
+<td>0.890</td>
+</tr>
+<tr>
+<th>3</th>
+<td>1990s (paper period)</td>
+<td>#166</td>
+<td>0.528</td>
+<td>0.666</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1990s (paper period)</td>
+<td>#202</td>
+<td>0.385</td>
+<td>0.879</td>
+</tr>
+<tr>
+<th>5</th>
+<td>1990s (paper period)</td>
+<td>#1 (market)</td>
+<td>29.2</td>
+<td>6.7e-83</td>
+</tr>
+<tr>
+<th>6</th>
+<td>latest 1,309 days</td>
+<td>#134</td>
+<td>0.552</td>
+<td>0.372</td>
+</tr>
+<tr>
+<th>7</th>
+<td>latest 1,309 days</td>
+<td>#189</td>
+<td>0.373</td>
+<td>0.082</td>
+</tr>
+<tr>
+<th>8</th>
+<td>latest 1,309 days</td>
+<td>#243</td>
+<td>0.254</td>
+<td>0.665</td>
+</tr>
+<tr>
+<th>9</th>
+<td>latest 1,309 days</td>
+<td>#297</td>
+<td>0.166</td>
+<td>0.707</td>
+</tr>
+<tr>
+<th>10</th>
+<td>latest 1,309 days</td>
+<td>#352</td>
+<td>0.100</td>
+<td>0.127</td>
+</tr>
+<tr>
+<th>11</th>
+<td>latest 1,309 days</td>
+<td>#1 (market)</td>
+<td>114.9</td>
+<td>2.5e-178</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5079b2b5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>All of the bulk eigenvectors pass (5 of 5 in the 1990s,
+5 of 5 in the latest window), so they look like noise, as in the paper's
+Fig. 2. The top eigenvector is nothing like a normal draw: 100% of its components have
+the same sign in the latest window (99% in the 1990s), which is the paper's "market"
+mode. A portfolio weighted by it correlates 0.994 with the equally weighted portfolio
+(0.972 in the 1990s).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=499f130f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-Reading-the-eigenvectors-above-the-band-(PCA)">6. Reading the eigenvectors above the band (PCA)<a class="anchor-link" href="#6.-Reading-the-eigenvectors-above-the-band-(PCA)">¶</a></h2><p>The paper stops at the market. The next eigenvectors above the edge are the obvious place to look for sectors, so for
+each of them I take the 20 stocks with the largest absolute components and count how many share a GICS sector.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4be73803">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_sectors.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-03.webp" width="1405" height="707" alt="Figure 3 from the section &quot;6. Reading the eigenvectors above the band (PCA)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d355e518">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"sectors"</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Period"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Period</th>
+<th>Eigenvector</th>
+<th>Leading sector</th>
+<th>Share of top 20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1990s (paper period)</td>
+<td>#2</td>
+<td>Utilities</td>
+<td>70%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>1990s (paper period)</td>
+<td>#3</td>
+<td>Information Technology</td>
+<td>60%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>1990s (paper period)</td>
+<td>#4</td>
+<td>Health Care</td>
+<td>65%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>1990s (paper period)</td>
+<td>#5</td>
+<td>Energy</td>
+<td>45%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1990s (paper period)</td>
+<td>#6</td>
+<td>Energy</td>
+<td>45%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>1990s (paper period)</td>
+<td>#7</td>
+<td>Financials</td>
+<td>70%</td>
+</tr>
+<tr>
+<th>6</th>
+<td>1990s (paper period)</td>
+<td>#8</td>
+<td>Consumer Staples</td>
+<td>20%</td>
+</tr>
+<tr>
+<th>7</th>
+<td>1990s (paper period)</td>
+<td>#9</td>
+<td>Consumer Discretionary</td>
+<td>25%</td>
+</tr>
+<tr>
+<th>18</th>
+<td>latest 1,309 days</td>
+<td>#2</td>
+<td>Utilities</td>
+<td>70%</td>
+</tr>
+<tr>
+<th>19</th>
+<td>latest 1,309 days</td>
+<td>#3</td>
+<td>Energy</td>
+<td>70%</td>
+</tr>
+<tr>
+<th>20</th>
+<td>latest 1,309 days</td>
+<td>#4</td>
+<td>Energy</td>
+<td>45%</td>
+</tr>
+<tr>
+<th>21</th>
+<td>latest 1,309 days</td>
+<td>#5</td>
+<td>Information Technology</td>
+<td>50%</td>
+</tr>
+<tr>
+<th>22</th>
+<td>latest 1,309 days</td>
+<td>#6</td>
+<td>Energy</td>
+<td>50%</td>
+</tr>
+<tr>
+<th>23</th>
+<td>latest 1,309 days</td>
+<td>#7</td>
+<td>Financials</td>
+<td>35%</td>
+</tr>
+<tr>
+<th>24</th>
+<td>latest 1,309 days</td>
+<td>#8</td>
+<td>Health Care</td>
+<td>50%</td>
+</tr>
+<tr>
+<th>25</th>
+<td>latest 1,309 days</td>
+<td>#9</td>
+<td>Health Care</td>
+<td>70%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b2ec838e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The leading eigenvectors are sectors: 6 of the first 6 after the market in the 1990s
+window and 11 of the first 12 in the latest window have at least
+40% of their largest components in one sector (utilities, energy, health
+care, technology, financials). Beyond the twelfth, fewer are: 17% of the rest in the 1990s and
+17% in the latest window. My registered claim counted every eigenvector above the edge, so it
+fails in both windows, while the pattern the claim was after, sectors right after the market, is there.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=655bd6a1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-How-much-optimization-flatters-itself:-eq.-(13)">7. How much optimization flatters itself: eq. (13)<a class="anchor-link" href="#7.-How-much-optimization-flatters-itself:-eq.-(13)">¶</a></h2><p>The 2005 review defines three risks for a Markowitz portfolio built from the empirical matrix E: in sample (measured
+with E), true (the best portfolio if C were known) and out of sample (the portfolio built from E, measured with C).
+When C is the identity it states R2_in = R2_true sqrt(1 - q) = R2_out (1 - q), with q = N/T. I simulate that case
+200 times with the paper's N and T.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dcf9af49">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_eq13.png"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">res</span><span class="p">[</span><span class="s2">"simulation"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-04.webp" width="1421" height="669" alt="Figure 4 from the section &quot;7. How much optimization flatters itself: eq. (13)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>q                      0.3102
+in_over_true           0.6901
+in_over_out            0.4775
+theory_in_over_true    0.8306
+theory_in_over_out     0.6898
+err_in_over_true      -0.1691
+err_in_over_out       -0.3078
+R_in_over_true         0.8305
+R_in_over_out          0.6908
+err_R_in_over_true    -0.0001
+err_R_in_over_out      0.0014
+dtype: float64</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a93ac76">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The equation as printed does not hold for squared risks: the simulated R2_in / R2_true averages
+0.690 against sqrt(1 - q) = 0.831. It holds,
+to within 0.14% for both ratios, when it is read for risks R instead. The authors' 2009 review prints the same relation for R and says it holds for IID returns with
+any true C, so the squares in the 2005 version are a slip. I found the 2009 version after my run; the registered
+claim used the printed form and is recorded as failed.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9434b9b0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Does-cleaning-help-out-of-sample?">8. Does cleaning help out of sample?<a class="anchor-link" href="#8.-Does-cleaning-help-out-of-sample?">¶</a></h2><p>Two tests. The first is the review's Fig. 1 on today's data: estimate on 500 days, trace the optimal risk-return
+curve with the in-sample mean returns as the expected gains, and measure the same portfolios on the next 500 days.
+The second is the one an investor cares about: every 21 trading days, estimate the covariance of 250 stocks five
+ways, build the minimum-variance portfolio, and record the risk it promised and the risk it delivered.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4342fbe7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_frontier.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-05.webp" width="948" height="665" alt="Figure 5 from the section &quot;8. Does cleaning help out of sample?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8c74ae8d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The out-of-sample curves sit far to the right of the in-sample ones. For the raw matrix the delivered risk is
+2.57 times the promised risk; with clipping it is 1.89
+times. At q = 0.5, eq. (13) read for risks predicts a factor of 2 from noise alone,
+and the authors' 2009 review reports 2.51 for its raw test. Mine is in the same
+range.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=45cd6891">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_oos_risk.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/random-matrix-correlations-laloux-cizeau-bouchaud-potters-1999/fig-06.webp" width="1532" height="700" alt="Figure 6 from the section &quot;8. Does cleaning help out of sample?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=749946c9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"oos"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Estimate</th>
+<th>Predicted vol</th>
+<th>Realized vol</th>
+<th>Realized / predicted variance</th>
+<th>Median largest |weight|</th>
+<th>p vs raw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>raw sample</td>
+<td>5.6%</td>
+<td>14.8%</td>
+<td>6.92</td>
+<td>18.2%</td>
+<td></td>
+</tr>
+<tr>
+<th>1</th>
+<td>RMT clipping</td>
+<td>7.2%</td>
+<td>12.6%</td>
+<td>3.05</td>
+<td>10.0%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Ledoit-Wolf</td>
+<td>6.2%</td>
+<td>13.1%</td>
+<td>4.43</td>
+<td>13.5%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>3</th>
+<td>PCA factors</td>
+<td>6.7%</td>
+<td>11.9%</td>
+<td>3.21</td>
+<td>10.3%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1/N</td>
+<td>19.7%</td>
+<td>19.7%</td>
+<td>1.00</td>
+<td>0.4%</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b317e852">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Over 262 rebalances from 2005-01-03 to 2026-11-13, every
+optimized estimate promises less risk than it delivers. Raw minimum variance is the worst: its realized variance is
+6.9 times its prediction (volatility 14.8% against 5.6%).
+Clipping the noise eigenvalues lowers the delivered volatility to 12.6%, a cut of
+15%, with a one-sided HAC p-value of 6.5e-14 on the daily
+gap in squared returns. It also predicts its own risk better (ratio 3.1). Ledoit-Wolf shrinkage
+delivers 13.1%, so clipping beats shrinkage, as in the 2009 review's ranking.
+The PCA factor model, which keeps the same eigenvalues as clipping but treats everything else as stock-specific
+risk, delivers 11.9%; the lowest realized risk of the five belongs to PCA factors. 1/N needs no estimate and predicts its risk almost exactly
+(ratio 1.00), but as an unoptimized portfolio it runs at 19.7%.</p>
+<p>Clipping kept a median of 13 eigenvalues out of 250 (between
+10 and 17), and its median largest position was
+10.0% against 18.2% for the raw matrix. Volatility changes a
+lot over the sample (fig. 6, right), but that alone does not explain the gap: 1/N's prediction comes from the same
+raw matrix and is right on average, because 1/N was not chosen using that matrix. The optimized portfolios are biased
+because the optimizer picks the directions in which the estimate happens to show the least risk.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=285324bf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Re-evaluation">9. Re-evaluation<a class="anchor-link" href="#9.-Re-evaluation">¶</a></h2><h3 id="Claims">Claims<a class="anchor-link" href="#Claims">¶</a></h3>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f5abcb10">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>At least 90% of eigenvalues inside the fitted ...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Top eigenvalue at least 15 times the noise edg...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Best-fit sigma^2 within 0.1 of the paper's 0.7...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Eigenvalues above the edge carry 26% of varian...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>4</th>
+<td>At least 4 of 5 bulk eigenvectors look Gaussia...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Simulated in/true and in/out risk ratios withi...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Top eigenvector portfolio correlates at least ...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>7</th>
+<td>At least half of eigenvectors 2..k led by one ...</td>
+<td>fails</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Raw minimum variance: realized variance at lea...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>9</th>
+<td>RMT clipping predicts its own risk better than...</td>
+<td>holds</td>
+</tr>
+<tr>
+<th>10</th>
+<td>RMT clipping has lower realized risk than raw,...</td>
+<td>holds</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5f216402">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-replicates">What replicates<a class="anchor-link" href="#What-replicates">¶</a></h3><p>The 1990s spectrum (best-fit sigma^2, the share of eigenvalues in the band, the variance above the edge), the
+Gaussian bulk eigenvectors and the market mode in both windows, and the out-of-sample direction the 2005 review
+shows: optimized portfolios understate their risk, and clipping the noise eigenvalues helps.</p>
+<h3 id="What-does-not,-and-why,-most-likely-cause-first">What does not, and why, most likely cause first<a class="anchor-link" href="#What-does-not,-and-why,-most-likely-cause-first">¶</a></h3><ol>
+<li>Bulk share in the latest window (81% against a bar of 90%).
+Today's stocks are more correlated and the spectrum has more structure than a market mode plus noise. This is a
+change in the market, not a failure of the method.</li>
+<li>Eq. (13). The printed version uses squared risks; the relation holds for risks (section 7).</li>
+<li>Top eigenvalue in the 1990s (14.3 against a bar of 15). Survivorship
+left 239 stocks instead of 406, and the market eigenvalue scales with N. In the latest
+window, with the paper's N, the ratio is 47.</li>
+<li>Sectors. The leading eigenvectors are sectors, but my bar counted every eigenvector above the edge, including the
+many weak ones in the latest window.</li>
+</ol>
+<h3 id="What-I-got-wrong">What I got wrong<a class="anchor-link" href="#What-I-got-wrong">¶</a></h3><p>I wrote the sector claim over all eigenvectors above the edge without thinking about how many there would be; a rule
+over the first few would have tested what I meant. I also took eq. (13) on trust from the 2005 review instead of
+checking it against the later version before registering it.</p>
+<h3 id="Against-my-proposal">Against my proposal<a class="anchor-link" href="#Against-my-proposal">¶</a></h3><p>Everything in the plan was done. The 1990s window has fewer stocks than planned because of survivorship, which the
+proposal named as a risk.</p>
+<h3 id="Changes-after-pre-registration">Changes after pre-registration<a class="anchor-link" href="#Changes-after-pre-registration">¶</a></h3><p>None to the data, the windows or the claims. Choices the config did not fix were made before the first run (unit
+diagonal after clipping and shrinkage, weights held for the 21 days, 1/N's prediction from the raw covariance, a
+one-sided HAC test). The 2009 review was added after the run, only as a comparison and labelled post hoc.</p>
+<h3 id="If-I-took-this-further">If I took this further<a class="anchor-link" href="#If-I-took-this-further">¶</a></h3><p>Use point-in-time index membership (CRSP) for the 1990s window; compare clipping with the rotation-invariant
+estimators the same group proposed later; add a volatility model so the out-of-sample prediction can follow
+crises.</p>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><p>Survivors only in the 1990s; one random draw of stocks per window; yfinance prices; the out-of-sample test uses
+long-short minimum variance only.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4b57436">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Wrap-up">10. Wrap up<a class="anchor-link" href="#10.-Wrap-up">¶</a></h2><p>How much of a stock correlation matrix is noise? In the 1990s, most of it: 92% of the eigenvalues
+are where pure noise would put them, as the paper found. Today less so, because stocks move together more and the
+matrix has more sector structure, but the bulk eigenvectors are still indistinguishable from noise. The practical
+point survives: a minimum-variance portfolio built from the raw matrix delivers 14.8% after
+promising 5.6%, and treating the noise band as noise brings the delivered risk down to
+12.6%, or 11.9% with a factor model built from the same eigenvalues.</p>
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999). Noise Dressing of Financial Correlation Matrices.
+Physical Review Letters 83(7), 1467-1470.</li>
+<li>Laloux, L., Cizeau, P., Potters, M. and Bouchaud, J.-P. (2000). Random Matrix Theory and Financial Correlations.
+International Journal of Theoretical and Applied Finance 3(3), 391-397.</li>
+<li>Potters, M., Bouchaud, J.-P. and Laloux, L. (2005). Financial Applications of Random Matrix Theory: Old Laces and
+New Pieces. Acta Physica Polonica B 36(9), 2767-2784.</li>
+<li>Bouchaud, J.-P. and Potters, M. (2009). Financial Applications of Random Matrix Theory: a short review.
+arXiv:0910.1205.</li>
+<li>Marchenko, V. A. and Pastur, L. A. (1967). Distribution of Eigenvalues for Some Sets of Random Matrices. Mathematics
+of the USSR-Sbornik 1(4), 457-483.</li>
+<li>Ledoit, O. and Wolf, M. (2004). A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices. Journal of
+Multivariate Analysis 88(2), 365-411.</li>
+<li>Newey, W. K. and West, K. D. (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation
+Consistent Covariance Matrix. Econometrica 55(3), 703-708.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
