@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>How Much of the Kelly Bet Should You Make When Your Edge Is Only an Estimate? Replicating Thorp (2006)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Thorp, E. O. (2006), &quot;The Kelly criterion in blackjack, sports betting, and the stock market&quot;, chapter 9 of the Handbook of Asset and…">
+<meta property="og:title" content="How Much of the Kelly Bet Should You Make When Your Edge Is Only an Estimate? Replicating Thorp (2006)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Thorp, E. O. (2006), &quot;The Kelly criterion in blackjack, sports betting, and the stock market&quot;, chapter 9 of the Handbook of Asset and…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">How Much of the Kelly Bet Should You Make When Your Edge Is Only an Estimate? Replicating Thorp (2006)</div><a class="repo" href="https://github.com/ShubhamOzza/kelly-criterion-estimation-error-thorp-2006" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca80a56e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="How-much-of-the-Kelly-bet-should-you-make-when-your-edge-is-only-an-estimate?-Replicating-Thorp-(2006)">How much of the Kelly bet should you make when your edge is only an estimate? Replicating Thorp (2006)<a class="anchor-link" href="#How-much-of-the-Kelly-bet-should-you-make-when-your-edge-is-only-an-estimate?-Replicating-Thorp-(2006)">¶</a></h1><p>Replication of Thorp, E. O. (2006), "The Kelly criterion in blackjack, sports betting, and the stock market", chapter 9
+of the Handbook of Asset and Liability Management, with the original paper behind it, Kelly, J. L. (1956), "A new
+interpretation of information rate". An independent project for my portfolio; the idea of a Kelly bet-sizing project
+came from a set of quant project posts. No code was taken from them.</p>
+<p>The Kelly criterion says: bet the fraction of your bankroll that makes the expected logarithm of wealth
+grow fastest. For a coin that wins with probability p at even money, that fraction is p - q. For a stock with drift m,
+volatility s and a cash rate r, it is (m - r)/s^2. Thorp's chapter is a practitioner's tour of the idea, full of worked
+numbers, and its practical message is in Section 7.3: the true edge is never known, overbetting is punished much harder
+than underbetting, so bet less than the full Kelly fraction.</p>
+<p>I recomputed every number I could find in the chapter (205 of them), checked Kelly's three
+results against a numerical optimiser, rebuilt Thorp's case study from 1990s market prices, and then measured what
+estimation error costs: first in theory and by simulation, then out of sample on the US stock market from
+1946-07 to 2026-10 and on ten industry portfolios.</p>
+<p>190 of the 205 printed numbers reproduce within one unit of their
+last digit, and Kelly's three results hold exactly. The misses are a handful of slips (one root, one table cell, two
+waiting times, one dollar figure) and the case study, where the printed statistics do not quite give the printed
+portfolios unless one extra constraint is added. On estimation error, Thorp's advice holds up, and the
+cost can be written down exactly: if the drift is estimated from T years of data, betting the full estimated Kelly fraction costs 1/(2T) of growth
+a year, whatever the true edge. On the US market with a ten-year estimation window, the full estimated Kelly bet was
+wiped out in 1998-08, while half of it grew 14.0% a year against
+the market's 10.6%. 25 of my 37 pre-registered claims
+hold (19 of 27 about the papers, 6 of 10 for
+the extension).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=885f5c2f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>kellyerr</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and every claim; it was committed
+before any code computed a result, with one addendum (also before any result) and one block added later, labelled
+<code>post_hoc</code>. <code>paper/targets.json</code> holds the paper's numbers, read from its text by <code>tools/extract_targets.py</code> with page
+references, and <code>reports/results.json</code> holds what the run produced.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e3e8640e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kellyerr</span><span class="w"> </span><span class="kn">import</span> <span class="n">kelly</span><span class="p">,</span> <span class="n">kelly1956</span><span class="p">,</span> <span class="n">sim</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kellyerr.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="n">t</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fig</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"n_pass"</span><span class="p">],</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"n_claims"</span><span class="p">],</span> <span class="s2">"claims hold;"</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"n_numbers_ok"</span><span class="p">],</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"n_numbers"</span><span class="p">],</span> <span class="s2">"printed numbers"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>25 of 37 claims hold; 190 of 205 printed numbers
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=06c32c76">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><pre><code>Kelly (1956)       G = lim (1/N) log2(V_N / V_0), the exponential growth rate of the gambler's capital
+                   binary channel, error p:   bet l = q - p,  G_max = 1 + p log2 p + q log2 q
+                   fair odds a_s = 1/p(s):    bet a(s|r) = q(s|r),  G_max = H(X) - H(X|Y)
+                   track take:                sort by p(s) a_s; b = min (1 - p_t)/(1 - sigma_t); a(s) = max(p(s) - b/a_s, 0)
+
+Thorp (2006)
+  Sec. 2           coin, win prob p, even money:  g(f) = p ln(1 + f) + q ln(1 - f),  f* = p - q,  g(fc) = 0
+  Sec. 3           log wealth ~ Brownian motion with drift m = g(f), variance s^2 = pq ln((1+f)/(1-f))^2 per bet
+                   P(reach C by n) (3.1),  P(ever fall to x) = x^(2m/s^2) (3.2),  P(end above C) (3.3)
+  Sec. 4-6         comparing fractions (Tables 1-2), waiting bets (Table 3), simultaneous bets (6.1-6.2, Table 5)
+  Sec. 7           stock with drift m, vol s, cash r:  g(f) = r + f(m - r) - s^2 f^2 / 2,  f* = (m - r)/s^2
+                   betting c f*: growth ratio c(2 - c);  P(double before half) and P(ever halve) = x^(2/c - 1)
+  Sec. 7.3         if the true edge mt differs from the estimate me, g = (2c mt/me - c^2) me^2 / 2s^2
+  Sec. 8           Kelly portfolio F* = C^-1 (M - R) (8.2), with margin limits; Quaife's Tables 7 and 8
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kelly's results</td>
+<td>proved in the text</td>
+<td>checked against a numerical optimiser on 200 random channels and races, and a simulated gambler with 1,000,000 bets</td>
+</tr>
+<tr>
+<td>Worked examples</td>
+<td>printed to 3-6 digits</td>
+<td>recomputed from the formulas; a number passes if within one unit of its last printed digit</td>
+</tr>
+<tr>
+<td>Brownian approximations</td>
+<td>used for Examples 3.1-3.4</td>
+<td>also computed exactly from the random walk</td>
+</tr>
+<tr>
+<td>Section 7.4 probabilities</td>
+<td>formulas</td>
+<td>formulas and a simulation of 20,000 paths</td>
+</tr>
+<tr>
+<td>Table 7</td>
+<td>Quaife's monthly statistics, 3/92-6/97</td>
+<td>the printed statistics, and the same statistics from Yahoo prices (BRK-A, LCTX for BioTime, VFINX) and French's T-bill rate</td>
+</tr>
+<tr>
+<td>Table 8</td>
+<td>Quaife's Kelly portfolios</td>
+<td>recomputed under three registered readings of how Table 7 was used</td>
+</tr>
+<tr>
+<td>Estimation error</td>
+<td>argued in Section 7.3</td>
+<td>derived exactly, checked by simulation, and tested out of sample</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices I made before running anything:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tolerance</td>
+<td>one unit in the last printed digit</td>
+<td>Thorp rounds and sometimes truncates; half a unit would fail numbers he printed correctly to his own precision</td>
+</tr>
+<tr>
+<td>Table 8 reading</td>
+<td>three readings registered, the one closest to the unrestricted column scored</td>
+<td>the text does not say whether drifts include the s^2/2 term or whether T-bills are risky</td>
+</tr>
+<tr>
+<td>Ruin</td>
+<td>a month with 1 + rf + f x &lt;= 0 ends the bettor</td>
+<td>that is what happens to a levered account; averaging through it would hide the point of the chapter</td>
+</tr>
+<tr>
+<td>Borrowing rate</td>
+<td>the T-bill rate</td>
+<td>Thorp's baseline in Section 7.2; real borrowing costs more, so levered results are an upper bound</td>
+</tr>
+<tr>
+<td>Estimation window</td>
+<td>120 months as the main window, 60, 240 and expanding as checks</td>
+<td>ten years is a common choice in practice, and the 1/(2T) result says the window length should matter</td>
+</tr>
+<tr>
+<td>Primary estimator</td>
+<td>mean/variance, Thorp's eq. (7.3)</td>
+<td>it is the chapter's formula; the exact log-growth maximiser (as in Jansen 2020) is reported next to it</td>
+</tr>
+<tr>
+<td>Out-of-sample start</td>
+<td>1946-07</td>
+<td>the first month the 240-month window can trade, so every window is scored on the same months</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4d52913c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-Kelly-(1956):-growth-rate-equals-information-rate">2. Kelly (1956): growth rate equals information rate<a class="anchor-link" href="#2.-Kelly-(1956):-growth-rate-equals-information-rate">¶</a></h2><p>Kelly's gambler receives the result of a game over a noisy wire before the bookmaker closes betting. If the wire is
+wrong with probability p, betting all his money each time ruins him, and betting nothing wastes the wire. Kelly shows
+that the fraction l = q - p maximises the long-run growth rate, and that the maximum is 1 + p log2 p + q log2 q bits per
+bet, which is Shannon's rate of transmission for that channel.</p>
+<p>The paper has no numbers, so I test the formula three ways: against a numerical maximum, against a gambler simulated
+bet by bet, and against Thorp's coin formula, which should be the same thing in natural logs. The cell below runs the
+check live for a wire that is wrong 10% of the time, with fewer bets than the stored
+run.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=be950a2e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">chk</span> <span class="o">=</span> <span class="n">kelly1956</span><span class="o">.</span><span class="n">binary_check</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"kelly1956"</span><span class="p">][</span><span class="s2">"binary_error"</span><span class="p">],</span> <span class="mi">200_000</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bet l = </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'ell_star'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (numerical </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'ell_numeric'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"G_max = </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'gmax'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> bits per bet; numerical maximum </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'g_numeric'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"simulated gambler: </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'g_sim'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> +- </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'g_sim_se'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> over </span><span class="si">{</span><span class="n">chk</span><span class="p">[</span><span class="s1">'n_bets'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> bets"</span><span class="p">)</span>
+<span class="n">table</span><span class="p">(</span><span class="s2">"kelly1956"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>bet l = 0.80 (numerical 0.800000)
+G_max = 0.531004 bits per bet; numerical maximum 0.531004
+simulated gambler: 0.5330 +- 0.0021 over 200,000 bets
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Result</th>
+<th>Check</th>
+<th>Largest gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Binary channel, G_max = 1 + p log p + q log q</td>
+<td>numerical maximum and 1,000,000 simulated bets</td>
+<td>0.0e+00</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Fair odds, G_max = H(X) - H(X|Y)</td>
+<td>200 random channels</td>
+<td>1.2e-15</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Track take, steps (a)-(c)</td>
+<td>200 random races</td>
+<td>3.2e-14</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cd666699">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The formula and the numerical maximum agree to machine precision, and the stored run's simulated gambler grows at
+0.5324 bits per bet against the formula's 0.5310, with a standard error of
+0.0009. The general results also hold: on
+200 random channels with fair odds, betting a(s|r) = q(s|r) gives exactly H(X) - H(X|Y) and no
+optimiser does better. With a track take, Kelly's sorting recipe matches the numerical optimum on all
+200 random races, and in 113 of them the optimal bets
+include an outcome whose expected payoff is negative. Kelly points this out himself: such a bet "violates the
+criterion of the classical gambler who never bets on such an event".</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5f78aae5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-Coin-tossing-(Thorp,-Sections-2-and-3)">3. Coin tossing (Thorp, Sections 2 and 3)<a class="anchor-link" href="#3.-Coin-tossing-(Thorp,-Sections-2-and-3)">¶</a></h2><p>Example 2.1 is a coin that wins 53% of the time at even money. Thorp gives the Kelly fraction, the fraction fc beyond
+which the bettor is eventually ruined, the growth rate at f*, and the number of bets needed to double. I compute each
+from the formula; fc needs a root finder.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e34f11d2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"ex2_1"</span><span class="p">][</span><span class="s2">"p"</span><span class="p">]</span>
+<span class="n">fs</span> <span class="o">=</span> <span class="n">kelly</span><span class="o">.</span><span class="n">f_star_coin</span><span class="p">(</span><span class="n">p</span><span class="p">);</span> <span class="n">fc</span> <span class="o">=</span> <span class="n">kelly</span><span class="o">.</span><span class="n">f_critical</span><span class="p">(</span><span class="n">p</span><span class="p">);</span> <span class="n">g</span> <span class="o">=</span> <span class="n">kelly</span><span class="o">.</span><span class="n">g_coin</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"f* = </span><span class="si">{</span><span class="n">fs</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">   fc = </span><span class="si">{</span><span class="n">fc</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">   g(f*) = </span><span class="si">{</span><span class="n">g</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">   bets to double = </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">g</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Thorp:"</span><span class="p">,</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"ex2_1"</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_growth.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>f* = 0.06   fc = 0.119712   g(f*) = 0.001801   bets to double = 384.9
+Thorp: {'page': 391, 'p': 0.53, 'f_star': 0.06, 'f_c': 0.11973, 'g_star': 0.001801, 'n_double': 385.0}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-01.webp" width="920" height="571" alt="Figure 1 from the section &quot;3. Coin tossing (Thorp, Sections 2 and 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=216a5aec">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Three of the four numbers match. The root fc is 0.119712, and Thorp prints
+0.11973 followed by a minus sign. The sign suggests a number just below his value, but the gap is
+-1.8e-05, two units in his last digit, so this check fails on my one-unit rule. Nothing later depends on it. The
+figure shows why fc matters: the growth curve is roughly a parabola that crosses zero at about twice f*, so betting
+double the Kelly fraction gives zero growth and more than that loses money in the long run.</p>
+<p>Section 3 turns the bankroll into Brownian motion. Thorp uses the approximation to answer questions such as "what is the
+chance of doubling within 10,000 bets?" He warns that it is only good for large n, so I also computed each answer
+exactly from the random walk, where the bankroll depends only on the number of wins.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=624af76c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"coin"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Example</th>
+<th>Fraction f</th>
+<th>Thorp's approximation</th>
+<th>Exact random walk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>3.1: reach 2 within 10,000 bets</td>
+<td>0.0117</td>
+<td>0.9142</td>
+<td>0.9131</td>
+</tr>
+<tr>
+<th>1</th>
+<td>3.2: reach 2 within 10,000 bets</td>
+<td>0.02</td>
+<td>0.9214</td>
+<td>0.9200</td>
+</tr>
+<tr>
+<th>2</th>
+<td>(3.3): above 2 after 10,000 bets</td>
+<td>0.0117</td>
+<td>0.7947</td>
+<td>0.7968</td>
+</tr>
+<tr>
+<th>3</th>
+<td>(3.3): above 2 after 10,000 bets</td>
+<td>0.02</td>
+<td>0.7433</td>
+<td>0.7422</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c5815a2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Thorp's four probabilities (0.9142, 0.9214, 0.7947 and
+0.7433) all reproduce from his formulas, and the exact answers are within
+0.01 of them; the largest gap is in the third row, where the exact chance is
+0.7968 against 0.7947. Example 3.4's chances of
+being behind after 10,000 bets also come out as printed (0.067,
+0.159, 0.309), and the exact binomial values are
+0.068, 0.161 and
+0.312. One small slip: Example 3.3 prints "2m/s = 1.0002", but the quantity that equals
+1.0002 is 2m/s^2, the exponent in (3.2).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c8772f81">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_approx.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-02.webp" width="900" height="571" alt="Figure 2 from the section &quot;3. Coin tossing (Thorp, Sections 2 and 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cfed714b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Across the whole range of fractions the formula sits on top of the exact answer, so Section 3's tools are safe to use at
+this scale.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b7d649fb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-The-long-run,-waiting-bets-and-simultaneous-bets-(Sections-4-to-6)">4. The long run, waiting bets and simultaneous bets (Sections 4 to 6)<a class="anchor-link" href="#4.-The-long-run,-waiting-bets-and-simultaneous-bets-(Sections-4-to-6)">¶</a></h2><p>Table 1 compares a bettor at f* = 0.02 with neighbours at 0.01 and
+0.03 after 10,000 bets of a coin that wins 51% of the time. Table 2 scales
+the same comparison to longer runs. Table 3 is the blackjack problem: if you must also make small "waiting" bets when
+the odds are against you, the Kelly fraction for the good bets falls. Section 6 bets on two coins at once.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e6c887ff">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>a</th>
+<th>0</th>
+<th>0.1</th>
+<th>0.2</th>
+<th>0.3</th>
+<th>1/3</th>
+<th>0.4</th>
+<th>0.5</th>
+<th>0.6</th>
+<th>0.7</th>
+<th>0.8</th>
+<th>0.9</th>
+<th>1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Thorp</td>
+<td>0.0200</td>
+<td>0.0178</td>
+<td>0.0154</td>
+<td>0.0128</td>
+<td>0.0120</td>
+<td>0.0103</td>
+<td>0.0080</td>
+<td>0.0059</td>
+<td>0.0040</td>
+<td>0.0024</td>
+<td>0.0011</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<th>1</th>
+<td>mine</td>
+<td>0.0200</td>
+<td>0.0178</td>
+<td>0.0154</td>
+<td>0.0128</td>
+<td>0.0120</td>
+<td>0.0103</td>
+<td>0.0080</td>
+<td>0.0059</td>
+<td>0.0040</td>
+<td>0.0024</td>
+<td>0.0011</td>
+<td>0.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3fd98ef6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Table 3 matches in every column, including the a = 1/3 value of 0.012001 quoted in the
+text. Tables 1 and 2 match except one cell: the third row of Table 1 prints a ratio of 0.00013346,
+and the formula gives 0.00013342. Table 2 prints the same ratio for n = 10,000 as
+0.000133, which agrees with my value, so the Table 1 cell looks like a typo. Section 4's
+"two million trials" also checks out (2,000,000).</p>
+<p>For simultaneous bets, formulas (6.1) and (6.2) equal a numerical optimum on random pairs of coins, and Table 5's
+f* column is right. Its c column is not: for zero correlation Thorp prints c = (1 - m^2)/4, but that value gives a
+correlation of 0.077 in the zero-correlation row. Zero correlation needs c = (1 - m)^2/4, which is
+also the value that produces his f* = m/(1 + m^2). The sports-betting figures in Section 6 add up: 68,000 and
+55,000 make the 123,000 profit, less the
+62,000 and 27,000 expected it leaves the
+34,000 he puts down to luck, and at a 6% edge that profit needs about
+2,050,000 dollars of bets, or 20,297 a day over
+101 days (Thorp rounds to 2,000,000 and 20,000).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2af80b03">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-The-continuous-approximation-(Section-7)">5. The continuous approximation (Section 7)<a class="anchor-link" href="#5.-The-continuous-approximation-(Section-7)">¶</a></h2><p>For a stock, Thorp lets the number of bets go to infinity, which turns the growth rate into an exact parabola,
+<code>g(f) = r + f(m - r) - s^2 f^2 / 2</code>, maximised at <code>f* = (m - r)/s^2</code>. He then works two examples: the S&amp;P 500 with
+m = 0.11, s = 0.15, r = 0.06, and Berkshire Hathaway with
+m = 0.20. For each he gives the fraction, the growth rate, its
+standard deviation, and how long it takes for wealth to be ahead with 84% or 98% confidence (the k^2 columns).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=087f1474">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"cont"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Case</th>
+<th>f</th>
+<th>g</th>
+<th>sd</th>
+<th>tg (k^2)</th>
+<th>t (k^2 years)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>S&amp;P 500, f*</td>
+<td>2.222 (2.22)</td>
+<td>0.1156 (0.1156)</td>
+<td>0.333 (0.333)</td>
+<td>0.962 (0.96)</td>
+<td>8.321 (8.32)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>S&amp;P 500, f = 1</td>
+<td>1.000 (1)</td>
+<td>0.0988 (0.09875)</td>
+<td>0.150 (0.15)</td>
+<td>0.228 (0.23)</td>
+<td>2.307 (2.31)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>S&amp;P 500, borrowing at 8%</td>
+<td>1.333 (1.33)</td>
+<td>0.1000 (0.1)</td>
+<td>0.200 (0.2)</td>
+<td>0.400 (0.4)</td>
+<td>4.000 (4)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Berkshire, f*</td>
+<td>6.222 (6.22)</td>
+<td>0.4956 (0.4956)</td>
+<td>0.933 (0.933)</td>
+<td>1.758 (1.76)</td>
+<td>3.547 (3.54)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Berkshire, f = 1</td>
+<td>1.000 (1)</td>
+<td>0.1888 (0.189)</td>
+<td>0.150 (0.15)</td>
+<td>0.119 (0.119)</td>
+<td>0.632 (0.63)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=464cebb1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Every number in both examples reproduces (the paper's values are in brackets), including the borrowing case, the
+30-year medians of 288, 6,974 and
+2,860,000, Berkshire's 27% compound growth, and the jump in
+leverage from 2 to 2.85 after a
+23% fall. Thorp calls his S&amp;P inputs "rough estimates"; as a check added after the fact, French's US
+market from 1926-07 to 1997-12 has a drift of
+0.120, a volatility of 0.192 and a T-bill rate of
+0.037, so his volatility is low and his cash rate high for that long history.</p>
+<p>Equations (7.6) also reproduce: at full Kelly the bettor needs log growth of 2 (k = 1) or 8 (k = 2) before being ahead
+with 84% or 98% confidence, and half Kelly needs only 2/3 and 8/3 while keeping 3/4 of the growth rate. The tax factor
+1/(1 - 0.45) = 1.82 is right. One pair of numbers is not. Thorp says
+half Kelly's waiting times "become 6.7 years and 26.7 years".
+Those are 2/3 and 8/3 divided by 10%. But the 10% in the sentence before is the growth rate at full Kelly, and half
+Kelly grows at 3/4 of it, so the waiting times are
+8.9 and 35.6 years. I flagged this in the proposal
+before running anything; the conclusion that half Kelly is much safer survives, but by less than the text says.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eb59e7ab">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-The-case-for-fractional-Kelly-(Sections-7.3-and-7.4)">6. The case for fractional Kelly (Sections 7.3 and 7.4)<a class="anchor-link" href="#6.-The-case-for-fractional-Kelly-(Sections-7.3-and-7.4)">¶</a></h2><p>Section 7.3 carries the chapter's practical advice. Suppose you estimate the edge as me but the true edge is mt. Betting c times your
+estimated Kelly fraction then grows at <code>(2c mt/me - c^2)</code> in units of me^2/2s^2. Figure 5 draws this for true edges of
+half, one and one and a half times the estimate.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dfbef280">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_misestimate.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-03.webp" width="1074" height="595" alt="Figure 3 from the section &quot;6. The case for fractional Kelly (Sections 7.3 and 7.4)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a6c5e5b7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>All of Figure 5's numbers reproduce exactly. If the true edge is half the estimate, full Kelly grows at 0 and 1.5 times Kelly
+loses money (-0.75), while half Kelly still grows at the best possible rate for that edge
+(0.25). If the
+estimate is right, half Kelly gives up a quarter of the growth. Over the range .5 &lt;= c &lt; 1 the growth given up is at
+most 25%, as Thorp says. Overbetting an overestimated edge destroys growth, while underbetting an underestimated one only slows it, and that
+difference is Thorp's case for fractional Kelly.</p>
+<p>Section 7.4 puts the same idea in probabilities: with full Kelly the chance of doubling before halving is 2/3 and the
+chance of ever losing half is 1/2; with half Kelly they are 8/9 and 1/8. I check the formulas and simulate the log
+wealth as a random walk.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bf4df3eb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"sec7_4"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Probability</th>
+<th>Thorp</th>
+<th>Formula</th>
+<th>Simulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>double before halving, f*</td>
+<td>0.6667</td>
+<td>0.6667</td>
+<td>0.6711 (SE 0.0033)</td>
+</tr>
+<tr>
+<th>1</th>
+<td>double before halving, f*/2</td>
+<td>0.8889</td>
+<td>0.8889</td>
+<td>0.8931 (SE 0.0022)</td>
+</tr>
+<tr>
+<th>2</th>
+<td>ever halve, f*</td>
+<td>0.5000</td>
+<td>0.5000</td>
+<td>0.4999 (SE 0.0035)</td>
+</tr>
+<tr>
+<th>3</th>
+<td>ever halve, f*/2</td>
+<td>0.1250</td>
+<td>0.1250</td>
+<td>0.1186 (SE 0.0023)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9b46f5ec">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The formulas give Thorp's fractions exactly. Three of the simulated values land within two standard errors. The
+fourth, "ever halve" at half Kelly, is about three standard errors low, which is the direction I expect from checking
+the barrier only at discrete steps: a path can cross and come back between two checks. The textbook check
+also passes: Jansen's (2020) numerical Kelly fraction for a normal return with m = 0.058 and
+s = 0.216 is
+1.1974, as printed, while the continuous formula m/s^2 gives
+1.243. The two differ because his integral truncates the normal at three
+standard deviations and uses the exact logarithm rather than the parabola.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2befcd8b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-The-case-study-(Section-8)">7. The case study (Section 8)<a class="anchor-link" href="#7.-The-case-study-(Section-8)">¶</a></h2><p>In 1997 a company Thorp calls XYZ held a concentrated portfolio, mostly in the biotech firm BioTime. Art Quaife worked out
+Kelly portfolios from BioTime, Berkshire Hathaway, the Vanguard 500 fund and T-bills, using monthly statistics from
+March 1992 to June 1997 (Table 7), under three borrowing rules (Table 8). The text does not say how the log-return
+statistics became Kelly inputs. I registered three readings: R1 adds half the variance to each log mean to get the drift
+and treats T-bills as riskless, R2 uses the log means as they are, and R3 is R1 with T-bills as a fourth risky asset.
+The reading closest to the unrestricted column is the one scored.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bc01519d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Reading</th>
+<th>BRK</th>
+<th>BTIM</th>
+<th>S&amp;P 500</th>
+<th>T-bills</th>
+<th>Largest gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>R1</td>
+<td>6.26</td>
+<td>1.09</td>
+<td>12.08</td>
+<td>-18.43</td>
+<td>0.61</td>
+</tr>
+<tr>
+<th>1</th>
+<td>R2</td>
+<td>5.45</td>
+<td>0.56</td>
+<td>11.99</td>
+<td>-17.00</td>
+<td>2.04</td>
+</tr>
+<tr>
+<th>2</th>
+<td>R3</td>
+<td>6.27</td>
+<td>1.11</td>
+<td>12.36</td>
+<td>-18.74</td>
+<td>0.30</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Thorp</td>
+<td>6.26</td>
+<td>1.18</td>
+<td>12.61</td>
+<td>-19.04</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=76e28ebb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>R3 wins, with a largest gap of 0.30 against 0.61 for R1 and
+2.04 for R2. R2 is clearly wrong: without the variance term BioTime's huge volatility makes it
+unattractive, and the no-borrowing portfolio becomes all Berkshire. With R3 fixed, here are all three columns, next to
+the same calculation from statistics I rebuilt from market prices.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4bc734d2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"table8"</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_table8.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Column</th>
+<th>Row</th>
+<th>Thorp</th>
+<th>Mine, from Table 7</th>
+<th>Mine, from prices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>no borrowing</td>
+<td>BRK</td>
+<td>0.63</td>
+<td>0.64</td>
+<td>0.67</td>
+</tr>
+<tr>
+<th>1</th>
+<td>no borrowing</td>
+<td>BTIM</td>
+<td>0.37</td>
+<td>0.36</td>
+<td>0.33</td>
+</tr>
+<tr>
+<th>2</th>
+<td>no borrowing</td>
+<td>SP500</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<th>3</th>
+<td>no borrowing</td>
+<td>TBILL</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<th>4</th>
+<td>no borrowing</td>
+<td>growth mean</td>
+<td>0.36</td>
+<td>0.36</td>
+<td>0.35</td>
+</tr>
+<tr>
+<th>5</th>
+<td>no borrowing</td>
+<td>growth sd</td>
+<td>0.29</td>
+<td>0.29</td>
+<td>0.27</td>
+</tr>
+<tr>
+<th>6</th>
+<td>margin 50</td>
+<td>BRK</td>
+<td>1.50</td>
+<td>1.54</td>
+<td>1.59</td>
+</tr>
+<tr>
+<th>7</th>
+<td>margin 50</td>
+<td>BTIM</td>
+<td>0.50</td>
+<td>0.46</td>
+<td>0.41</td>
+</tr>
+<tr>
+<th>8</th>
+<td>margin 50</td>
+<td>SP500</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<th>9</th>
+<td>margin 50</td>
+<td>TBILL</td>
+<td>-1.00</td>
+<td>-1.00</td>
+<td>-1.00</td>
+</tr>
+<tr>
+<th>10</th>
+<td>margin 50</td>
+<td>growth mean</td>
+<td>0.62</td>
+<td>0.62</td>
+<td>0.60</td>
+</tr>
+<tr>
+<th>11</th>
+<td>margin 50</td>
+<td>growth sd</td>
+<td>0.45</td>
+<td>0.43</td>
+<td>0.43</td>
+</tr>
+<tr>
+<th>12</th>
+<td>unrestricted</td>
+<td>BRK</td>
+<td>6.26</td>
+<td>6.27</td>
+<td>5.64</td>
+</tr>
+<tr>
+<th>13</th>
+<td>unrestricted</td>
+<td>BTIM</td>
+<td>1.18</td>
+<td>1.11</td>
+<td>0.78</td>
+</tr>
+<tr>
+<th>14</th>
+<td>unrestricted</td>
+<td>SP500</td>
+<td>12.61</td>
+<td>12.36</td>
+<td>11.84</td>
+</tr>
+<tr>
+<th>15</th>
+<td>unrestricted</td>
+<td>TBILL</td>
+<td>-19.04</td>
+<td>-18.74</td>
+<td>-17.25</td>
+</tr>
+<tr>
+<th>16</th>
+<td>unrestricted</td>
+<td>growth mean</td>
+<td>2.10</td>
+<td>2.08</td>
+<td>1.85</td>
+</tr>
+<tr>
+<th>17</th>
+<td>unrestricted</td>
+<td>growth sd</td>
+<td>2.03</td>
+<td>2.02</td>
+<td>1.90</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-04.webp" width="1070" height="610" alt="Figure 4 from the section &quot;7. The case study (Section 8)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f71d7777">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>From the printed statistics, the no-borrowing column and the unrestricted column match within tolerance. The 50%
+margin column does not: I get 1.54 in Berkshire and 0.46 in
+BioTime against Thorp's 1.50 and 0.50, a gap of
+0.04. Thorp's values are round, and Section 8 says XYZ's officers "wished to retain a
+substantial position in BTIM". In a check I added after seeing this (labelled post hoc, not scored), holding BioTime at
+0.50 or more gives Berkshire
+1.50, growth 0.62 and standard deviation
+0.45, exactly Thorp's column. So Quaife most likely fixed BioTime at half the capital and
+optimised the rest, though the text never says so.</p>
+<p>Quaife's sensitivity test does not reproduce under either registered conversion of his price relatives. The closer one
+(lognormal) gives fractions of 1.54, 0.14 and
+0.32 against 1.65, 0.17 and
+0.18, although the growth rate (0.19) and its standard
+deviation (0.29) come out close to the printed 0.19 and
+0.30.</p>
+<p>Next, Table 7 itself, rebuilt from Yahoo's adjusted prices and French's one-month T-bill rate.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=35470192">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"table7"</span><span class="p">))</span>
+<span class="n">table</span><span class="p">(</span><span class="s2">"corr"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Asset</th>
+<th>Mean, Thorp</th>
+<th>Mean, mine</th>
+<th>Sd, Thorp</th>
+<th>Sd, mine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>BRK</td>
+<td>0.0264</td>
+<td>0.0264</td>
+<td>0.0582</td>
+<td>0.0584</td>
+</tr>
+<tr>
+<th>1</th>
+<td>BTIM</td>
+<td>0.0186</td>
+<td>0.0188</td>
+<td>0.2237</td>
+<td>0.2048</td>
+</tr>
+<tr>
+<th>2</th>
+<td>SP500</td>
+<td>0.0146</td>
+<td>0.0145</td>
+<td>0.0268</td>
+<td>0.0269</td>
+</tr>
+<tr>
+<th>3</th>
+<td>TBILL</td>
+<td>0.0035</td>
+<td>0.0035</td>
+<td>0.0008</td>
+<td>0.0009</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Pair</th>
+<th>Thorp</th>
+<th>Mine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>BRK-BTIM</td>
+<td>-0.158</td>
+<td>-0.014</td>
+</tr>
+<tr>
+<th>1</th>
+<td>BRK-SP500</td>
+<td>0.295</td>
+<td>0.298</td>
+</tr>
+<tr>
+<th>2</th>
+<td>BRK-TBILL</td>
+<td>0.026</td>
+<td>-0.000</td>
+</tr>
+<tr>
+<th>3</th>
+<td>BTIM-SP500</td>
+<td>-0.024</td>
+<td>0.086</td>
+</tr>
+<tr>
+<th>4</th>
+<td>BTIM-TBILL</td>
+<td>0.177</td>
+<td>0.262</td>
+</tr>
+<tr>
+<th>5</th>
+<td>SP500-TBILL</td>
+<td>0.261</td>
+<td>0.277</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b31d9023">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The four monthly means agree within .0002, and I get the same 63 monthly returns
+(1992-04 to 1997-06). BioTime's volatility is lower in my
+data (0.2048 against 0.2237), and two of its correlations differ a
+lot: with Berkshire -0.014 against -0.1581, and with the
+S&amp;P 0.086 against -0.0237. The T-bill volatility is
+0.00092 against 0.0008, just outside my 15% tolerance. BioTime was a new, thinly traded listing, and Yahoo's split-adjusted history of a
+small stock from 1992 is the weakest part of my data, so I take these gaps as data differences. They do not change the
+answer much: from my own statistics the Kelly portfolios are 0.67 Berkshire without
+borrowing and 1.59/0.41 with 50% margin, within
+0.10 of Table 8.</p>
+<p>Two more checks on Section 8. Thorp says that in the 0.62 years after the recommendation Berkshire rose
+60.4% and BioTime 62.9%. From the last close before
+1997-08-17 to 1998-03-31, Yahoo gives 50.7% and
+56.2%, so this fails. Measured from the August month-end close instead (post hoc), Berkshire is
+up 61.9%, close to Thorp's figure, but BioTime moves further away
+(52.7%), so I cannot say which start date he used. His median calculation, $1,080,736 x (exp(.62 x .62) - exp(.36 x .62)), does come to
+about $236,316 (I get $236,316). The "actual policy" gains of
+73.5%, 117.6% and
+199.4% cannot be checked: the text says the starting portfolio is shown in
+Table 7 "in the column 8/17/97", and Table 7 has no such column.</p>
+<p>Finally Section 9, where Thorp describes his own fund: about 20% a year for
+28.5 years, so that $10,000 would be worth $18,000,000. At
+20% a year $10,000 grows to about $1,805,783; reaching his
+figure would need 30.1% a year. I expected this to fail when I read it, and it
+does. The other figure in that paragraph, $80,000,000,000 over 1,250,000 bets, does
+average about $64,000 (Thorp says about $65,000).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0c0d4a3f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-What-the-recommended-portfolio-did-next">8. What the recommended portfolio did next<a class="anchor-link" href="#8.-What-the-recommended-portfolio-did-next">¶</a></h2><p>Table 8's 50% margin portfolio promised a median growth rate of 62% a year. It was recommended in August 1997. I hold it
+from the end of August 1997 for five years with monthly rebalancing, borrowing at the T-bill rate, next to the
+no-borrowing portfolio and the single assets. This is the monitoring step of the life cycle: a model fitted on one
+period and then left to run.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ddc66151">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"after"</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_after.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Portfolio</th>
+<th>Growth a year</th>
+<th>Wealth multiple</th>
+<th>Predicted growth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>50% margin (1.50 BRK, .50 BTIM)</td>
+<td>0.9%</td>
+<td>1.05</td>
+<td>62%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>No borrowing (.63 BRK, .37 BTIM)</td>
+<td>2.1%</td>
+<td>1.11</td>
+<td>36%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Berkshire alone</td>
+<td>11.3%</td>
+<td>1.76</td>
+<td></td>
+</tr>
+<tr>
+<th>3</th>
+<td>BioTime alone</td>
+<td>-37.2%</td>
+<td>0.16</td>
+<td></td>
+</tr>
+<tr>
+<th>4</th>
+<td>Vanguard 500</td>
+<td>1.7%</td>
+<td>1.09</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-05.webp" width="930" height="567" alt="Figure 5 from the section &quot;8. What the recommended portfolio did next&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=38fc46c3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The 50% margin portfolio grew 0.9% a year over the five years, ending with
+1.05 times its starting value; the no-borrowing portfolio grew
+2.1%. BioTime's growth rate was -37.2% a year, and with
+half the capital in it the levered portfolio ended close to where it started. Berkshire alone grew 11.3%. The Kelly calculation
+was fed a BioTime mean of 22% a year from five years of data on a volatile new stock.
+Thorp says himself that the data come from "the greatest bull market in history" and that "the means in Table 7 are
+likely to be overestimates of the near future". The five years that followed bore that out.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e1fa3f81">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Extension:-what-estimation-error-costs,-in-theory">9. Extension: what estimation error costs, in theory<a class="anchor-link" href="#9.-Extension:-what-estimation-error-costs,-in-theory">¶</a></h2><p>Thorp argues that the estimated edge is uncertain and that overbetting is costly, but he gives no formula for how much
+to shrink. There is a clean answer in the continuous model. Say the true excess drift is mu with volatility s, the
+Sharpe ratio is S = mu/s, and mu is estimated from T years of data, so the estimate has variance s^2/T. Bet c times the
+estimated Kelly fraction, <code>f = c mu_hat / s^2</code>. Taking the expectation of the growth rate over the estimate:</p>
+<pre><code>E[g(c)] - r  =  c S^2  -  c^2 (S^2 + 1/T) / 2
+
+at c = 1 (full plug-in Kelly):   S^2/2 - 1/(2T)        the loss is exactly 1/(2T) a year, whatever S is
+best multiple:                    c* = T S^2 / (1 + T S^2)
+full Kelly loses money if         T S^2 &lt; 1
+half Kelly beats full Kelly if    T S^2 &lt; 3
+</code></pre>
+<p>With the US market's long-run Sharpe ratio of about 0.4, ten years of data give
+T S^2 = 1.6, so c* = 0.62: close to Thorp's half Kelly. The
+cell below checks the formula with a small simulation; the stored run uses 20,000 repetitions
+for each case.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0dc2847a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">S</span><span class="p">,</span> <span class="n">vol</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"estimation_mc"</span><span class="p">][</span><span class="s2">"sharpe"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"estimation_mc"</span><span class="p">][</span><span class="s2">"vol"</span><span class="p">]</span>
+<span class="n">small</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">estimation_mc</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">vol</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="mi">4000</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">small</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"vol"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"known"</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"T=10, c=</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="s2">: simulated </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'mean'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> (SE </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'se'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">), theory </span><span class="si">{</span><span class="n">sim</span><span class="o">.</span><span class="n">theory_growth</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'c'</span><span class="p">],</span><span class="w"> </span><span class="n">S</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">table</span><span class="p">(</span><span class="s2">"theory"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>T=10, c=0.5: simulated 0.0474 (SE 0.0006), theory 0.0475
+T=10, c=1.0: simulated 0.0287 (SE 0.0011), theory 0.0300
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Years of data T</th>
+<th>T S^2</th>
+<th>Full Kelly, theory</th>
+<th>Full Kelly, simulation</th>
+<th>c* = TS^2/(1+TS^2)</th>
+<th>Best c, simulation</th>
+<th>Best c, vol also estimated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>5</td>
+<td>0.8</td>
+<td>-2.00%</td>
+<td>-2.08% (SE 0.10)</td>
+<td>0.44</td>
+<td>0.45</td>
+<td>0.40</td>
+</tr>
+<tr>
+<th>1</th>
+<td>10</td>
+<td>1.6</td>
+<td>3.00%</td>
+<td>3.09% (SE 0.05)</td>
+<td>0.62</td>
+<td>0.60</td>
+<td>0.60</td>
+</tr>
+<tr>
+<th>2</th>
+<td>20</td>
+<td>3.2</td>
+<td>5.50%</td>
+<td>5.49% (SE 0.02)</td>
+<td>0.76</td>
+<td>0.75</td>
+<td>0.75</td>
+</tr>
+<tr>
+<th>3</th>
+<td>40</td>
+<td>6.4</td>
+<td>6.75%</td>
+<td>6.75% (SE 0.01)</td>
+<td>0.86</td>
+<td>0.85</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6537b168">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The simulation agrees with the formula at every window length, within two standard errors for full Kelly, and the
+best multiple found by simulation is within one grid step of c* each time. With five years of data the full plug-in bet has an expected growth above cash of
+-2.1% a year, worse than holding T-bills, and it loses money in
+37% of the simulated histories, even though the true edge is worth
+8% a year to a bettor who knows it. Estimating the volatility as well lowers the best c a
+little with five years of data and leaves it unchanged with ten or more. Baker and McHale (2013) study the same
+shrinkage question for bettors; I did not obtain their paper, and the result above is my own derivation.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3092fe3a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_theory.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-06.webp" width="973" height="608" alt="Figure 6 from the section &quot;9. Extension: what estimation error costs, in theory&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3f1b9936">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The curves have the same shape as Thorp's Figure 5, produced here by sampling error alone: each is flat to the left of
+its peak and falls steeply to the right, and the shorter the history, the further left the peak sits. Betting a
+fraction of the estimated Kelly bet gives up little when the estimate is good and saves a lot when it is not.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7fa0e3c5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Extension:-the-US-stock-market,-out-of-sample">10. Extension: the US stock market, out of sample<a class="anchor-link" href="#10.-Extension:-the-US-stock-market,-out-of-sample">¶</a></h2><p>Each month from 1946-07 I estimate the Kelly fraction for the US market
+from a trailing window of monthly excess returns (French's market minus the T-bill rate), bet c times it for the next
+month, and borrow or lend the rest at the T-bill rate. Wealth grows by <code>1 + rf + c f x</code> in a month with excess return x;
+if that is zero or less the bettor is ruined. The baselines are cash (f = 0), the market (f = 1), and, as an unfair
+upper reference, the best constant fraction chosen with hindsight. Nothing in a month's decision uses data from that
+month or later.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e312b464">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"walk_continuous"</span><span class="p">))</span>
+<span class="n">table</span><span class="p">(</span><span class="s2">"benchmarks"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Window</th>
+<th>Mean f</th>
+<th>c = 0.25</th>
+<th>c = 0.5</th>
+<th>c = 0.75</th>
+<th>c = 1.0</th>
+<th>c = 1.25</th>
+<th>c = 1.5</th>
+<th>c = 2.0</th>
+<th>Shrunk c_hat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>60 months</td>
+<td>5.02</td>
+<td>11.0%</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+</tr>
+<tr>
+<th>1</th>
+<td>120 months</td>
+<td>4.27</td>
+<td>10.8%</td>
+<td>14.0%</td>
+<td>10.7%</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+</tr>
+<tr>
+<th>2</th>
+<td>240 months</td>
+<td>3.51</td>
+<td>8.4%</td>
+<td>10.8%</td>
+<td>10.6%</td>
+<td>6.9%</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>5.5%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>expanding</td>
+<td>2.00</td>
+<td>7.3%</td>
+<td>10.3%</td>
+<td>12.7%</td>
+<td>14.4%</td>
+<td>15.4%</td>
+<td>15.7%</td>
+<td>12.8%</td>
+<td>13.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Strategy</th>
+<th>Growth a year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>T-bills (f = 0)</td>
+<td>3.8%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Market (f = 1)</td>
+<td>10.6%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Best constant f in hindsight (f = 3.11)</td>
+<td>17.0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=49dbb7c1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>With the main 120-month window the estimated Kelly fraction averaged 4.3, and it
+called for leverage in 86% of months. Full Kelly survived until
+1998-08, when it was wiped out: the window said f = 8.1, and the
+market's excess return that month was -16.05%. Half Kelly grew
+14.0% a year, beating the market's 10.6%; quarter and
+three-quarter Kelly grew 10.8% and 10.7%. So with a ten-year
+window half Kelly beats full Kelly, and overbetting costs more than underbetting: c = 1.5 was ruined in
+1960-01, while c = 0.25 still beat the market.</p>
+<p>The window length matters exactly as the theory says. With 60 months only quarter Kelly survives
+(11.0%). With 240 months full Kelly survives but grows only
+6.9%, against 10.8% for half Kelly. With an expanding window,
+which by the 1990s uses more than 60 years, full Kelly grows 14.4% and the best multiple is
+c = 1.5 (15.7%), well above half Kelly's
+10.3%. So half Kelly beats full Kelly in only 2
+of the four windows, short of the 3 I registered: with a long enough history, halving the bet gives away growth.</p>
+<p>My shrinkage rule, <code>c_hat = 1 - 1/(T S_hat^2)</code> from the window alone, did not rescue the 120-month bettor: it averaged
+0.55 and was also ruined in 1998-08. The rule corrects
+the average bias of the estimate, but ruin comes from one month when the estimate is far too high. In that month the
+window's Sharpe ratio was high, so c_hat was 0.90 and the shrunk bet was
+still several times capital.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3421d2e9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_walk.png"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_paths.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-07.webp" width="1019" height="667" alt="Figure 7 from the section &quot;10. Extension: the US stock market, out of sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-08.webp" width="921" height="579" alt="Figure 8 from the section &quot;10. Extension: the US stock market, out of sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1ca03266">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Figure 7 puts all windows on one chart, with ruined runs marked by crosses. The best constant fraction in hindsight
+was 3.11 (growth 17.0%), which no estimator could have
+known in advance. Figure 8 shows the 120-month paths. Full Kelly ran ahead of half Kelly in the 1950s, fell behind in the 1960s and
+never caught up. Three-quarter Kelly stayed ahead of half Kelly until the 1990s, but its worst fall from a peak was
+99.5%, and it ended behind.</p>
+<p>The exact estimator (maximising the window's own log growth, the numerical route in Jansen 2020) tells the same story:
+full Kelly is ruined in 1998-08, half Kelly grows 13.5%
+and three-quarter Kelly 13.7%. With this estimator the shrunk bet survives and grows
+9.2%.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6052e033">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"walk_exact"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Window</th>
+<th>Mean f</th>
+<th>c = 0.25</th>
+<th>c = 0.5</th>
+<th>c = 0.75</th>
+<th>c = 1.0</th>
+<th>c = 1.25</th>
+<th>c = 1.5</th>
+<th>c = 2.0</th>
+<th>Shrunk c_hat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>60 months</td>
+<td>4.37</td>
+<td>10.3%</td>
+<td>10.6%</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+</tr>
+<tr>
+<th>1</th>
+<td>120 months</td>
+<td>3.59</td>
+<td>9.9%</td>
+<td>13.5%</td>
+<td>13.7%</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>ruined</td>
+<td>9.2%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>240 months</td>
+<td>2.99</td>
+<td>7.8%</td>
+<td>10.3%</td>
+<td>11.1%</td>
+<td>9.8%</td>
+<td>5.6%</td>
+<td>-7.5%</td>
+<td>ruined</td>
+<td>7.6%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>expanding</td>
+<td>1.88</td>
+<td>7.2%</td>
+<td>10.0%</td>
+<td>12.4%</td>
+<td>14.1%</td>
+<td>15.3%</td>
+<td>15.9%</td>
+<td>14.3%</td>
+<td>13.2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=105ca0af">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Thorp also says estimates of the edge "are more likely to be too high than too low". I tested this by comparing
+each month's trailing ten-year mean excess return with the mean of the ten years that followed.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9596b8ac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig9_forecast.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-09.webp" width="1022" height="542" alt="Figure 9 from the section &quot;10. Extension: the US stock market, out of sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2579ba17">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>On average the estimate was not too high: the mean error is -0.0001 a year,
+and the estimate exceeded the outcome in 47% of the
+845 months, so this hypothesis fails. What the chart shows instead is that the trailing
+estimate carries almost no information about the next decade: regressing the outcome on the estimate gives a slope of
+-0.12. High trailing returns in the late 1950s and late 1990s were followed
+by low ones, and the low trailing returns of the 1970s by high ones. Thorp's worry still applies in another form: in this sample the estimate, and with it the Kelly bet, was highest just
+before a decade of low returns.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=805f379c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-Extension:-many-assets">11. Extension: many assets<a class="anchor-link" href="#11.-Extension:-many-assets">¶</a></h2><p>Thorp's portfolio formula (8.2), <code>F* = C^-1 (M - R)</code>, needs a mean for every asset and a full covariance matrix.
+Estimation error compounds: with N assets the plug-in bettor loses N/(2T) a year instead of 1/(2T). I apply (8.2) to
+French's ten value-weighted industry portfolios with a 120-month window, rebalance monthly, and compare with equal
+weights and the market.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cd6efb29">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"multi"</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig10_multi.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Strategy</th>
+<th>Growth a year</th>
+<th>Max drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Kelly (8.2), c = 0.25</td>
+<td>10.7%</td>
+<td>91%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Kelly (8.2), c = 0.5</td>
+<td>ruined</td>
+<td>96%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Kelly (8.2), c = 1.0</td>
+<td>ruined</td>
+<td>98%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Kelly, shrunk c_hat</td>
+<td>ruined</td>
+<td>97%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Equal weights</td>
+<td>11.1%</td>
+<td>48%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Market</td>
+<td>10.6%</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/kelly-criterion-estimation-error-thorp-2006/fig-10.webp" width="965" height="579" alt="Figure 10 from the section &quot;11. Extension: many assets&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e380317">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The plug-in fractions had a median gross leverage of 36 times
+capital (at most 82), because inverting a covariance matrix estimated
+from 120 months amplifies small differences in estimated means into huge long-short positions. Full Kelly was ruined in
+1957-01, half Kelly in 1962-05, and even the shrunk bet, which
+set c_hat to zero in 30% of months, in 1960-09.
+Quarter Kelly survived and grew 10.7% a year, but with a worst drawdown of
+91%. Equal weights grew 11.1% with
+no estimation at all.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=93925671">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="12.-Claims">12. Claims<a class="anchor-link" href="#12.-Claims">¶</a></h2><p>Every claim was registered in <code>config.yaml</code> before the first result. A claim holds only if every one of its checks
+passes.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5206aeed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">))</span>
+<span class="n">table</span><span class="p">(</span><span class="s2">"misses"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>What is tested</th>
+<th>Result</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>c1</td>
+<td>Binary channel: G_max = 1 + p log2 p + q log2 q, matching a numerical maximum and a simulated gambler (3 SE); equals Thorp's g(f*) = p ln p + q ln q + ln 2 in nats</td>
+<td>holds</td>
+<td>4/4</td>
+</tr>
+<tr>
+<th>1</th>
+<td>c2</td>
+<td>Fair odds: betting a(s|r) = q(s|r) gives G_max = H(X) - H(X|Y) on every random channel, and no optimiser beats it</td>
+<td>holds</td>
+<td>2/2</td>
+</tr>
+<tr>
+<th>2</th>
+<td>c3</td>
+<td>Track take: Kelly's steps (a)-(c) equal a numerical optimum on every random race, and some optimal bets have p*alpha &lt; 1</td>
+<td>holds</td>
+<td>2/2</td>
+</tr>
+<tr>
+<th>3</th>
+<td>c4</td>
+<td>Example 2.1 (p = .53): f* = .06, fc = .11973, g(f*) = .001801, about 385 bets to double</td>
+<td>fails</td>
+<td>3/4</td>
+</tr>
+<tr>
+<th>4</th>
+<td>c5</td>
+<td>Examples 3.1-3.3 and formula (3.3): m, s^2 and the four probabilities .9142, .9214, .7947, .7433; 2m/s^2 = 1.0002</td>
+<td>holds</td>
+<td>9/9</td>
+</tr>
+<tr>
+<th>5</th>
+<td>c6</td>
+<td>Example 3.4: g, s and Pr(G &lt;= 0) = .067, .159, .309</td>
+<td>holds</td>
+<td>12/12</td>
+</tr>
+<tr>
+<th>6</th>
+<td>c7</td>
+<td>Table 1 and the power-series approximations 2.236, 3.606, 1.581</td>
+<td>fails</td>
+<td>14/15</td>
+</tr>
+<tr>
+<th>7</th>
+<td>c8</td>
+<td>Table 2</td>
+<td>holds</td>
+<td>13/13</td>
+</tr>
+<tr>
+<th>8</th>
+<td>c9</td>
+<td>Table 3, including f* = .012001 at a = 1/3</td>
+<td>holds</td>
+<td>13/13</td>
+</tr>
+<tr>
+<th>9</th>
+<td>c10</td>
+<td>Example 6.1 and 6.2: formulas (6.1)-(6.2) and Table 5's f* column (at the stated correlations) equal numerical optima</td>
+<td>holds</td>
+<td>6/6</td>
+</tr>
+<tr>
+<th>10</th>
+<td>c11</td>
+<td>Sports-betting figures are consistent: 68k + 55k = 123k, 123k - 89k = 34k, action of about $2M and $20k a day</td>
+<td>holds</td>
+<td>4/4</td>
+</tr>
+<tr>
+<th>11</th>
+<td>c12</td>
+<td>Example 7.2 (S&amp;P 500), including the borrowing-rate case</td>
+<td>holds</td>
+<td>17/17</td>
+</tr>
+<tr>
+<th>12</th>
+<td>c13</td>
+<td>Example 7.3 (Berkshire), including the 30-year medians, the 27% and 24% rates and the 1987 leverage jump</td>
+<td>holds</td>
+<td>18/18</td>
+</tr>
+<tr>
+<th>13</th>
+<td>c14</td>
+<td>Equations (7.6) at f*: tg = 2 and 8, e^8 = 2981, 80 and 40 years; half Kelly tg = 2/3 and 8/3 at 3/4 the growth; tax factor 1.82</td>
+<td>holds</td>
+<td>9/9</td>
+</tr>
+<tr>
+<th>14</th>
+<td>c15</td>
+<td>Half Kelly's waiting times of 6.7 and 26.7 years, reading the 10% as the full-Kelly growth rate</td>
+<td>fails</td>
+<td>0/2</td>
+</tr>
+<tr>
+<th>15</th>
+<td>c16</td>
+<td>Figure 5 numbers (.25, .75, 1.25, losses .25 and 1.0, -.75 and 0) and the Section 7.3 lesson (at most 25% growth given up for c in [.5, 1])</td>
+<td>holds</td>
+<td>8/8</td>
+</tr>
+<tr>
+<th>16</th>
+<td>c17</td>
+<td>Section 7.4: 2/3 and 8/9 chances of doubling before halving, 1/2 and 1/8 of ever halving, analytically and by simulation</td>
+<td>holds</td>
+<td>8/8</td>
+</tr>
+<tr>
+<th>17</th>
+<td>c18</td>
+<td>Jansen's numerical Kelly fraction 1.1974 for m = .058, s = .216</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th>18</th>
+<td>c19</td>
+<td>Table 8 from the printed Table 7 under the selected reading</td>
+<td>fails</td>
+<td>16/18</td>
+</tr>
+<tr>
+<th>19</th>
+<td>c20</td>
+<td>Quaife's sensitivity test: fractions 1.65, .17, .18, -1.00; growth .19, sd .30</td>
+<td>fails</td>
+<td>3/6</td>
+</tr>
+<tr>
+<th>20</th>
+<td>c21</td>
+<td>Table 7 rebuilt from market prices: 63 months, means, sds and correlations</td>
+<td>fails</td>
+<td>12/15</td>
+</tr>
+<tr>
+<th>21</th>
+<td>c22</td>
+<td>Table 8 rebuilt from my Table 7: constrained weights within tolerance of the printed ones</td>
+<td>holds</td>
+<td>8/8</td>
+</tr>
+<tr>
+<th>22</th>
+<td>c23</td>
+<td>BRK up 60.4% and BTIM up 62.9% in the .62 years after the recommendation</td>
+<td>fails</td>
+<td>0/2</td>
+</tr>
+<tr>
+<th>23</th>
+<td>c24</td>
+<td>The median gap of $236,316 (21.9%) between the 50% margin and no-borrowing portfolios</td>
+<td>holds</td>
+<td>2/2</td>
+</tr>
+<tr>
+<th>24</th>
+<td>c25</td>
+<td>Section 9: 20% a year for 28.5 years turns $10,000 into $18 million</td>
+<td>fails</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th>25</th>
+<td>c26</td>
+<td>Section 9: $80 billion of action in 1.25 million bets averages about $65,000</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th>26</th>
+<td>c27</td>
+<td>Section 3: the Brownian approximations behind Examples 3.1-3.2 are within 0.01 of the exact random-walk probability</td>
+<td>holds</td>
+<td>4/4</td>
+</tr>
+<tr>
+<th>27</th>
+<td>e1</td>
+<td>Theory: with the drift estimated from T years, full Kelly's expected growth falls short by exactly 1/(2T) a year (simulation within 3 SE, every T)</td>
+<td>holds</td>
+<td>4/4</td>
+</tr>
+<tr>
+<th>28</th>
+<td>e2</td>
+<td>Theory: the best multiple of the estimated Kelly fraction is c* = TS^2/(1 + TS^2) (simulation argmax within one grid step, every T)</td>
+<td>holds</td>
+<td>4/4</td>
+</tr>
+<tr>
+<th>29</th>
+<td>e3</td>
+<td>US market 1946-2025, 120-month window: half Kelly grows faster out of sample than full Kelly</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th>30</th>
+<td>e4</td>
+<td>US market: overbetting costs more than underbetting (c = 1.5 grows slower than c = 0.5)</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th>31</th>
+<td>e5</td>
+<td>US market: trailing 120-month estimates of the excess return exceed the next 120 months' realised mean on average (Thorp: me &gt; mt is likely)</td>
+<td>fails</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th>32</th>
+<td>e6</td>
+<td>US market: the shrunk fraction c_hat = 1 - 1/(T S_hat^2), from trailing data only, grows faster than full Kelly</td>
+<td>fails</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th>33</th>
+<td>e7</td>
+<td>US market: half Kelly beats full Kelly in at least 3 of the 4 estimation windows</td>
+<td>fails</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th>34</th>
+<td>e8</td>
+<td>Ten industries: plug-in full Kelly (eq. 8.2) grows slower out of sample than the equal-weight portfolio</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th>35</th>
+<td>e9</td>
+<td>Ten industries: shrinking with c_hat = 1 - N/(T S_hat^2) grows faster than plug-in full Kelly</td>
+<td>fails</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th>36</th>
+<td>e10</td>
+<td>The recommended 50% margin portfolio, held from 1997-08 for 60 months, grew slower than Table 8's predicted .62 a year</td>
+<td>holds</td>
+<td>1/1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[21]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Item</th>
+<th>Paper</th>
+<th>Mine</th>
+<th>Tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>c4</td>
+<td>fc</td>
+<td>0.11973</td>
+<td>0.119712</td>
+<td>1e-05</td>
+</tr>
+<tr>
+<th>1</th>
+<td>c7</td>
+<td>(0.03, 0.01) ratio</td>
+<td>0.00013346</td>
+<td>0.000133425</td>
+<td>1e-08</td>
+</tr>
+<tr>
+<th>2</th>
+<td>c15</td>
+<td>half Kelly, k = 1 (years)</td>
+<td>6.7</td>
+<td>8.88889</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>3</th>
+<td>c15</td>
+<td>half Kelly, k = 2 (years)</td>
+<td>26.7</td>
+<td>35.5556</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>4</th>
+<td>c19</td>
+<td>margin_50 BRK</td>
+<td>1.5</td>
+<td>1.54098</td>
+<td>0.02</td>
+</tr>
+<tr>
+<th>5</th>
+<td>c19</td>
+<td>margin_50 BTIM</td>
+<td>0.5</td>
+<td>0.459018</td>
+<td>0.02</td>
+</tr>
+<tr>
+<th>6</th>
+<td>c20</td>
+<td>BRK</td>
+<td>1.65</td>
+<td>1.54127</td>
+<td>0.03</td>
+</tr>
+<tr>
+<th>7</th>
+<td>c20</td>
+<td>BTIM</td>
+<td>0.17</td>
+<td>0.139545</td>
+<td>0.03</td>
+</tr>
+<tr>
+<th>8</th>
+<td>c20</td>
+<td>SP500</td>
+<td>0.18</td>
+<td>0.319189</td>
+<td>0.03</td>
+</tr>
+<tr>
+<th>9</th>
+<td>c21</td>
+<td>TBILL monthly sd</td>
+<td>0.0008</td>
+<td>0.000923676</td>
+<td>0.00012</td>
+</tr>
+<tr>
+<th>10</th>
+<td>c21</td>
+<td>corr BRK-BTIM</td>
+<td>-0.1581</td>
+<td>-0.0141258</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>11</th>
+<td>c21</td>
+<td>corr BTIM-SP500</td>
+<td>-0.0237</td>
+<td>0.0859885</td>
+<td>0.1</td>
+</tr>
+<tr>
+<th>12</th>
+<td>c23</td>
+<td>BRK gain</td>
+<td>0.604</td>
+<td>0.506726</td>
+<td>0.03</td>
+</tr>
+<tr>
+<th>13</th>
+<td>c23</td>
+<td>BTIM gain</td>
+<td>0.629</td>
+<td>0.561644</td>
+<td>0.03</td>
+</tr>
+<tr>
+<th>14</th>
+<td>c25</td>
+<td>$10,000 at 20% for 28.5 years</td>
+<td>1.8e+07</td>
+<td>1.80578e+06</td>
+<td>1e+06</td>
+</tr>
+<tr>
+<th>15</th>
+<td>e5</td>
+<td>mean of (trailing - next) excess return</td>
+<td></td>
+<td>-0.0001 a year</td>
+<td></td>
+</tr>
+<tr>
+<th>16</th>
+<td>e6</td>
+<td>shrunk vs full Kelly, 120 months</td>
+<td></td>
+<td>ruined vs ruined</td>
+<td></td>
+</tr>
+<tr>
+<th>17</th>
+<td>e7</td>
+<td>windows where half Kelly beats full Kelly</td>
+<td></td>
+<td>2 of 4</td>
+<td></td>
+</tr>
+<tr>
+<th>18</th>
+<td>e9</td>
+<td>shrunk vs plug-in full Kelly</td>
+<td></td>
+<td>ruined vs ruined</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d89bf51a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="13.-Re-evaluation">13. Re-evaluation<a class="anchor-link" href="#13.-Re-evaluation">¶</a></h2><p>What replicates. Kelly's three results hold exactly. Almost all of Thorp's worked numbers reproduce
+(190 of 205): the coin examples, Tables 2 and 3, the continuous examples for the
+S&amp;P 500 and Berkshire, Figure 5, the doubling and halving probabilities, and the unrestricted and no-borrowing columns
+of Table 8. His Brownian approximations are within 0.01 of the exact random-walk answers.</p>
+<p>What does not, in order of how much it matters.</p>
+<ol>
+<li>The 50% margin column of Table 8 (claim c19). It comes out 1.54/0.46,
+not 1.50/0.50. Post hoc, a floor of 0.50 on
+BioTime reproduces it exactly, which fits the client's stated wish, but the text never states that constraint.</li>
+<li>The rebuilt Table 7 (c21) and the price gains (c23). My BioTime data differ in volatility and in two correlations, and
+the gains after the recommendation do not match from either start date I tried. BioTime's 1990s history on Yahoo is the weakest
+data in the project.</li>
+<li>Quaife's sensitivity test (c20) does not reproduce under either conversion of his price relatives.</li>
+<li>Slips in the text: half Kelly's waiting times (c15), the fund figure in Section 9 (c25), fc (c4), one cell of Table 1 (c7), the
+c entry of Table 5, and "2m/s" for 2m/s^2.</li>
+</ol>
+<p>For the extension, four hypotheses fail. Half Kelly does not beat full
+Kelly when the window is long (e7), which is what the 1/(2T) result predicts. My shrinkage rule does not prevent ruin on
+the market or the industries (e6, e9): it fixes the average bias but not the one extreme month. And the trailing
+estimate is not biased upward on average (e5), though it carries almost no information about the next decade.</p>
+<p>What I got wrong. I expected the case study to be the easy part, since it is just a quadratic optimisation on printed
+numbers. It was the hardest, because the text leaves out how the inputs were built and one constraint. I also expected
+the shrinkage rule to beat full Kelly comfortably. On average it would, but with monthly rebalancing and leverage near
+8, a single month decides the outcome, and no rule built on the average can see it coming.</p>
+<p>Against my proposal. The plan held. The five slips I noted in the proposal before running anything (the waiting
+times, the fund figure, the missing column, the 2m/s typo and Table 5's c entry) were all confirmed. I did not expect
+BioTime's correlations to differ so much.</p>
+<p>Changes after pre-registration. One addendum before any code ran (the two sensitivity-test conversions and the Table 5
+scoring), and one <code>post_hoc</code> block after the results: the BioTime floor, the month-end start for the gains, and a look at
+what the US market's own history says about Thorp's S&amp;P inputs. None of them is scored.</p>
+<p>The project as a model life cycle:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem</td>
+<td>size a bet when the edge is estimated, not known</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>French's market, T-bill and industry series from 1926; Yahoo prices for 1992-2002; every file hashed in results.json</td>
+</tr>
+<tr>
+<td>Profiling</td>
+<td>Table 7 rebuilt and compared; BioTime's thin early history flagged</td>
+</tr>
+<tr>
+<td>Baselines</td>
+<td>cash, the market, equal weights, and the best fraction in hindsight as an upper reference</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>the Kelly fraction estimated from a trailing window, two estimators</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td>the multiple c, chosen by theory (c*) and by a shrinkage rule that uses only past data, never by looking at the test period</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>out of sample from 1946-07, the same months for every window</td>
+</tr>
+<tr>
+<td>Error analysis</td>
+<td>ruin dates, the month that caused them, and the forecast error of the trailing estimate</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>what Quaife's recommended portfolio did in the five years after it was made</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f52a54fa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="14.-Wrap-up">14. Wrap up<a class="anchor-link" href="#14.-Wrap-up">¶</a></h2><p>How much of the Kelly bet should you make when your edge is only an estimate? Less than all of it, and how much less
+depends on how much data the estimate rests on. If the drift comes from T years of data, the full plug-in bet gives up
+1/(2T) of growth a year, and the best multiple is T S^2/(1 + T S^2). For a stock-market Sharpe ratio near 0.4 that is
+about half Kelly with ten years of data and close to full Kelly with forty. The US market agreed: with a ten-year window
+full Kelly was ruined in 1998-08 while half Kelly beat the market, and with a long expanding
+window full Kelly did better than half. On ten assets at once, estimation error is so large that even half Kelly was
+ruined. Nearly every number in Thorp's chapter reproduces and its advice holds. Its one real-money example, a levered
+portfolio built on five years of bull-market data, grew 0.9% a year over the next
+five years against a predicted 62%.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=25b30fc7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Kelly, J. L. (1956). A new interpretation of information rate. Bell System Technical Journal 35(4), 917-926.</li>
+<li>Thorp, E. O. (2006). The Kelly criterion in blackjack, sports betting, and the stock market. In Zenios, S. A. and
+Ziemba, W. T. (eds.), Handbook of Asset and Liability Management, Vol. 1, 385-428. Elsevier.</li>
+<li>Breiman, L. (1961). Optimal gambling systems for favorable games. Fourth Berkeley Symposium on Mathematical
+Statistics and Probability, 65-78. (Cited by Thorp for the general proofs.)</li>
+<li>Jansen, S. (2020). Machine Learning for Algorithmic Trading, 2nd ed. Packt. Chapter 5.</li>
+<li>Baker, R. D. and McHale, I. G. (2013). Optimal betting under parameter uncertainty: improving the Kelly criterion.
+Decision Analysis 10(3), 189-199. (Background; not obtained.)</li>
+<li>French, K. R. Data Library. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
