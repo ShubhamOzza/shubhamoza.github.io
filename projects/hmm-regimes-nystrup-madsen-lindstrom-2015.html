@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>How Many Hidden Regimes Do Daily Stock Returns Need? Replicating Nystrup, Madsen and Lindstrom (2015)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Nystrup, P., Madsen, H. and Lindstrom, E. (2015), &quot;Stylised facts of financial time series and hidden Markov models in continuous time&quot;,…">
+<meta property="og:title" content="How Many Hidden Regimes Do Daily Stock Returns Need? Replicating Nystrup, Madsen and Lindstrom (2015)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Nystrup, P., Madsen, H. and Lindstrom, E. (2015), &quot;Stylised facts of financial time series and hidden Markov models in continuous time&quot;,…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">How Many Hidden Regimes Do Daily Stock Returns Need? Replicating Nystrup, Madsen and Lindstrom (2015)</div><a class="repo" href="https://github.com/ShubhamOzza/hmm-regimes-nystrup-madsen-lindstrom-2015" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4825e101">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="How-many-hidden-regimes-do-daily-stock-returns-need?-Replicating-Nystrup,-Madsen-and-Lindstrom-(2015)">How many hidden regimes do daily stock returns need? Replicating Nystrup, Madsen and Lindstrom (2015)<a class="anchor-link" href="#How-many-hidden-regimes-do-daily-stock-returns-need?-Replicating-Nystrup,-Madsen-and-Lindstrom-(2015)">¶</a></h1><p>Replication of Nystrup, P., Madsen, H. and Lindstrom, E. (2015), "Stylised facts of financial time series and hidden
+Markov models in continuous time", Quantitative Finance 15(9), 1531-1541. An independent project for my portfolio; the
+idea of finding market regimes with a Gaussian mixture or a hidden Markov model came from a set of quant project
+posts. No code was taken from them.</p>
+<p>Short version. A hidden Markov model (HMM) says the market is always in one of a few unobserved regimes, each with its
+own mean and volatility, and that the regime follows a Markov chain. Daily returns have two features such a model has
+to reproduce: fat tails, and squared returns that stay correlated for months (volatility clustering). The paper fits
+eleven regime models to twenty years of S&amp;P 500 returns and finds that two regimes are too few. It also finds that a
+four-regime model in continuous time, which needs far fewer parameters than its discrete-time cousin, is the one BIC
+prefers.</p>
+<p>I fit the same eleven models to the same index over the same window (5,036 daily log-returns,
+1993-07-23 to 2013-07-22), add a Gaussian mixture with no memory as a baseline, and then test
+the chosen model on the twelve years after the paper's sample.</p>
+<p>Main results. The replication is close. Every one of the eleven log-likelihoods is within
+0.0010 per return of the paper's. BIC picks the four-state continuous-time HMM
+and AIC the four-state semi-Markov model with t distributions, as in the paper. The two-state models are too
+thin-tailed in both. Two findings do not carry over. My four-state continuous-time HMM fits the autocorrelation of
+squared returns less well than the paper's (the paper's parameters score
+7.6 log-likelihood points lower on my data, yet fit that autocorrelation
+better). And a five-state version beats it on BIC. Out of sample it beats every two- and three-state model.
+19 of my 21 pre-registered claims hold.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=54f2704c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>hmmregimes</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any
+model was fitted; the one block added later is labelled <code>post_hoc</code>. <code>paper/targets.json</code> holds the paper's numbers,
+read from its text by <code>tools/extract_targets.py</code> with page references, and <code>reports/results.json</code> holds what the run
+produced.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=292af9cb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hmmregimes</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span><span class="p">,</span> <span class="n">model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hmmregimes.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="n">t</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fig</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"paper"</span><span class="p">]),</span> <span class="s2">"returns in the paper window,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]),</span> <span class="s2">"to the end of 2025,"</span><span class="p">,</span>
+      <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"calendar_missing"</span><span class="p">]),</span> <span class="s2">"NYSE sessions missing from the index series"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>5036 returns in the paper window, 8167 to the end of 2025, 0 NYSE sessions missing from the index series
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e87aab0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The paper reports 5,040 returns for the same dates; mine has
+4 fewer. The Alpaca trading calendar lists exactly the sessions the index series has, so no
+trading day is missing on my side. Log-likelihoods are compared per return for that reason.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=65bfe957">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><pre><code>Data (Section 4)         r_t = log P_t - log P_(t-1), S&amp;P 500 total return index, 23 July 1993 to 22 July 2013
+HMM (eq. 2)              S_t hidden Markov chain with m states, transition matrix Gamma;  X_t | S_t = i ~ N(mu_i, sigma_i^2)
+HSMM (eqs. 5-6)          same, but the time spent in a state is negative binomial, not geometric;
+                         the embedded chain never moves from a state to itself; states N(mu, sigma^2) or t
+CTHMM (eqs. 9-16)        transitions happen in continuous time with rates Q;  P(1 day) = expm(Q);
+                         each state moves only to its two neighbours, so parameters grow linearly in m
+Likelihood (eq. 3)       L = delta' P(x_1) Gamma P(x_2) ... Gamma P(x_T) 1,  P(x) = diag of state densities
+Estimation               EM (R package hsmm) for HMM and HSMM; direct maximum likelihood (R package msm) for CTHMM
+Stylised facts           simulate 500,000 returns from each fit: four moments (Table 3);
+                         ACF of squared returns, lags 1-100: MSE and weighted MSE, weight 0.95^(100-k) (Table 2);
+                         the same after clipping returns at mean +- 4 sd (outlier-corrected)
+Model choice (Table 4)   AIC = -2 log L + 2p,  BIC = -2 log L + p log T
+Models                   HMM_N, HSMM_N, HSMM_t with 2, 3, 4 states; CTHMM_N with 3 and 4 states (11 in all)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>S&amp;P 500 total return index, 23 July 1993 to 22 July 2013, 5,040 returns</td>
+<td>the same index (^SP500TR from Yahoo), 5,036 returns, every NYSE session</td>
+</tr>
+<tr>
+<td>HMM</td>
+<td>EM in the R package hsmm</td>
+<td>EM, my own code</td>
+</tr>
+<tr>
+<td>HSMM</td>
+<td>EM (Guedon 2003) in hsmm</td>
+<td>direct maximum likelihood on the expanded-state HMM, dwell times exact up to 250 days</td>
+</tr>
+<tr>
+<td>CTHMM</td>
+<td>direct maximum likelihood in msm</td>
+<td>direct maximum likelihood, P = expm(Q)</td>
+</tr>
+<tr>
+<td>Standard errors</td>
+<td>250-path bootstrap (HMM, HSMM), Hessian (CTHMM)</td>
+<td>250-path bootstrap for the HMMs, Hessian for the CTHMMs</td>
+</tr>
+<tr>
+<td>Appendix B</td>
+<td>the same models on the FTSE 100</td>
+<td>not replicated</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>none</td>
+<td>memoryless mixture baseline; 2013-2025 out of sample; refit on 1993-2025; reading the regimes</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=958214b5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-design">2. The design<a class="anchor-link" href="#2.-The-design">¶</a></h2><p>Everything in this table was fixed in <code>config.yaml</code> before I fitted any model. The paper leaves a few choices open,
+so I made them and wrote down why.</p>
+<p>The work follows the usual modelling sequence. I profile the data, fit a baseline with no memory, fit the eleven
+models in the paper's order and check the fits against its tables. Then I compare the models by likelihood and by
+what their simulations look like, and finally test the chosen model on data it has not seen.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8d50b830">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">design</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">[</span><span class="s2">"Data"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"ticker"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">", "</span> <span class="o">+</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"paper_first_price"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">" to "</span> <span class="o">+</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"paper_last"</span><span class="p">],</span>
+     <span class="s2">"the paper's index and window; the close of 22 July 1993 gives the first return"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Baseline"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"models"</span><span class="p">][</span><span class="s2">"baseline"</span><span class="p">]),</span>
+     <span class="s2">"the same state distributions with no memory: shows what the Markov chain adds"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"HMM fit"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"EM, </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hmm'</span><span class="p">][</span><span class="s1">'n_starts'</span><span class="p">]</span><span class="si">}</span><span class="s2"> random starts, tolerance </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hmm'</span><span class="p">][</span><span class="s1">'tol'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+     <span class="s2">"the paper's method; many starts because the likelihood has local maxima"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"HSMM fit"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"direct likelihood, dwell cap </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hsmm'</span><span class="p">][</span><span class="s1">'dwell_cap'</span><span class="p">]</span><span class="si">}</span><span class="s2"> days, </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hsmm'</span><span class="p">][</span><span class="s1">'n_starts'</span><span class="p">]</span><span class="si">}</span><span class="s2"> starts"</span><span class="p">,</span>
+     <span class="s2">"exact up to the cap; one start from the HMM with r = 1, which is the same model"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"CTHMM fit"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"direct likelihood, P = expm(Q), </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'cthmm'</span><span class="p">][</span><span class="s1">'n_starts'</span><span class="p">]</span><span class="si">}</span><span class="s2"> starts"</span><span class="p">,</span>
+     <span class="s2">"neighbour-only rates as in equation 16; the three-state dummy layout of Table A4"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Starting state"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"models"</span><span class="p">][</span><span class="s2">"start_state"</span><span class="p">],</span>
+     <span class="s2">"the likelihood is linear in the starting distribution, so its maximum puts all weight on one state"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"AIC and BIC"</span><span class="p">,</span> <span class="s2">"parameter counts of Table 4"</span><span class="p">,</span>
+     <span class="s2">"keeps my ranking comparable with the paper's; my own count is shown next to it"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Simulation"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">][</span><span class="s1">'n'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> returns per model, clip at </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">][</span><span class="s1">'outlier_sd'</span><span class="p">]</span><span class="si">}</span><span class="s2"> sd"</span><span class="p">,</span>
+     <span class="s2">"as in Section 5; WMSE normalised by the sum of the weights (the paper does not say)"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Out of sample"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"extension"</span><span class="p">][</span><span class="s2">"oos_first"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">" to "</span> <span class="o">+</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"extension"</span><span class="p">][</span><span class="s2">"oos_last"</span><span class="p">],</span>
+     <span class="s2">"parameters frozen at the paper-window fit; daily one-step predictive log-score"</span><span class="p">],</span>
+<span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Step"</span><span class="p">,</span> <span class="s2">"Choice"</span><span class="p">,</span> <span class="s2">"Why"</span><span class="p">])</span>
+<span class="n">design</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Step</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Data</td>
+<td>^SP500TR, 1993-07-22 to 2013-07-22</td>
+<td>the paper's index and window; the close of 22 July 1993 gives the first return</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Baseline</td>
+<td>GMM_2, GMM_3, GMM_4</td>
+<td>the same state distributions with no memory: shows what the Markov chain adds</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HMM fit</td>
+<td>EM, 20 random starts, tolerance 1e-09</td>
+<td>the paper's method; many starts because the likelihood has local maxima</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HSMM fit</td>
+<td>direct likelihood, dwell cap 250 days, 6 starts</td>
+<td>exact up to the cap; one start from the HMM with r = 1, which is the same model</td>
+</tr>
+<tr>
+<th>4</th>
+<td>CTHMM fit</td>
+<td>direct likelihood, P = expm(Q), 10 starts</td>
+<td>neighbour-only rates as in equation 16; the three-state dummy layout of Table A4</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Starting state</td>
+<td>profiled</td>
+<td>the likelihood is linear in the starting distribution, so its maximum puts all weight on one state</td>
+</tr>
+<tr>
+<th>6</th>
+<td>AIC and BIC</td>
+<td>parameter counts of Table 4</td>
+<td>keeps my ranking comparable with the paper's; my own count is shown next to it</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Simulation</td>
+<td>500,000 returns per model, clip at 4 sd</td>
+<td>as in Section 5; WMSE normalised by the sum of the weights (the paper does not say)</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Out of sample</td>
+<td>2013-07-23 to 2025-12-31</td>
+<td>parameters frozen at the paper-window fit; daily one-step predictive log-score</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a3defd9b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-The-data:-fat-tails-and-volatility-clustering">3. The data: fat tails and volatility clustering<a class="anchor-link" href="#3.-The-data:-fat-tails-and-volatility-clustering">¶</a></h2><p>Before any model, the three facts the models will be judged on: the first four moments with bootstrap intervals
+(Table 1), the count of extreme days, and the Taylor effect (Figure 2): absolute returns raised to the power 1 stay
+autocorrelated longer than any other power.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ea33dfce">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table1"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Series</th>
+<th>Mean</th>
+<th>Sd</th>
+<th>Skew</th>
+<th>Kurt</th>
+<th>JB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Paper (5,040 returns)</td>
+<td>0.00034</td>
+<td>0.0121</td>
+<td>-0.24</td>
+<td>11.3</td>
+<td>14,372</td>
+</tr>
+<tr>
+<th>1</th>
+<td>95% bootstrap interval</td>
+<td>0.00001 to 0.00068</td>
+<td>0.0116 to 0.0127</td>
+<td>-0.75 to 0.30</td>
+<td>8.5 to 14.1</td>
+<td>6,356 to 25,803</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Mine (5,036 returns)</td>
+<td>0.00034</td>
+<td>0.0122</td>
+<td>-0.24</td>
+<td>11.3</td>
+<td>14,331</td>
+</tr>
+<tr>
+<th>3</th>
+<td>95% bootstrap interval</td>
+<td>0.00001 to 0.00068</td>
+<td>0.0116 to 0.0127</td>
+<td>-0.75 to 0.30</td>
+<td>8.5 to 14.0</td>
+<td>6,350 to 25,688</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2cd444d3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Table 1 replicates. The kurtosis is 11.25 against the paper's
+11.3, the skewness -0.24 against -0.24, and the
+bootstrap intervals from 500,000 resampled series land within rounding of the
+paper's. 81 returns lie more than three standard deviations from the mean, exactly the
+paper's 81; a normal distribution would give about 14.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b43170f2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_returns.png"</span><span class="p">);</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_taylor.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-01.webp" width="1527" height="601" alt="Figure 1 from the section &quot;3. The data: fat tails and volatility clustering&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-02.webp" width="1455" height="601" alt="Figure 2 from the section &quot;3. The data: fat tails and volatility clustering&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7d81e41c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The ordering in Figure 2 replicates: averaged over lags 1 to 100, the
+autocorrelation is highest at theta = 1.0, as the paper found.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=222f048d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-Baseline:-a-mixture-of-normals-with-no-memory">4. Baseline: a mixture of normals with no memory<a class="anchor-link" href="#4.-Baseline:-a-mixture-of-normals-with-no-memory">¶</a></h2><p>The simplest regime model draws each day's regime independently: a Gaussian mixture. It can fatten the tails, but a
+day's regime says nothing about tomorrow's, so squared returns should not be autocorrelated at all. If the Markov
+models are worth their extra parameters, they should beat it by a wide margin.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=da9cf8df">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>They do. The mixture's BIC is worse than the HMM with the same number of states by
+621, 921 and
+958 for two, three and four components. Its simulated kurtosis gets close
+to the data with enough components (10.5 with four), but the autocorrelation of its squared
+returns is flat at zero (the dotted line in Figure 3 below), so its ACF error is at least
+0.0240 against at most 0.0150 for any of the paper's
+models. The tails can come from a mixture, but the clustering needs memory.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d5d1a8da">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-HMMs-fitted-by-EM-(Table-A1)">5. HMMs fitted by EM (Table A1)<a class="anchor-link" href="#5.-HMMs-fitted-by-EM-(Table-A1)">¶</a></h2><p>An HMM with normal states, fitted by Baum-Welch (EM) from 20 random starts. The cell below fits
+the two-state model live on the real data, from five starts, and prints it next to Table A1.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=240bd95b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s2">"paper"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">f2</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit_hmm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">n_starts</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"tableA1"</span><span class="p">][</span><span class="s2">"2"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"log-likelihood"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">f2</span><span class="o">.</span><span class="n">loglik</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">" paper"</span><span class="p">,</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"table4"</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">][</span><span class="s2">"HMMN_2"</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Gamma (mine)</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">Gamma (paper)</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"mu x 1e4     mine"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">" paper"</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"mu_1e4"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"sigma2 x 1e4 mine"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"var"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">" paper"</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"var_1e4"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>log-likelihood 15971.8  paper 15984.0
+Gamma (mine)
+ [[0.99  0.01 ]
+ [0.021 0.979]] 
+Gamma (paper)
+ [[0.99  0.01 ]
+ [0.021 0.979]]
+mu x 1e4     mine [ 8.3 -7. ]  paper [8.3, -6.9]
+sigma2 x 1e4 mine [0.53 3.5 ]  paper [0.52, 3.47]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ebff6ec8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The live fit lands on Table A1. One regime is calm, with a much smaller daily variance, and lasts
+about 101 trading days on average; the turbulent regime lasts about
+47. The full table, with 250-path bootstrap standard
+errors, covers all three sizes. Every variance of the two- and three-state models is within
+1.1% of the paper's, and the four-state model matches just as well. The
+bootstrap standard errors are close to the paper's too.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=403c0b05">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"tableA1"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>State</th>
+<th>gamma_ii mine (SE)</th>
+<th>gamma_ii paper</th>
+<th>mu x 1e4 mine (SE)</th>
+<th>mu x 1e4 paper</th>
+<th>var x 1e4 mine (SE)</th>
+<th>var x 1e4 paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>HMM_N(2)</td>
+<td>1</td>
+<td>0.990 (0.002)</td>
+<td>0.990</td>
+<td>8.3 (1.2)</td>
+<td>8.3</td>
+<td>0.53 (0.01)</td>
+<td>0.52</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HMM_N(2)</td>
+<td>2</td>
+<td>0.979 (0.004)</td>
+<td>0.979</td>
+<td>-7.0 (4.8)</td>
+<td>-6.9</td>
+<td>3.50 (0.13)</td>
+<td>3.47</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HMM_N(3)</td>
+<td>1</td>
+<td>0.982 (0.004)</td>
+<td>0.982</td>
+<td>10.6 (1.3)</td>
+<td>10.1</td>
+<td>0.32 (0.01)</td>
+<td>0.32</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HMM_N(3)</td>
+<td>2</td>
+<td>0.978 (0.004)</td>
+<td>0.978</td>
+<td>0.6 (2.3)</td>
+<td>0.5</td>
+<td>1.29 (0.05)</td>
+<td>1.28</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HMM_N(3)</td>
+<td>3</td>
+<td>0.971 (0.018)</td>
+<td>0.970</td>
+<td>-12.8 (16.4)</td>
+<td>-12.4</td>
+<td>7.06 (0.53)</td>
+<td>7.08</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HMM_N(4)</td>
+<td>1</td>
+<td>0.979 (0.005)</td>
+<td>0.979</td>
+<td>10.8 (1.5)</td>
+<td>10.8</td>
+<td>0.29 (0.01)</td>
+<td>0.29</td>
+</tr>
+<tr>
+<th>6</th>
+<td>HMM_N(4)</td>
+<td>2</td>
+<td>0.970 (0.006)</td>
+<td>0.970</td>
+<td>3.5 (2.6)</td>
+<td>3.3</td>
+<td>0.96 (0.05)</td>
+<td>0.96</td>
+</tr>
+<tr>
+<th>7</th>
+<td>HMM_N(4)</td>
+<td>3</td>
+<td>0.975 (0.008)</td>
+<td>0.976</td>
+<td>-3.1 (5.7)</td>
+<td>-2.9</td>
+<td>2.40 (0.15)</td>
+<td>2.39</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HMM_N(4)</td>
+<td>4</td>
+<td>0.951 (0.050)</td>
+<td>0.951</td>
+<td>-30.0 (33.2)</td>
+<td>-29.9</td>
+<td>12.18 (1.86)</td>
+<td>12.16</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=575aa94d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-Semi-Markov-models-(Tables-A2-and-A3)">6. Semi-Markov models (Tables A2 and A3)<a class="anchor-link" href="#6.-Semi-Markov-models-(Tables-A2-and-A3)">¶</a></h2><p>In an HMM the time spent in a regime is geometric: the chance of leaving tomorrow does not depend on how long the
+regime has lasted. An HSMM replaces it with a negative binomial, which can put weight on both very short and very long
+stays. I fit it as an HMM on an expanded state space, where state (i, k) means "regime i, day k of this stay". With
+r = 1 the negative binomial is geometric, so the HSMM must then give exactly the HMM's likelihood. The cell checks
+that on the live fit.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ba2386fb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">G</span> <span class="o">=</span> <span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]</span>
+<span class="n">p</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"omega"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span> <span class="s2">"one_minus_p"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">G</span><span class="p">),</span> <span class="s2">"r"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+     <span class="s2">"mu"</span><span class="p">:</span> <span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">],</span> <span class="s2">"var"</span><span class="p">:</span> <span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"var"</span><span class="p">],</span> <span class="s2">"df"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HSMM with r = 1:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">hsmm_loglik</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"hsmm"</span><span class="p">][</span><span class="s2">"dwell_cap"</span><span class="p">])[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">6</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HMM:            "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">profiled_loglik</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">f2</span><span class="o">.</span><span class="n">params</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">6</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>HSMM with r = 1: 15971.835418
+HMM:             15971.835418
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ff95e8c8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The two agree to the sixth decimal, so the expanded chain is coded right. The fitted parameters of the normal
+HSMMs match Table A2 at every size, and the two-state t model matches Table A3. The two-state normal HSMM has r near 0.04, a shape that
+makes 81% of visits to the calm regime last a single day, while the rest run
+long (the tail decays like a stay of 172 days on average). In effect the
+model uses one-day visits to absorb outliers, and long visits for the real regimes.</p>
+<p>The three- and four-state t models differ from Table A3 in two places. The sojourn shape r of the two calmest states
+is far from the paper's, but the paper's bootstrap marks exactly those as its least certain estimates, with standard
+errors as large as the values. And the second state's degrees of freedom run into the hundreds in my fits, so that
+state is close to normal; the paper has 22.4 and 24.8, with wide
+intervals. The log-likelihoods still agree (Table 4 below).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0cee0acf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"tableA23"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>State</th>
+<th>1-p mine / paper</th>
+<th>r x 10 mine / paper</th>
+<th>mu x 1e4 mine / paper</th>
+<th>sigma2 x 1e4 mine / paper</th>
+<th>df mine / paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>HSMM_N(2)</td>
+<td>1</td>
+<td>0.994 / 0.994</td>
+<td>0.4 / 0.4</td>
+<td>9.0 / 9.0</td>
+<td>0.48 / 0.48</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HSMM_N(2)</td>
+<td>2</td>
+<td>0.976 / 0.975</td>
+<td>0.5 / 0.5</td>
+<td>-10.9 / -10.8</td>
+<td>3.99 / 4.00</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HSMM_N(3)</td>
+<td>1</td>
+<td>0.993 / 0.993</td>
+<td>0.3 / 0.3</td>
+<td>10.5 / 10.5</td>
+<td>0.31 / 0.31</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HSMM_N(3)</td>
+<td>2</td>
+<td>0.947 / 0.945</td>
+<td>1.6 / 1.7</td>
+<td>-0.8 / -1.0</td>
+<td>1.51 / 1.51</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HSMM_N(3)</td>
+<td>3</td>
+<td>0.982 / 0.983</td>
+<td>5.9 / 5.5</td>
+<td>-14.6 / -14.3</td>
+<td>7.24 / 7.26</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HSMM_N(4)</td>
+<td>1</td>
+<td>0.984 / 0.985</td>
+<td>0.5 / 0.5</td>
+<td>11.5 / 11.6</td>
+<td>0.25 / 0.25</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>6</th>
+<td>HSMM_N(4)</td>
+<td>2</td>
+<td>0.968 / 0.965</td>
+<td>0.9 / 1.0</td>
+<td>2.5 / 2.1</td>
+<td>1.06 / 1.05</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>7</th>
+<td>HSMM_N(4)</td>
+<td>3</td>
+<td>0.940 / 0.937</td>
+<td>29.9 / 31.2</td>
+<td>-3.4 / -2.4</td>
+<td>2.42 / 2.38</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HSMM_N(4)</td>
+<td>4</td>
+<td>0.973 / 0.977</td>
+<td>5.3 / 4.2</td>
+<td>-30.1 / -30.6</td>
+<td>12.06 / 11.81</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HSMM_t(2)</td>
+<td>1</td>
+<td>0.997 / 0.997</td>
+<td>0.2 / 0.2</td>
+<td>9.5 / 9.5</td>
+<td>0.34 / 0.34</td>
+<td>7.2 / 7.2</td>
+</tr>
+<tr>
+<th>10</th>
+<td>HSMM_t(2)</td>
+<td>2</td>
+<td>0.984 / 0.984</td>
+<td>0.5 / 0.5</td>
+<td>-6.0 / -6.0</td>
+<td>2.10 / 2.10</td>
+<td>5.7 / 5.6</td>
+</tr>
+<tr>
+<th>11</th>
+<td>HSMM_t(3)</td>
+<td>1</td>
+<td>0.996 / 0.990</td>
+<td>0.2 / 7.4</td>
+<td>10.3 / 10.5</td>
+<td>0.26 / 0.25</td>
+<td>7.4 / 6.7</td>
+</tr>
+<tr>
+<th>12</th>
+<td>HSMM_t(3)</td>
+<td>2</td>
+<td>0.930 / 0.979</td>
+<td>2.3 / 10.5</td>
+<td>-0.6 / 1.3</td>
+<td>1.48 / 1.16</td>
+<td>404.8 / 22.4</td>
+</tr>
+<tr>
+<th>13</th>
+<td>HSMM_t(3)</td>
+<td>3</td>
+<td>0.981 / 0.983</td>
+<td>6.8 / 5.2</td>
+<td>-12.9 / -12.2</td>
+<td>4.94 / 4.96</td>
+<td>7.1 / 7.2</td>
+</tr>
+<tr>
+<th>14</th>
+<td>HSMM_t(4)</td>
+<td>1</td>
+<td>0.994 / 0.987</td>
+<td>0.2 / 8.9</td>
+<td>10.6 / 10.6</td>
+<td>0.23 / 0.23</td>
+<td>7.7 / 6.8</td>
+</tr>
+<tr>
+<th>15</th>
+<td>HSMM_t(4)</td>
+<td>2</td>
+<td>0.926 / 0.957</td>
+<td>2.1 / 18.6</td>
+<td>2.4 / 4.1</td>
+<td>1.11 / 0.86</td>
+<td>350.3 / 24.8</td>
+</tr>
+<tr>
+<th>16</th>
+<td>HSMM_t(4)</td>
+<td>3</td>
+<td>0.930 / 0.931</td>
+<td>33.6 / 34.3</td>
+<td>-3.1 / -1.9</td>
+<td>2.37 / 2.22</td>
+<td>77.1 / 49.0</td>
+</tr>
+<tr>
+<th>17</th>
+<td>HSMM_t(4)</td>
+<td>4</td>
+<td>0.979 / 0.981</td>
+<td>4.3 / 3.9</td>
+<td>-30.2 / -29.3</td>
+<td>10.00 / 9.56</td>
+<td>15.1 / 13.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b4fb5bd7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-Continuous-time-HMMs-(Table-A4)">7. Continuous-time HMMs (Table A4)<a class="anchor-link" href="#7.-Continuous-time-HMMs-(Table-A4)">¶</a></h2><p>A four-state discrete HMM has 12 free transition probabilities. The continuous-time version lets each state move only
+to its two neighbours (state 1 and state 4 count as neighbours), so it needs 8 rates, and P(one day) = expm(Q) still
+allows any move within a day. The three-state model uses the paper's layout with a dummy copy of the middle state.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a1ae4d53">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"tableA4"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>Chain state</th>
+<th>Q row mine</th>
+<th>Q row paper</th>
+<th>mu x 1e4 mine / paper</th>
+<th>var x 1e4 mine (SE) / paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>CTHMM_N(3)</td>
+<td>1</td>
+<td>-0.017 0.017 0.000 0.000</td>
+<td>-0.014 0.014 0.000 0.000</td>
+<td>10.6 / 10.6</td>
+<td>0.32 (0.01) / 0.32</td>
+</tr>
+<tr>
+<th>1</th>
+<td>CTHMM_N(3)</td>
+<td>2</td>
+<td>0.000 -0.499 0.499 0.000</td>
+<td>0.000 -0.020 0.020 0.000</td>
+<td>0.7 / 0.8</td>
+<td>1.28 (0.05) / 1.29</td>
+</tr>
+<tr>
+<th>2</th>
+<td>CTHMM_N(3)</td>
+<td>3</td>
+<td>0.016 0.000 -0.023 0.007</td>
+<td>0.048 0.000 -0.068 0.020</td>
+<td>0.7 / 0.8</td>
+<td>1.28 (0.05) / 1.29</td>
+</tr>
+<tr>
+<th>3</th>
+<td>CTHMM_N(3)</td>
+<td>4</td>
+<td>0.000 0.030 0.000 -0.030</td>
+<td>0.005 0.019 0.000 -0.024</td>
+<td>-12.9 / -14.6</td>
+<td>7.06 (0.51) / 7.12</td>
+</tr>
+<tr>
+<th>4</th>
+<td>CTHMM_N(4)</td>
+<td>1</td>
+<td>-0.022 0.022 0.000 0.000</td>
+<td>-0.018 0.017 0.000 0.001</td>
+<td>10.8 / 11.1</td>
+<td>0.29 (0.02) / 0.29</td>
+</tr>
+<tr>
+<th>5</th>
+<td>CTHMM_N(4)</td>
+<td>2</td>
+<td>0.021 -0.031 0.010 0.000</td>
+<td>0.015 -0.020 0.005 0.000</td>
+<td>3.7 / 3.6</td>
+<td>0.96 (0.06) / 0.95</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CTHMM_N(4)</td>
+<td>3</td>
+<td>0.000 0.017 -0.027 0.009</td>
+<td>0.000 0.010 -0.015 0.005</td>
+<td>-3.7 / -3.2</td>
+<td>2.38 (0.18) / 2.39</td>
+</tr>
+<tr>
+<th>7</th>
+<td>CTHMM_N(4)</td>
+<td>4</td>
+<td>0.000 0.000 0.051 -0.051</td>
+<td>0.005 0.000 0.029 -0.034</td>
+<td>-28.6 / -29.2</td>
+<td>12.24 (1.58) / 12.29</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66366cd9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Means and variances match Table A4 closely, and my CTHMM_N(4) is +0.0010
+per return from the paper's likelihood. The rates differ in one place that matters later. My fit sets the direct rates
+between state 1 and state 4 to zero, where the paper's Q has small positive ones. My four-state CTHMM's log-likelihood is only
+0.5 below the unrestricted four-state HMM's; the paper's is
+6 below.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0c4a378a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Model-selection-(Table-4)">8. Model selection (Table 4)<a class="anchor-link" href="#8.-Model-selection-(Table-4)">¶</a></h2><p>With every model fitted, AIC and BIC decide between them. I use the paper's parameter counts so that the rankings
+compare; mine differ only for the three-state CTHMM, where the printed Q has more free rates than Table 4 counts.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=00bbe22b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table4"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>Parameters (paper / mine)</th>
+<th>Log-lik paper</th>
+<th>Log-lik mine</th>
+<th>Per return, mine minus paper</th>
+<th>BIC paper</th>
+<th>BIC mine</th>
+<th>AIC mine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>HMM_N(2)</td>
+<td>7 / 7</td>
+<td>15,984</td>
+<td>15,972</td>
+<td>+0.0001</td>
+<td>-31,908</td>
+<td>-31,884</td>
+<td>-31,930</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HSMM_N(2)</td>
+<td>9 / 9</td>
+<td>16,062</td>
+<td>16,049</td>
+<td>-0.0000</td>
+<td>-32,048</td>
+<td>-32,022</td>
+<td>-32,080</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HSMM_t(2)</td>
+<td>11 / 11</td>
+<td>16,137</td>
+<td>16,123</td>
+<td>-0.0002</td>
+<td>-32,180</td>
+<td>-32,152</td>
+<td>-32,224</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HMM_N(3)</td>
+<td>14 / 14</td>
+<td>16,214</td>
+<td>16,201</td>
+<td>-0.0000</td>
+<td>-32,309</td>
+<td>-32,283</td>
+<td>-32,374</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HSMM_N(3)</td>
+<td>17 / 17</td>
+<td>16,227</td>
+<td>16,213</td>
+<td>-0.0002</td>
+<td>-32,308</td>
+<td>-32,281</td>
+<td>-32,392</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HSMM_t(3)</td>
+<td>20 / 20</td>
+<td>16,245</td>
+<td>16,235</td>
+<td>+0.0006</td>
+<td>-32,319</td>
+<td>-32,300</td>
+<td>-32,430</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CTHMM_N(3)</td>
+<td>13 / 15</td>
+<td>16,209</td>
+<td>16,201</td>
+<td>+0.0010</td>
+<td>-32,306</td>
+<td>-32,292</td>
+<td>-32,376</td>
+</tr>
+<tr>
+<th>7</th>
+<td>HMM_N(4)</td>
+<td>23 / 23</td>
+<td>16,262</td>
+<td>16,249</td>
+<td>-0.0001</td>
+<td>-32,328</td>
+<td>-32,301</td>
+<td>-32,451</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HSMM_N(4)</td>
+<td>27 / 27</td>
+<td>16,273</td>
+<td>16,260</td>
+<td>-0.0001</td>
+<td>-32,316</td>
+<td>-32,289</td>
+<td>-32,465</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HSMM_t(4)</td>
+<td>31 / 31</td>
+<td>16,284</td>
+<td>16,270</td>
+<td>-0.0001</td>
+<td>-32,303</td>
+<td>-32,277</td>
+<td>-32,479</td>
+</tr>
+<tr>
+<th>10</th>
+<td>CTHMM_N(4)</td>
+<td>19 / 19</td>
+<td>16,256</td>
+<td>16,248</td>
+<td>+0.0010</td>
+<td>-32,350</td>
+<td>-32,334</td>
+<td>-32,458</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=184811d9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_bic.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-03.webp" width="1062" height="720" alt="Figure 3 from the section &quot;8. Model selection (Table 4)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=826ef671">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The rankings replicate. BIC picks CTHMM_N(4) and AIC picks
+HSMM_t(4), as in the paper, and the gaps between models in Figure 6 sit close to the
+paper's. Section 5.2 of the paper adds that no five-state CTHMM beat the four-state one on BIC. Here the best of ten
+starts does, by 7.3, so that claim fails. The paper found the five-state
+likelihood very multimodal; with more starts a better maximum turned up.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=90b71adc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Do-the-fitted-models-reproduce-the-stylised-facts?-(Tables-2-and-3)">9. Do the fitted models reproduce the stylised facts? (Tables 2 and 3)<a class="anchor-link" href="#9.-Do-the-fitted-models-reproduce-the-stylised-facts?-(Tables-2-and-3)">¶</a></h2><p>For each model I simulate 500,000 returns and compare their moments and the autocorrelation of
+their squared returns with the data, on raw returns and after clipping outliers at 4
+standard deviations.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=62f051bf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>Mean</th>
+<th>Std. dev.</th>
+<th>Skewness</th>
+<th>Kurtosis</th>
+<th>Kurtosis paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Data (mine)</td>
+<td>0.00034</td>
+<td>0.0122</td>
+<td>-0.24</td>
+<td>11.3</td>
+<td>11.3</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HMM_N(2)</td>
+<td>0.00039</td>
+<td>0.0121</td>
+<td>-0.17</td>
+<td>5.6</td>
+<td>5.6</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HSMM_N(2)</td>
+<td>0.00037</td>
+<td>0.0119</td>
+<td>-0.25</td>
+<td>6.6</td>
+<td>6.5</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HSMM_t(2)</td>
+<td>0.00041</td>
+<td>0.0120</td>
+<td>-0.17</td>
+<td>12.1</td>
+<td>12.0</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HMM_N(3)</td>
+<td>0.00033</td>
+<td>0.0121</td>
+<td>-0.24</td>
+<td>8.3</td>
+<td>8.2</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HSMM_N(3)</td>
+<td>0.00036</td>
+<td>0.0120</td>
+<td>-0.25</td>
+<td>8.6</td>
+<td>8.4</td>
+</tr>
+<tr>
+<th>6</th>
+<td>HSMM_t(3)</td>
+<td>0.00036</td>
+<td>0.0122</td>
+<td>-0.21</td>
+<td>14.0</td>
+<td>14.0</td>
+</tr>
+<tr>
+<th>7</th>
+<td>CTHMM_N(3)</td>
+<td>0.00034</td>
+<td>0.0121</td>
+<td>-0.20</td>
+<td>8.2</td>
+<td>8.7</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HMM_N(4)</td>
+<td>0.00034</td>
+<td>0.0121</td>
+<td>-0.37</td>
+<td>10.9</td>
+<td>10.3</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HSMM_N(4)</td>
+<td>0.00039</td>
+<td>0.0119</td>
+<td>-0.29</td>
+<td>10.4</td>
+<td>10.5</td>
+</tr>
+<tr>
+<th>10</th>
+<td>HSMM_t(4)</td>
+<td>0.00034</td>
+<td>0.0122</td>
+<td>-0.32</td>
+<td>12.1</td>
+<td>11.5</td>
+</tr>
+<tr>
+<th>11</th>
+<td>CTHMM_N(4)</td>
+<td>0.00035</td>
+<td>0.0122</td>
+<td>-0.29</td>
+<td>10.9</td>
+<td>10.7</td>
+</tr>
+<tr>
+<th>12</th>
+<td>GMM(2)</td>
+<td>0.00034</td>
+<td>0.0121</td>
+<td>-0.29</td>
+<td>7.1</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>13</th>
+<td>GMM(3)</td>
+<td>0.00035</td>
+<td>0.0122</td>
+<td>-0.17</td>
+<td>10.2</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>14</th>
+<td>GMM(4)</td>
+<td>0.00036</td>
+<td>0.0122</td>
+<td>-0.22</td>
+<td>10.5</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ea1bd600">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The tails replicate. The two-state normal models give a kurtosis of 5.6 and
+6.6, below the data's bootstrap interval (lower end
+8.5), while all four-state models land inside it. Every model's simulated kurtosis is close
+to its value in the paper's Table 3.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=aeb0cc77">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table2"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>MSE mine</th>
+<th>MSE paper</th>
+<th>WMSE mine</th>
+<th>WMSE paper</th>
+<th>Outlier MSE mine</th>
+<th>Outlier MSE paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>HMM_N(2)</td>
+<td>7.8</td>
+<td>7.9</td>
+<td>4.5</td>
+<td>4.6</td>
+<td>13.0</td>
+<td>13.1</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HSMM_N(2)</td>
+<td>9.2</td>
+<td>9.1</td>
+<td>3.7</td>
+<td>3.6</td>
+<td>14.0</td>
+<td>14.0</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HSMM_t(2)</td>
+<td>15.0</td>
+<td>15.7</td>
+<td>4.4</td>
+<td>4.6</td>
+<td>14.1</td>
+<td>15.1</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HMM_N(3)</td>
+<td>4.0</td>
+<td>4.4</td>
+<td>2.5</td>
+<td>3.2</td>
+<td>5.3</td>
+<td>6.1</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HSMM_N(3)</td>
+<td>3.1</td>
+<td>3.3</td>
+<td>1.8</td>
+<td>2.0</td>
+<td>4.0</td>
+<td>4.1</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HSMM_t(3)</td>
+<td>9.2</td>
+<td>9.2</td>
+<td>3.2</td>
+<td>3.4</td>
+<td>5.2</td>
+<td>5.1</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CTHMM_N(3)</td>
+<td>4.2</td>
+<td>4.2</td>
+<td>2.9</td>
+<td>3.2</td>
+<td>5.8</td>
+<td>6.1</td>
+</tr>
+<tr>
+<th>7</th>
+<td>HMM_N(4)</td>
+<td>3.7</td>
+<td>4.0</td>
+<td>2.1</td>
+<td>2.2</td>
+<td>3.1</td>
+<td>3.4</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HSMM_N(4)</td>
+<td>2.8</td>
+<td>2.4</td>
+<td>1.6</td>
+<td>1.0</td>
+<td>2.2</td>
+<td>1.8</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HSMM_t(4)</td>
+<td>3.8</td>
+<td>3.4</td>
+<td>1.4</td>
+<td>1.1</td>
+<td>1.7</td>
+<td>1.4</td>
+</tr>
+<tr>
+<th>10</th>
+<td>CTHMM_N(4)</td>
+<td>3.9</td>
+<td>1.9</td>
+<td>2.0</td>
+<td>1.3</td>
+<td>3.0</td>
+<td>1.3</td>
+</tr>
+<tr>
+<th>11</th>
+<td>GMM(2)</td>
+<td>24.0</td>
+<td>n/a</td>
+<td>7.5</td>
+<td>n/a</td>
+<td>33.6</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>12</th>
+<td>GMM(3)</td>
+<td>24.1</td>
+<td>n/a</td>
+<td>7.5</td>
+<td>n/a</td>
+<td>33.7</td>
+<td>n/a</td>
+</tr>
+<tr>
+<th>13</th>
+<td>GMM(4)</td>
+<td>24.1</td>
+<td>n/a</td>
+<td>7.5</td>
+<td>n/a</td>
+<td>33.7</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f23b3d47">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_acf.png"</span><span class="p">);</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_acf_outlier.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-04.webp" width="1456" height="631" alt="Figure 4 from the section &quot;9. Do the fitted models reproduce the stylised facts? (Tables 2 and 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-05.webp" width="1456" height="631" alt="Figure 5 from the section &quot;9. Do the fitted models reproduce the stylised facts? (Tables 2 and 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=de7c4eb4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Most of Table 2 replicates as well; the two- and three-state models come out close to the printed values. Among two-state models
+the HMM fits the low lags better (MSE 0.0078 against 0.0092) and the
+HSMM the high lags (WMSE 0.0037 against 0.0045), as in the paper.
+The three-state CTHMM fits about as well as the three-state HMM.</p>
+<p>The exception is my CTHMM_N(4). Its MSE is 0.0039, worse than the three-state HSMM_N
+(0.0031), so claim 11 fails; the paper has 1.9 x 1e-3. On the
+outlier-corrected data it does beat every three-state model (claim 13). Figure 5 shows that the fitted CTHMM_N(4)
+still reproduces the Taylor effect.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=85997760">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_taylor_sim.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-06.webp" width="1455" height="601" alt="Figure 6 from the section &quot;9. Do the fitted models reproduce the stylised facts? (Tables 2 and 3)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c0c33b9d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Post-hoc:-the-paper's-own-four-state-CTHMM-on-my-data">10. Post hoc: the paper's own four-state CTHMM on my data<a class="anchor-link" href="#10.-Post-hoc:-the-paper's-own-four-state-CTHMM-on-my-data">¶</a></h2><p>Both failed claims involve the CTHMMs, so after seeing them I added two checks, labelled in <code>config.yaml</code> and not
+scored. The first puts the parameters printed in Table A4 into my data. The second repeats the simulation with
+5 seeds to see how much of the MSE is noise.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d89ea96e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The paper's parameters give a log-likelihood 7.6 below my fit
+(16,240.6 against 16,248.2). A refit started
+from them climbs back to my solution (16,248.2), with the direct rates between
+state 1 and state 4 going to zero. Yet the paper's parameters reproduce the autocorrelation of squared returns better:
+MSE 2.55 against my 3.89 (x 1e-3, mean of the
+seeds), and 1.58 against 3.35 on
+outlier-corrected returns. The seed-to-seed standard deviation is at most
+0.29, so the gap is real.</p>
+<p>So the good ACF fit the paper reports for this model comes from a point that is not the likelihood maximum on my data.
+The small direct jumps between the calmest and the most turbulent state make volatility shocks last longer in
+simulation, but the data's likelihood does not ask for them. Whether msm stopped short or the paper's data differ
+enough to move the maximum, I cannot tell from here.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=47ce1183">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-Extension:-after-the-paper's-sample">11. Extension: after the paper's sample<a class="anchor-link" href="#11.-Extension:-after-the-paper's-sample">¶</a></h2><p>The paper's sample ends in 2013, so I ask three more questions. Does the chosen model still predict well on 2013-2025, with its parameters
+frozen at the 1993-2013 fit? Does BIC still choose it when every model is refitted on the whole 1993-2025 sample? And
+do the regimes it finds look like market history?</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ef3ae05f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"extension"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model</th>
+<th>OOS mean log-score</th>
+<th>CTHMM_N(4) minus model (HAC SE)</th>
+<th>Full-sample BIC minus best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>HMM_N(2)</td>
+<td>3.3096</td>
+<td>+0.0576 (0.0165)</td>
+<td>+818</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HSMM_N(2)</td>
+<td>3.3186</td>
+<td>+0.0486 (0.0137)</td>
+<td>+633</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HSMM_t(2)</td>
+<td>3.3433</td>
+<td>+0.0239 (0.0077)</td>
+<td>+347</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HMM_N(3)</td>
+<td>3.3562</td>
+<td>+0.0111 (0.0047)</td>
+<td>+138</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HSMM_N(3)</td>
+<td>3.3568</td>
+<td>+0.0105 (0.0046)</td>
+<td>+132</td>
+</tr>
+<tr>
+<th>5</th>
+<td>HSMM_t(3)</td>
+<td>3.3625</td>
+<td>+0.0047 (0.0034)</td>
+<td>+85</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CTHMM_N(3)</td>
+<td>3.3560</td>
+<td>+0.0113 (0.0047)</td>
+<td>+129</td>
+</tr>
+<tr>
+<th>7</th>
+<td>HMM_N(4)</td>
+<td>3.3675</td>
+<td>-0.0003 (0.0004)</td>
+<td>+34</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HSMM_N(4)</td>
+<td>3.3711</td>
+<td>-0.0039 (0.0019)</td>
+<td>+40</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HSMM_t(4)</td>
+<td>3.3712</td>
+<td>-0.0040 (0.0020)</td>
+<td>+50</td>
+</tr>
+<tr>
+<th>10</th>
+<td>CTHMM_N(4)</td>
+<td>3.3672</td>
+<td>reference</td>
+<td>+0</td>
+</tr>
+<tr>
+<th>11</th>
+<td>GMM(2)</td>
+<td>3.2412</td>
+<td>+0.1260 (0.0174)</td>
+<td>+1,866</td>
+</tr>
+<tr>
+<th>12</th>
+<td>GMM(3)</td>
+<td>3.2589</td>
+<td>+0.1084 (0.0133)</td>
+<td>+1,658</td>
+</tr>
+<tr>
+<th>13</th>
+<td>GMM(4)</td>
+<td>3.2627</td>
+<td>+0.1045 (0.0132)</td>
+<td>+1,644</td>
+</tr>
+<tr>
+<th>14</th>
+<td>CTHMM_N(5)</td>
+<td>3.3709</td>
+<td>-0.0037 (0.0031)</td>
+<td>-20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=034ccc24">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_oos.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-07.webp" width="1650" height="631" alt="Figure 7 from the section &quot;11. Extension: after the paper&#x27;s sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=904cc2a0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Out of sample, over 3,131 trading days, CTHMM_N(4) scores better than every two- and
+three-state model; the closest is HSMM_t(3), behind by
+0.0047 per day. It does not score best overall: HSMM_t(4) is ahead by
+0.0040 per day (12.4 log-likelihood points
+over twelve years). The memoryless mixture falls 327 points behind over the
+same days.</p>
+<p>Refitted on all 8,167 returns, BIC still picks CTHMM_N(4) among
+the paper's eleven models. The five-state CTHMM is lower again, by
+19.9, so with more data the case for a fifth state grows.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=66082b05">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"regimes"</span><span class="p">);</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_regimes.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-08.webp" width="1456" height="887" alt="Figure 8 from the section &quot;11. Extension: after the paper&#x27;s sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=946e76b3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The four regimes read like market history. The calmest has an annualised volatility of
+7% and holds 35% of days; the most
+turbulent, at 60%, holds 3%. That
+turbulent state has a smoothed probability above one half on
+100% of the trading days of October 2008 and
+100% of March 2020.</p>
+<p>The last check compares how long regimes last with and without memory.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=eb23c06b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig9_persistence.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hmm-regimes-nystrup-madsen-lindstrom-2015/fig-09.webp" width="1456" height="631" alt="Figure 9 from the section &quot;11. Extension: after the paper&#x27;s sample&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85d812e1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>In the paper window the most likely state of HMM_N(3) changes 82
+times, a regime lasting 61 trading days on average. The most
+likely component of the three-component mixture changes 2,382 times, every
+2.1 days. A mixture can label days, but only a model with memory
+gives regimes long enough to act on.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2d2df252">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="12.-The-claims">12. The claims<a class="anchor-link" href="#12.-The-claims">¶</a></h2><p>Each claim and its threshold were fixed in <code>config.yaml</code> before the first fit.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7c6a35dc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Data: mean, sd, skewness and kurtosis inside the paper's intervals, kurtosis within 0.5</td>
+<td>kurtosis 11.25</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Data: returns beyond 3 sd within 5 of the paper's 81</td>
+<td>81 returns</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Data: autocorrelation of |r|^theta highest at theta = 1 (Taylor effect)</td>
+<td>highest at theta = 1.0</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>HMM_N(2-4) log-likelihood per return within 0.005 of Table 4</td>
+<td>largest gap 0.0001</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>HMM_N(2-3) state variances within 15% and diagonal transitions within 0.01 of Table A1</td>
+<td>variance off by up to 1%, gamma_ii by up to 0.001</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>5</th>
+<td>CTHMM_N(4) log-likelihood within 0.005 per return and variances within 15% of Table A4</td>
+<td>gap +0.0010, variance off by up to 1%</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>6</th>
+<td>All six HSMMs: log-likelihood per return within 0.005 of Table 4</td>
+<td>largest gap 0.0006</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>7</th>
+<td>BIC selects CTHMM_N(4)</td>
+<td>CTHMM_N(4)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>AIC selects HSMM_t(4)</td>
+<td>HSMM_t(4)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Two-state normal models too thin-tailed; all four-state models inside the kurtosis interval</td>
+<td>HMM_N(2) 5.6, HSMM_N(2) 6.6, HMM_N(4) 10.9, HSMM_N(4) 10.4, HSMM_t(4) 12.1, CTHMM_N(4) 10.9</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>CTHMM_N(4) beats every three-state model on MSE and WMSE</td>
+<td>3.9 vs best three-state 3.1 (x 1e-3)</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>11</th>
+<td>HMM_N(2) better at low lags (MSE), HSMM_N(2) at high lags (WMSE)</td>
+<td>MSE 7.8 vs 9.2; WMSE 4.5 vs 3.7 (x 1e-3)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Outlier-corrected: CTHMM_N(4) beats every three-state model on MSE</td>
+<td>3.0 vs best three-state 4.0 (x 1e-3)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>A five-state CTHMM does not beat the four-state one on BIC</td>
+<td>BIC difference -7.3</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>14</th>
+<td>CTHMM_N(3) fits the squared-return ACF about as well as HMM_N(3) (MSE within 25%)</td>
+<td>+6%</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>15</th>
+<td>CTHMM_N(4) reproduces the Taylor effect in simulation</td>
+<td>highest at theta = 1.0</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>16</th>
+<td>Extension: memoryless GMM(k) at least 100 BIC worse than HMM_N(k), k = 2-4</td>
+<td>k=2: +621, k=3: +921, k=4: +958</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>17</th>
+<td>Extension: 2013-2025 out of sample, CTHMM_N(4) scores at least as well as every 2- and 3-state model</td>
+<td>closest rival HSMM_t(3), gap +0.0047 per day</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>18</th>
+<td>Extension: refit on 1993-2025, BIC still selects CTHMM_N(4)</td>
+<td>CTHMM_N(4)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>19</th>
+<td>Extension: turbulent state covers most days of October 2008 and March 2020</td>
+<td>2008-10: 100%, 2020-03: 100%</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>20</th>
+<td>Extension: HMM_N(3) regimes change less than a tenth as often as GMM(3) labels</td>
+<td>ratio 0.034</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c8041b86">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="13.-Re-evaluation">13. Re-evaluation<a class="anchor-link" href="#13.-Re-evaluation">¶</a></h2><p>What replicates. Nearly all of it. The data facts (moments, extreme days, the Taylor effect), all eleven
+log-likelihoods, the HMM and HSMM parameters, the AIC and BIC choices, the tails of the simulated models and most of
+the ACF errors in Table 2 come back close to the printed values. The paper's main message holds: two regimes are too
+few, and a four-state model in continuous time is what BIC picks from its set.</p>
+<p>What does not, and why, in order of how much it matters.</p>
+<ol>
+<li>The four-state CTHMM's ACF fit (claim 11). My maximum-likelihood fit reproduces the autocorrelation of squared
+returns worse than the paper's parameters do, and the paper's parameters are not a maximum on my data. The good
+ACF fit in Table 2 seems to depend on where the optimiser stopped.</li>
+<li>The five-state CTHMM (claim 14). It beats the four-state model on BIC here, in the paper window and more clearly
+on the full sample. The paper reports failing to find such a fit; ten starts found one.</li>
+<li>Smaller gaps: the four-state HSMMs' ACF errors are a little higher than printed, and my series is four returns
+shorter than the paper's for reasons I cannot trace.</li>
+</ol>
+<p>What I got wrong. I expected the CTHMM to be the easy part, since it has the fewest parameters, and the HSMMs the hard
+part. It was the other way round: the HSMMs matched the paper at once, and the CTHMM needed a post hoc check to
+explain.</p>
+<p>Against my proposal. The proposal worried about the HSMM method and the negative binomial parameterisation; neither
+caused trouble (the sojourn parameters match Table A2). It did not foresee that the CTHMM would be the model that
+disagrees.</p>
+<p>Changes after pre-registration. One block added to <code>config.yaml</code> under <code>post_hoc</code> (the paper's Table A4 parameters on
+my data, and repeated simulation seeds), reported next to the registered results and never scored. No registered
+setting or threshold was changed.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d5afea37">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="14.-Wrap-up">14. Wrap up<a class="anchor-link" href="#14.-Wrap-up">¶</a></h2><p>How many hidden regimes do daily stock returns need? More than two. With two regimes no model reproduces the fat
+tails, and the memory of squared returns dies out too early. Three or four regimes fix most of both, and a four-state
+continuous-time HMM gets there with fewer parameters than the discrete-time models, which is why BIC picks it, in the
+paper and here. It also holds up on twelve years it never saw, beating every smaller model. Two caveats from this
+replication: its parameters at the likelihood maximum reproduce volatility clustering less well than the paper's
+printed ones, and a fifth regime already pays for itself on BIC. For reading market history, the regimes only mean
+something with the Markov chain: without memory the "regime" changes every
+2.1 days.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=675cc028">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Nystrup, P., Madsen, H. and Lindstrom, E. (2015). Stylised facts of financial time series and hidden Markov models
+in continuous time. Quantitative Finance 15(9), 1531-1541.</li>
+<li>Rydén, T., Teräsvirta, T. and Åsbrink, S. (1998). Stylized facts of daily return series and the hidden Markov model.
+Journal of Applied Econometrics 13, 217-244.</li>
+<li>Bulla, J. and Bulla, I. (2006). Stylized facts of financial time series and hidden semi-Markov models.
+Computational Statistics and Data Analysis 51, 2192-2209.</li>
+<li>Langrock, R. and Zucchini, W. (2011). Hidden Markov models with arbitrary state dwell-time distributions.
+Computational Statistics and Data Analysis 55, 715-724.</li>
+<li>Granger, C. W. J. and Ding, Z. (1995). Some properties of absolute return: an alternative measure of risk. Annales
+d'Economie et de Statistique 40, 67-91.</li>
+<li>Zucchini, W. and MacDonald, I. L. (2009). Hidden Markov Models for Time Series: An Introduction Using R. Chapman and
+Hall.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
