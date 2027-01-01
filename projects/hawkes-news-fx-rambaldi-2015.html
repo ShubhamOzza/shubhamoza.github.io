@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Do Fed Announcements Need Their Own Term in a Hawkes Model? Replicating Rambaldi, Pennesi and Lillo (2015)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Rambaldi, M., Pennesi, P. and Lillo, F. (2015), &quot;Modeling FX market activity around macroeconomic news: a Hawkes process approach&quot;,…">
+<meta property="og:title" content="Do Fed Announcements Need Their Own Term in a Hawkes Model? Replicating Rambaldi, Pennesi and Lillo (2015)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Rambaldi, M., Pennesi, P. and Lillo, F. (2015), &quot;Modeling FX market activity around macroeconomic news: a Hawkes process approach&quot;,…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">Do Fed Announcements Need Their Own Term in a Hawkes Model? Replicating Rambaldi, Pennesi and Lillo (2015)</div><a class="repo" href="https://github.com/ShubhamOzza/hawkes-news-fx-rambaldi-2015" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e8a6511">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="Do-Fed-announcements-need-their-own-term-in-a-Hawkes-model-of-currency-trading?-Replicating-Rambaldi,-Pennesi-and-Lillo-(2015)-on-currency-ETFs">Do Fed announcements need their own term in a Hawkes model of currency trading? Replicating Rambaldi, Pennesi and Lillo (2015) on currency ETFs<a class="anchor-link" href="#Do-Fed-announcements-need-their-own-term-in-a-Hawkes-model-of-currency-trading?-Replicating-Rambaldi,-Pennesi-and-Lillo-(2015)-on-currency-ETFs">¶</a></h1><p>Replication of Rambaldi, M., Pennesi, P. and Lillo, F. (2015), "Modeling FX market activity around macroeconomic news:
+a Hawkes process approach", Physical Review E 91, 012819 (arXiv:1405.6047). An independent project for my portfolio;
+the idea of modelling news diffusion with Hawkes processes came from a set of quant project posts. No code was taken
+from them.</p>
+<p>Short version. A Hawkes process is a model for events that trigger more events: every best-quote change raises the
+chance of another one for a while. The paper fits that model to three currency pairs and finds that almost all
+activity looks self-generated (the branching ratio n is close to 1). It then adds a second kernel that fires at the
+time of a scheduled macro release. The fit gets much better after releases that move the market, n drops once the
+release has its own term, and some activity arrives before the release because traders know when it is coming.</p>
+<p>I test the same models on best-quote changes in three currency ETFs (FXE, FXY, FXB) around
+110 Federal Reserve releases from 2019 to 2025: 55 FOMC statements and
+55 sets of minutes, all at 14:00 ET.</p>
+<p>Main results. The news term earns its place: it lowers AIC in 97% of the
+329 windows, and the no-news model's relative likelihood is
+1.5e-04 after high-impact releases against 0.11 after
+low-impact ones. The power-law kernel beats the double exponential on 96% of control
+days. Two of the paper's finer findings do not carry over. Adding the news term does not raise the baseline mu; mu
+falls in most windows. And in Table V the amplitude alpha_N differs between high- and low-impact
+releases for FXE, where the paper found a difference only in its ratio to the decay. The nanosecond timestamps of US quote data also push the power-law kernel onto the
+edges of its range; with the paper's own 100 ms treatment, applied post hoc, tau0 and the residual tests land close
+to the paper's. 14 of my 22 pre-registered claims hold.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=10132ef6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>hawkesnews</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any
+quote was downloaded and before any model was fitted; the one block added later is labelled <code>post_hoc</code>.
+<code>paper/targets.json</code> holds the paper's numbers, read from its text by <code>tools/extract_targets.py</code> with page
+references, and <code>reports/results.json</code> holds what the run produced.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ab8d3add">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hawkesnews</span><span class="w"> </span><span class="kn">import</span> <span class="n">model</span><span class="p">,</span> <span class="n">sim</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hawkesnews.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="n">t</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fig</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"releases"</span><span class="p">],</span> <span class="s2">"releases,"</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="s2">"windows"</span><span class="p">][</span><span class="s2">"n_windows"</span><span class="p">],</span> <span class="s2">"ETF windows,"</span><span class="p">,</span>
+      <span class="n">res</span><span class="p">[</span><span class="s2">"control"</span><span class="p">][</span><span class="s2">"n_sessions"</span><span class="p">],</span> <span class="s2">"control sessions,"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'data'</span><span class="p">][</span><span class="s1">'events_total'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> events in the windows"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>110 releases, 329 ETF windows, 327 control sessions, 1,826,061 events in the windows
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7102a874">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The counts line up with the plan. Each of the 110 releases gives one window per ETF, less
+1 window with fewer than 200 best-quote changes. Each release also
+has one control session per ETF on the trading day before it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=48f55628">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>The object is the rate of changes of the best bid or best ask, treated as a point process in continuous time.</p>
+<pre><code>Hawkes intensity (4)      lambda(t) = mu + sum_{t_i &lt; t} phi(t - t_i)         n = integral of phi = share of activity
+                                                                                 that is self-generated; stationary if n &lt; 1
+Double exponential (6)    phi(t) = alpha_A exp(-beta_A t) + alpha_B exp(-beta_B t)
+Power law (7)-(8)         phi(t) = (n/Z) [sum_{k&lt;M} a_k^-p exp(-t/a_k) - S exp(-t/a_-1)],  a_k = tau0 m^k,  M = 15, m = 5
+News term (9), (12)       lambda(t) = mu + sum phi(t - t_i) + sum_{z_j &lt; t} alpha_N exp(-beta_N (t - z_j))
+Non-causal term (18)      ... + sum_{z_j &gt; t} alpha_NC exp(beta_NC (t - z_j))   activity that anticipates a known release time
+Estimation (A17)          exact log-likelihood on each window, O(N) recursions, 10 starting points, box constraints
+Window (Section IV)       3 hours centred on the release (news at t = 5400 s), one release per window
+Impact theta (1)          events in the minute after the release / moving average of the previous minutes
+Model choice              AIC = 2k - 2 ln L, BIC = k ln N - 2 ln L, relative likelihood exp((AIC_min - AIC_i) / 2)
+Simulation (App. B)       25 paths per window and model; simulated / real counts in the 5 minutes after and before
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market</td>
+<td>EBS interbank quotes, EUR/USD, EUR/JPY, USD/JPY, 2012</td>
+<td>SIP best quotes of the FXE, FXY and FXB currency ETFs, 2019-2025</td>
+</tr>
+<tr>
+<td>Time stamps</td>
+<td>0.1 s, randomized inside the slot</td>
+<td>nanoseconds, same-stamp updates merged (the paper's treatment post hoc)</td>
+</tr>
+<tr>
+<td>News</td>
+<td>266 isolated Medium and High releases from the DailyFX calendar</td>
+<td>110 FOMC statements (High) and minutes (Medium) from the Fed's calendar</td>
+</tr>
+<tr>
+<td>Section III</td>
+<td>every day, 07:30-16:30 London</td>
+<td>the regular session of the trading day before each release</td>
+</tr>
+<tr>
+<td>Surprise S</td>
+<td>actual minus forecast</td>
+<td>no forecasts exist for FOMC releases, so not replicated</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>none</td>
+<td>estimator check on simulated data; a press-conference refit (post hoc)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7875d98b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-design">2. The design<a class="anchor-link" href="#2.-The-design">¶</a></h2><p>Everything in this table was fixed in <code>config.yaml</code> before I downloaded any quotes, except the two rows marked post
+hoc. The paper leaves a few choices open, so I made them and wrote down why.</p>
+<p>The work follows the usual modelling sequence. I state the model and its claims and check that the estimator can find
+known parameters. Then I get the data and profile it, fit the baseline (no news) and the challenger (news term),
+compare them by likelihood and by simulation, and test the finer claims.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b2c68cac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">design</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"Instruments"</span><span class="p">,</span> <span class="s2">"FXE, FXY, FXB currency ETFs"</span><span class="p">,</span> <span class="s2">"EBS data is licensed; the ETFs trade the same exchange rates. UUP had 20 quote changes in a busy window, so it is out"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"News"</span><span class="p">,</span> <span class="s2">"FOMC statements and minutes, 14:00 ET"</span><span class="p">,</span> <span class="s2">"exact, pre-announced times inside the US session; Alpaca's news feed starts in 2026 and stamps headlines in batches"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Sample"</span><span class="p">,</span> <span class="s2">"releases from 2019 to 2025"</span><span class="p">,</span> <span class="s2">"quote stamps are nanosecond resolution from 2019"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Event"</span><span class="p">,</span> <span class="s2">"change of best bid or best ask price"</span><span class="p">,</span> <span class="s2">"the paper's definition; size-only updates are not events"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Same-stamp updates"</span><span class="p">,</span> <span class="s2">"merged into one event"</span><span class="p">,</span> <span class="s2">"the SIP sends one market event as several messages with one stamp"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Control days"</span><span class="p">,</span> <span class="s2">"previous trading day, full session"</span><span class="p">,</span> <span class="s2">"Section III fits every day; a day without a release is the clean stationary case"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Power-law cut-off"</span><span class="p">,</span> <span class="s2">"a_-1 = tau0 / m, sum over k &lt; M"</span><span class="p">,</span> <span class="s2">"the paper follows Hardiman et al. (2013); appendix (A13) writes k up to M, read as a typo"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Bound on n"</span><span class="p">,</span> <span class="s2">"0.999"</span><span class="p">,</span> <span class="s2">"stationarity needs n &lt; 1; the paper does not say what it used"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"News size"</span><span class="p">,</span> <span class="s2">"alpha_N / beta_N as a share of the window's events"</span><span class="p">,</span> <span class="s2">"puts alpha_N = 0 on the boundary, as in Table IV, and keeps the optimizer well scaled"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Starting points"</span><span class="p">,</span> <span class="s2">"10, one of them the nested model's optimum"</span><span class="p">,</span> <span class="s2">"the paper's 10; the warm start makes sure the bigger model is never worse in likelihood"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Impact split"</span><span class="p">,</span> <span class="s2">"theta above or below each ETF's median"</span><span class="p">,</span> <span class="s2">"Figure 7's rule"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Post hoc: 100 ms"</span><span class="p">,</span> <span class="s2">"one event per 100 ms slot, stamp randomized"</span><span class="p">,</span> <span class="s2">"added after tau0 landed on its lower bound; the paper's own treatment"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Post hoc: press conference"</span><span class="p">,</span> <span class="s2">"second release time at 14:30 ET on statement days"</span><span class="p">,</span> <span class="s2">"added after seeing the second burst in Figure 4"</span><span class="p">),</span>
+<span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Choice"</span><span class="p">,</span> <span class="s2">"Setting"</span><span class="p">,</span> <span class="s2">"Why"</span><span class="p">])</span>
+<span class="n">design</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Choice</th>
+<th>Setting</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Instruments</td>
+<td>FXE, FXY, FXB currency ETFs</td>
+<td>EBS data is licensed; the ETFs trade the same exchange rates. UUP had 20 quote changes in a busy window, so it is out</td>
+</tr>
+<tr>
+<th>1</th>
+<td>News</td>
+<td>FOMC statements and minutes, 14:00 ET</td>
+<td>exact, pre-announced times inside the US session; Alpaca's news feed starts in 2026 and stamps headlines in batches</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Sample</td>
+<td>releases from 2019 to 2025</td>
+<td>quote stamps are nanosecond resolution from 2019</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Event</td>
+<td>change of best bid or best ask price</td>
+<td>the paper's definition; size-only updates are not events</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Same-stamp updates</td>
+<td>merged into one event</td>
+<td>the SIP sends one market event as several messages with one stamp</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Control days</td>
+<td>previous trading day, full session</td>
+<td>Section III fits every day; a day without a release is the clean stationary case</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Power-law cut-off</td>
+<td>a_-1 = tau0 / m, sum over k &lt; M</td>
+<td>the paper follows Hardiman et al. (2013); appendix (A13) writes k up to M, read as a typo</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Bound on n</td>
+<td>0.999</td>
+<td>stationarity needs n &lt; 1; the paper does not say what it used</td>
+</tr>
+<tr>
+<th>8</th>
+<td>News size</td>
+<td>alpha_N / beta_N as a share of the window's events</td>
+<td>puts alpha_N = 0 on the boundary, as in Table IV, and keeps the optimizer well scaled</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Starting points</td>
+<td>10, one of them the nested model's optimum</td>
+<td>the paper's 10; the warm start makes sure the bigger model is never worse in likelihood</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Impact split</td>
+<td>theta above or below each ETF's median</td>
+<td>Figure 7's rule</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Post hoc: 100 ms</td>
+<td>one event per 100 ms slot, stamp randomized</td>
+<td>added after tau0 landed on its lower bound; the paper's own treatment</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Post hoc: press conference</td>
+<td>second release time at 14:30 ET on statement days</td>
+<td>added after seeing the second burst in Figure 4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1dcc139e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-Can-the-estimator-find-known-parameters?">3. Can the estimator find known parameters?<a class="anchor-link" href="#3.-Can-the-estimator-find-known-parameters?">¶</a></h2><p>Before touching real data I check the code on data where I know the answer. I simulate
+20 three-hour windows from the power-law model with a news kernel at the paper's own numbers,
+fit the same model and compare. The numbers are Table III's EUR/USD row after the tick change and the power-law news
+kernel of Figure 4.
+The cell below runs one such window live; the 20-window version is in the results file.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=20883274">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tr</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">][</span><span class="s2">"true"</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">pl_components</span><span class="p">(</span><span class="n">tr</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"tau0"</span><span class="p">],</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"p"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"kernel"</span><span class="p">][</span><span class="s2">"pl_M"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"kernel"</span><span class="p">][</span><span class="s2">"pl_m"</span><span class="p">]))</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">],</span> <span class="s2">"c"</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"aC"</span><span class="p">:</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"alpha_news"</span><span class="p">],</span> <span class="s2">"bC"</span><span class="p">:</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"beta_news"</span><span class="p">],</span> <span class="s2">"aNC"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"bNC"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+<span class="n">T</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"news"</span><span class="p">][</span><span class="s2">"half_window_s"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"news"</span><span class="p">][</span><span class="s2">"half_window_s"</span><span class="p">])])</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2015</span><span class="p">))</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="s2">"pl_n"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="n">tr</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"tau0"</span><span class="p">],</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"p"</span><span class="p">],</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"ratio"</span><span class="p">]],</span>
+              <span class="s2">"fitted, one live window"</span><span class="p">:</span> <span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"tau0"</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"p"</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"ratio"</span><span class="p">]],</span>
+              <span class="sa">f</span><span class="s2">"fitted, median of </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'recovery'</span><span class="p">][</span><span class="s1">'n_paths'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="n">res</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">][</span><span class="s2">"median_n"</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">][</span><span class="s2">"median_tau0"</span><span class="p">],</span>
+                                                                  <span class="n">res</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">][</span><span class="s2">"median_p"</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">][</span><span class="s2">"median_ratio"</span><span class="p">]]},</span>
+             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"tau0 (s)"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"alpha_N / beta_N"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>true</th>
+<th>fitted, one live window</th>
+<th>fitted, median of 20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>n</th>
+<td>0.900</td>
+<td>0.902</td>
+<td>0.884</td>
+</tr>
+<tr>
+<th>tau0 (s)</th>
+<td>0.210</td>
+<td>0.224</td>
+<td>0.210</td>
+</tr>
+<tr>
+<th>p</th>
+<td>1.290</td>
+<td>1.298</td>
+<td>1.300</td>
+</tr>
+<tr>
+<th>alpha_N / beta_N</th>
+<td>1768.293</td>
+<td>1710.960</td>
+<td>1856.725</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=25ed5cdb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The estimator works. Over 20 simulated windows of about
+18,124 events each, the median fitted n is 0.884 against a true
+0.9, and the median news size alpha_N / beta_N is off by
+5%. So if the real data give strange parameters, the cause is in the data or the
+model, not in the fitting code. The unit tests also check the analytic gradient against finite differences and the
+simulator's mean count against theory.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=adf7ffda">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-The-data:-releases-and-best-quote-changes">4. The data: releases and best-quote changes<a class="anchor-link" href="#4.-The-data:-releases-and-best-quote-changes">¶</a></h2><p>The release list comes from the Federal Reserve's FOMC calendar pages. I keep scheduled meetings only: emergency
+actions (March 2020) and notation votes are not announced in advance, so there is nothing to anticipate. The minutes
+of 3 July 2024 fell on a half-day session and were dropped. Quotes come from Alpaca's consolidated (SIP) feed; a
+window's median is 23,820 quote messages, of which only the price changes are events.
+The impact theta compares the minute after the release with the hour before it.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a3179539">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">w</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"windows"</span><span class="p">]</span>
+<span class="n">prof</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">sym</span><span class="p">:</span> <span class="p">{</span><span class="s2">"windows"</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">"windows"</span><span class="p">],</span> <span class="s2">"events per window (mean)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">"events_per_window"</span><span class="p">]),</span>
+                           <span class="s2">"median events, statements"</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">"median_events_statement"</span><span class="p">],</span>
+                           <span class="s2">"median events, minutes"</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">"median_events_minutes"</span><span class="p">],</span> <span class="s2">"median theta"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">"median_theta"</span><span class="p">],</span> <span class="mi">1</span><span class="p">)}</span>
+                     <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">w</span><span class="p">[</span><span class="s2">"per_etf"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="n">prof</span><span class="p">[</span><span class="s2">"paper (EUR/USD)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">tg</span><span class="p">[</span><span class="s2">"window"</span><span class="p">][</span><span class="s2">"isolated_news"</span><span class="p">],</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"window"</span><span class="p">][</span><span class="s2">"events_per_window"</span><span class="p">][</span><span class="s2">"EURUSD"</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">prof</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>FXB</th>
+<th>FXE</th>
+<th>FXY</th>
+<th>paper (EUR/USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>windows</th>
+<td>110.0</td>
+<td>110.0</td>
+<td>109.0</td>
+<td>266.0</td>
+</tr>
+<tr>
+<th>events per window (mean)</th>
+<td>5559.0</td>
+<td>6729.0</td>
+<td>4351.0</td>
+<td>17579.0</td>
+</tr>
+<tr>
+<th>median events, statements</th>
+<td>6063.0</td>
+<td>9070.0</td>
+<td>6032.0</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>median events, minutes</th>
+<td>2113.0</td>
+<td>3293.0</td>
+<td>1206.0</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>median theta</th>
+<td>9.2</td>
+<td>13.9</td>
+<td>10.7</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ff32b23a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_activity.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-01.webp" width="1455" height="631" alt="Figure 1 from the section &quot;4. The data: releases and best-quote changes&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9d956784">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>These markets are much quieter than EBS: a window holds about 6,729
+events for FXE against 17,579 for EUR/USD in the paper. But the release shows
+up clearly. Theta is above 1 in 95% of windows, with a median of
+26 for statements and 4.4 for
+minutes, so statements make up most of the high-impact group (79% of it).
+The statement panel also has a second peak about 30 minutes after the release: that is the Chair's press conference
+at 14:30, which has followed every statement since 2019. A model with one exponential news kernel has no way to
+describe it, which matters in Section 9.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a063b548">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-Section-III:-the-model-without-news,-on-control-days">5. Section III: the model without news, on control days<a class="anchor-link" href="#5.-Section-III:-the-model-without-news,-on-control-days">¶</a></h2><p>On the trading day before each release I fit the Hawkes model without a news term over the full session. I fit it
+once with the double-exponential kernel (DE, 5 parameters) and once with the power-law kernel (PL, 4 parameters). The paper
+compares them through the residuals of the time change: if the model is right, the integrated intensity between
+consecutive events is exponential with mean 1. The Engle-Russell excess dispersion (ED) test checks the variance of
+those residuals.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=024f38ea">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Series</th>
+<th>Activity (1/s)</th>
+<th>mu (1/s)</th>
+<th>n</th>
+<th>tau0 (s)</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>FXB (mine, median of 109 sessions)</td>
+<td>0.272</td>
+<td>0.0277</td>
+<td>0.999</td>
+<td>0.001</td>
+<td>1.09</td>
+</tr>
+<tr>
+<th>1</th>
+<td>FXB (post hoc, 100 ms)</td>
+<td>0.173</td>
+<td>0.0215</td>
+<td>0.999</td>
+<td>0.195</td>
+<td>1.14</td>
+</tr>
+<tr>
+<th>2</th>
+<td>EURUSD (paper, after tick change)</td>
+<td>0.62</td>
+<td>0.08</td>
+<td>0.90</td>
+<td>0.21</td>
+<td>1.29</td>
+</tr>
+<tr>
+<th>3</th>
+<td>FXE (mine, median of 109 sessions)</td>
+<td>0.269</td>
+<td>0.0233</td>
+<td>0.999</td>
+<td>0.001</td>
+<td>1.08</td>
+</tr>
+<tr>
+<th>4</th>
+<td>FXE (post hoc, 100 ms)</td>
+<td>0.165</td>
+<td>0.0170</td>
+<td>0.999</td>
+<td>0.240</td>
+<td>1.15</td>
+</tr>
+<tr>
+<th>5</th>
+<td>USDJPY (paper, after tick change)</td>
+<td>0.22</td>
+<td>0.03</td>
+<td>0.95</td>
+<td>0.18</td>
+<td>1.22</td>
+</tr>
+<tr>
+<th>6</th>
+<td>FXY (mine, median of 109 sessions)</td>
+<td>0.167</td>
+<td>0.0138</td>
+<td>0.999</td>
+<td>0.001</td>
+<td>1.09</td>
+</tr>
+<tr>
+<th>7</th>
+<td>FXY (post hoc, 100 ms)</td>
+<td>0.096</td>
+<td>0.0101</td>
+<td>0.999</td>
+<td>0.261</td>
+<td>1.16</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3cd74baa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"section3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>ETF</th>
+<th>PL lower AIC</th>
+<th>ED rejects PL</th>
+<th>ED rejects DE</th>
+<th>n at bound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>FXB</td>
+<td>96%</td>
+<td>94%</td>
+<td>99%</td>
+<td>62%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>FXE</td>
+<td>94%</td>
+<td>83%</td>
+<td>99%</td>
+<td>69%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>FXY</td>
+<td>99%</td>
+<td>90%</td>
+<td>100%</td>
+<td>61%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9962d4cb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_residual_qq.png"</span><span class="p">);</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_parameters.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-02.webp" width="766" height="672" alt="Figure 2 from the section &quot;5. Section III: the model without news, on control days&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-03.webp" width="1456" height="572" alt="Figure 3 from the section &quot;5. Section III: the model without news, on control days&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=26961dc5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The power law wins on AIC in 96% of sessions with one parameter fewer, and its
+residuals are rejected less often (89% against 99%),
+as in the paper. The median exponent p is 1.09, inside the paper's range once it is
+widened by 0.2. The other two parameters look wrong, though. tau0 sits on its lower bound of
+0.001 s in 98% of sessions, and n sits on its bound of
+0.999 in 64% of them. With nanosecond stamps the SIP shows bursts
+of quote changes a few microseconds apart, and the model spends the short end of its kernel on them; the paper's
+100 ms EBS stamps could not show that scale. That is the likely reason the ED test still rejects PL in most sessions,
+far more often than the paper's 42.2%. The post hoc rerun in Section 11 tests this
+explanation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e2d03e0c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-Section-IV:-does-the-news-term-help?">6. Section IV: does the news term help?<a class="anchor-link" href="#6.-Section-IV:-does-the-news-term-help?">¶</a></h2><p>Now the main model. In each three-hour window I fit the power-law model with and without the exponential news kernel
+and compare them by AIC and BIC, splitting releases into High and Low impact at each ETF's median theta. The paper
+finds that the news term wins almost everywhere, by a lot after high-impact news.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=68037116">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"section4"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>ETF</th>
+<th>Windows</th>
+<th>Events per window</th>
+<th>News lowers AIC</th>
+<th>News lowers BIC</th>
+<th>alpha_N = 0</th>
+<th>Median alpha_N / beta_N</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>FXB</td>
+<td>110</td>
+<td>5,559</td>
+<td>95%</td>
+<td>82%</td>
+<td>0</td>
+<td>309</td>
+</tr>
+<tr>
+<th>1</th>
+<td>FXE</td>
+<td>110</td>
+<td>6,729</td>
+<td>98%</td>
+<td>89%</td>
+<td>0 (paper 10 of 266)</td>
+<td>530</td>
+</tr>
+<tr>
+<th>2</th>
+<td>FXY</td>
+<td>109</td>
+<td>4,351</td>
+<td>96%</td>
+<td>87%</td>
+<td>0 (paper 13 of 266)</td>
+<td>328</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=57fed9b7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_aic_bic.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-04.webp" width="1455" height="633" alt="Figure 4 from the section &quot;6. Section IV: does the news term help?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fd4bc9a3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The news term lowers AIC in 97% of windows and BIC, which charges more for the
+two extra parameters, in 86%. The median AIC gain is
+-153 after high-impact releases and -35 after
+low-impact ones. The average relative likelihood of the no-news model is 1.5e-04 for High
+and 0.11 for Low (paper: 5.6e-08 and
+0.1). The ordering and the Low value match. The High value is less extreme than
+the paper's; a mean of relative likelihoods is set by its largest terms, here the High windows where the news term
+gains least. No window has alpha_N at zero, where the paper had 10 to
+13 per pair: an FOMC release moves these ETFs at least a little every time.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=77b263a5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_example.png"</span><span class="p">);</span> <span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_intensity_parts.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-05.webp" width="1301" height="571" alt="Figure 5 from the section &quot;6. Section IV: does the news term help?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-06.webp" width="1313" height="809" alt="Figure 6 from the section &quot;6. Section IV: does the news term help?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aad0c01a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The example is the FXE window with the largest theta among statements. Without a news term the simulated model
+stays flat, because a self-exciting process starting from a quiet hour cannot produce a jump of that size. With the
+news term it jumps at the release and decays. The decomposition shows the same thing from the inside: after the
+release the news term carries most of the intensity, while without it the endogenous part has to absorb the burst.
+Both models miss the press conference at 14:30.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=247cad89">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-What-the-news-term-does-to-n-and-mu">7. What the news term does to n and mu<a class="anchor-link" href="#7.-What-the-news-term-does-to-n-and-mu">¶</a></h2><p>The paper reports that once the release has its own kernel, n falls for high-impact news (less activity is put down
+to self-excitation) and mu rises to compensate. It also reports that alpha_N / beta_N, the number of events triggered
+by the release, is mostly far above 1.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8cc0a2ea">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_news_kernel.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-07.webp" width="1340" height="574" alt="Figure 7 from the section &quot;7. What the news term does to n and mu&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a399abc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The news kernel is large: the median alpha_N / beta_N is 530 events for
+FXE, 328 for FXY and 309
+for FXB, and above 1 in 100% of windows. Statements trigger far more than
+minutes (median 1,073 against
+72).</p>
+<p>The n result needs care. n falls with the news term in only 40% of High-theta
+windows, so claim 14 fails as registered. But in 60% of those windows both fits
+sit on the bound of 0.999 and tie; in the windows where they do not tie, n falls in
+100%. mu goes the other way from the paper: it rises in only
+16% of High-theta windows, and its median ratio (with news over without) is
+0.72. My reading: with n already on its bound, the no-news model can only
+cover the burst by raising mu, and the news term lets mu drop back to the quiet level.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3114981f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Table-V:-which-part-of-the-kernel-follows-the-impact?">8. Table V: which part of the kernel follows the impact?<a class="anchor-link" href="#8.-Table-V:-which-part-of-the-kernel-follows-the-impact?">¶</a></h2><p>For each ETF I compare alpha_N, beta_N and alpha_N / beta_N between High- and Low-theta releases with Welch's t-test,
+as in Table V. The paper finds that only the ratio differs: big releases get a bigger total response, sometimes
+through the amplitude and sometimes through a slower decay.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=480023c2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"table5"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>ETF</th>
+<th>Parameter</th>
+<th>t</th>
+<th>df</th>
+<th>p</th>
+<th>Paper (t, p)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>FXB</td>
+<td>alpha_N</td>
+<td>-0.18</td>
+<td>94.8</td>
+<td>0.86</td>
+<td>no counterpart</td>
+</tr>
+<tr>
+<th>1</th>
+<td>FXB</td>
+<td>beta_N</td>
+<td>-1.38</td>
+<td>54.3</td>
+<td>0.17</td>
+<td>no counterpart</td>
+</tr>
+<tr>
+<th>2</th>
+<td>FXB</td>
+<td>alpha_N / beta_N</td>
+<td>2.57</td>
+<td>79.4</td>
+<td>0.012</td>
+<td>no counterpart</td>
+</tr>
+<tr>
+<th>3</th>
+<td>FXE</td>
+<td>alpha_N</td>
+<td>4.28</td>
+<td>75.8</td>
+<td>5.3e-05</td>
+<td>-0.11, 0.91</td>
+</tr>
+<tr>
+<th>4</th>
+<td>FXE</td>
+<td>beta_N</td>
+<td>-0.17</td>
+<td>89.2</td>
+<td>0.87</td>
+<td>-1.27, 0.21</td>
+</tr>
+<tr>
+<th>5</th>
+<td>FXE</td>
+<td>alpha_N / beta_N</td>
+<td>2.71</td>
+<td>87.2</td>
+<td>0.0081</td>
+<td>3.95, 0.00011</td>
+</tr>
+<tr>
+<th>6</th>
+<td>FXY</td>
+<td>alpha_N</td>
+<td>0.82</td>
+<td>79.8</td>
+<td>0.42</td>
+<td>-1.32, 0.19</td>
+</tr>
+<tr>
+<th>7</th>
+<td>FXY</td>
+<td>beta_N</td>
+<td>-1.71</td>
+<td>54.2</td>
+<td>0.092</td>
+<td>-1.65, 0.1</td>
+</tr>
+<tr>
+<th>8</th>
+<td>FXY</td>
+<td>alpha_N / beta_N</td>
+<td>1.88</td>
+<td>102.7</td>
+<td>0.063</td>
+<td>3.24, 0.0014</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0aba58d5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The ratio is larger after high-impact releases for all three ETFs, significant at 5% for FXE and FXB and not for
+FXY, so claim 16 fails on one ETF. The bigger difference from the paper is alpha_N: for FXE the amplitude alone
+differs strongly between the groups, while beta_N never does. In these ETFs a big release shows up mostly as a bigger
+jump, not as a slower decay. With about 55 windows per group, against roughly 130 in the paper, these tests also have
+less power.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53b68715">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Appendix-B:-do-simulations-of-the-fitted-models-look-like-the-data?">9. Appendix B: do simulations of the fitted models look like the data?<a class="anchor-link" href="#9.-Appendix-B:-do-simulations-of-the-fitted-models-look-like-the-data?">¶</a></h2><p>Likelihoods compare models; simulations show what each model implies. For every window I simulate both fitted power-law
+models 25 times and divide the mean simulated count by the real count. I do it for the five
+minutes after the release, the five minutes before it, and five-minute bins over the whole window, grouped by theta
+quartile (the paper's Figures 11-12).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=59ca0594">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"appendix_b"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>theta quartile</th>
+<th>After, no news</th>
+<th>After, news</th>
+<th>Before, no news</th>
+<th>Before, news</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Very low</td>
+<td>0.45</td>
+<td>1.01</td>
+<td>1.02</td>
+<td>0.85</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Low</td>
+<td>0.32</td>
+<td>0.91</td>
+<td>1.02</td>
+<td>0.71</td>
+</tr>
+<tr>
+<th>2</th>
+<td>High</td>
+<td>0.14</td>
+<td>0.62</td>
+<td>0.94</td>
+<td>0.67</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Very high</td>
+<td>0.06</td>
+<td>0.50</td>
+<td>0.91</td>
+<td>0.57</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e1734d62">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_bins.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-08.webp" width="1598" height="571" alt="Figure 8 from the section &quot;9. Appendix B: do simulations of the fitted models look like the data?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2ff67e71">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The no-news model badly underestimates the minutes after a big release: in the top theta quartile it produces
+6% of the real count. In the hour before, both models overshoot the
+average bin ratio and the no-news model overshoots more, which is the paper's point that it spreads the burst over
+the window. A mean of ratios is pulled up by bins with very few real events, so the medians in the table are the safer
+numbers. The news model does much better after the release but still reaches only
+50% of the real count, so claim 18 fails. Before the release the news
+model produces 71% of what the no-news model does (claim 19
+wanted the two within 10%), which is the lower mu of Section 7. The press conference is one reason the after-count
+falls short: one exponential has to cover two shocks, so it settles on a slow decay. The 100 ms rerun in Section 11
+suggests the microsecond bursts are another.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53263e0d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-Section-V:-do-traders-move-before-the-release?">10. Section V: do traders move before the release?<a class="anchor-link" href="#10.-Section-V:-do-traders-move-before-the-release?">¶</a></h2><p>The release time is known in advance, so activity can build up before it. The paper adds a non-causal kernel that
+grows towards the release and finds that it helps in some windows and is zero in many others.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=aa796cd2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig9_noncausal.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-09.webp" width="1346" height="573" alt="Figure 9 from the section &quot;10. Section V: do traders move before the release?&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ed455de6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The non-causal term lowers AIC in 63% of windows, by more than 10 in
+29%, and BIC in 24%.
+Adding it leaves the causal kernel almost unchanged (median change in alpha_N / beta_N
+2%), as in the paper. But it is exactly zero in only
+5% of windows, so claim 20 fails: small anticipation terms are fitted almost
+everywhere. In the top theta quartile it lifts the simulated count in the five minutes before the release from
+57% to 112% of the real
+count.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=52861fac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-Post-hoc-checks">11. Post hoc checks<a class="anchor-link" href="#11.-Post-hoc-checks">¶</a></h2><p>Both checks were added after I saw the results. They are in <code>config.yaml</code> under <code>post_hoc</code>, and they score no claim.</p>
+<p>First, the paper's time treatment: one event per 100 ms slot in which the quotes changed, stamped at a uniform point
+inside the slot. If the microsecond bursts explain the odd Section III estimates, this should bring tau0 and the ED
+rejection rates towards the paper's. Second, the press conference: statement windows refitted with two release times,
+14:00 and 14:30, sharing one kernel and so keeping the same number of parameters.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=df406bad">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig10_resolution.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hawkes-news-fx-rambaldi-2015/fig-10.webp" width="1624" height="601" alt="Figure 10 from the section &quot;11. Post hoc checks&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=01a8749d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"post_hoc"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Pre-registered (nanosecond stamps)</th>
+<th>Post hoc (100 ms, paper's treatment)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Simulated data: the fitted n comes back within 0.05 of the true n</td>
+<td>off by 0.016, pass</td>
+<td>off by 0.016, pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Simulated data: the fitted alpha_N / beta_N comes back within 25%</td>
+<td>5% off, pass</td>
+<td>5% off, pass</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Section III: median n of the PL fit is at least 0.80 for every ETF</td>
+<td>FXB 1.00, FXE 1.00, FXY 1.00, pass</td>
+<td>FXB 1.00, FXE 1.00, FXY 1.00, pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Section III: median p inside Table III's range widened by 0.2, for every ETF</td>
+<td>FXB 1.09, FXE 1.08, FXY 1.09 (band 1.02-1.72), pass</td>
+<td>FXB 1.14, FXE 1.15, FXY 1.16 (band 1.02-1.72), pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Section III: PL has the lower AIC than DE in at least 80% of sessions</td>
+<td>96% of sessions, pass</td>
+<td>75% of sessions, fail</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Section III: the ED test rejects PL residuals less often than DE residuals</td>
+<td>PL 89%, DE 99% rejected, pass</td>
+<td>PL 38%, DE 85% rejected, pass</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Section IV: the news term lowers AIC in at least 75% of windows</td>
+<td>97% of windows, pass</td>
+<td>95% of windows, pass</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Section IV: relative likelihood of the no-news model is lower for High than Low theta</td>
+<td>High 0.00015, Low 0.11, pass</td>
+<td>High 0.0015, Low 0.15, pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Section IV: that relative likelihood is below 0.01 for High theta</td>
+<td>0.00015, pass</td>
+<td>0.0015, pass</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Section IV: median BIC difference is negative for High theta</td>
+<td>median -138.8, pass</td>
+<td>median -44.2, pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Table IV: alpha_N = 0 in at most 10% of windows</td>
+<td>0% of windows, pass</td>
+<td>0% of windows, pass</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Table IV: mean theta of the alpha_N = 0 windows is below 1</td>
+<td>no window has alpha_N = 0, fail</td>
+<td>no window has alpha_N = 0, fail</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Figure 6: median alpha_N / beta_N is above 1 for every ETF</td>
+<td>FXB 309, FXE 530, FXY 328, pass</td>
+<td>FXB 136, FXE 272, FXY 152, pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>Section IV: with the news term n falls, in most High-theta windows</td>
+<td>40% of High-theta windows, fail</td>
+<td>16% of High-theta windows, fail</td>
+</tr>
+<tr>
+<th>14</th>
+<td>Section IV: with the news term mu rises, in most High-theta windows</td>
+<td>16% of High-theta windows, fail</td>
+<td>10% of High-theta windows, fail</td>
+</tr>
+<tr>
+<th>15</th>
+<td>Table V: alpha_N / beta_N differs between High and Low theta (p &lt; 0.05), every ETF</td>
+<td>FXB p 0.012, FXE p 0.0081, FXY p 0.063, fail</td>
+<td>FXB p 0.11, FXE p 0.78, FXY p 0.043, fail</td>
+</tr>
+<tr>
+<th>16</th>
+<td>Table V: alpha_N and beta_N alone do not differ (p &gt;= 0.05), all six tests</td>
+<td>smallest p 5.3e-05, fail</td>
+<td>smallest p 6.4e-06, fail</td>
+</tr>
+<tr>
+<th>17</th>
+<td>Appendix B: after big releases, no-news model below 0.8 of real counts, news model above</td>
+<td>no news 0.06, news 0.50, fail</td>
+<td>no news 0.10, news 0.81, pass</td>
+</tr>
+<tr>
+<th>18</th>
+<td>Appendix B: before the release the two models agree within 10%</td>
+<td>news / no news 0.71, fail</td>
+<td>news / no news 0.74, fail</td>
+</tr>
+<tr>
+<th>19</th>
+<td>Section V: alpha_NC = 0 in at least 20% of windows</td>
+<td>5% of windows, fail</td>
+<td>3% of windows, fail</td>
+</tr>
+<tr>
+<th>20</th>
+<td>Section V: the causal kernel changes by at most 10% when the non-causal term is added</td>
+<td>median change 2%, pass</td>
+<td>median change 2%, pass</td>
+</tr>
+<tr>
+<th>21</th>
+<td>Section II A: theta &gt; 1 in more than half of the windows</td>
+<td>95% of windows, pass</td>
+<td>94% of windows, pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1260bb26">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At 100 ms tau0 comes out at 0.23 s (Table III:
+0.18 to 0.24), and the ED test rejects PL in
+38% of sessions and DE in
+85% (paper: 42.2% and
+92.8%). The microsecond bursts explain both of those. The news model now reaches
+81% of the real count after big releases.
+n does not move off its bound; it sits there in 88% of
+sessions, so these ETF series look at least as close to critical as the paper's. The same number of claims holds,
+14, with claim 18 gained and claim 5 lost.</p>
+<p>The two-release refit lowers AIC in 75% of statement
+windows (median change -24), so the press conference is
+real structure. It does not raise the five-minute count ratio, though
+(0.53 with one release time,
+0.50 with two), because the two shocks share one
+amplitude.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a29aebba">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="12.-The-claims">12. The claims<a class="anchor-link" href="#12.-The-claims">¶</a></h2><p>Each claim and its threshold were fixed in <code>config.yaml</code> before the first fit.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a83f35b0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">table</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Simulated data: the fitted n comes back within 0.05 of the true n</td>
+<td>off by 0.016</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Simulated data: the fitted alpha_N / beta_N comes back within 25%</td>
+<td>5% off</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Section III: median n of the PL fit is at least 0.80 for every ETF</td>
+<td>FXB 1.00, FXE 1.00, FXY 1.00</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Section III: median p inside Table III's range widened by 0.2, for every ETF</td>
+<td>FXB 1.09, FXE 1.08, FXY 1.09 (band 1.02-1.72)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Section III: PL has the lower AIC than DE in at least 80% of sessions</td>
+<td>96% of sessions</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Section III: the ED test rejects PL residuals less often than DE residuals</td>
+<td>PL 89%, DE 99% rejected</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Section IV: the news term lowers AIC in at least 75% of windows</td>
+<td>97% of windows</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Section IV: relative likelihood of the no-news model is lower for High than Low theta</td>
+<td>High 0.00015, Low 0.11</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Section IV: that relative likelihood is below 0.01 for High theta</td>
+<td>0.00015</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Section IV: median BIC difference is negative for High theta</td>
+<td>median -138.8</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Table IV: alpha_N = 0 in at most 10% of windows</td>
+<td>0% of windows</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Table IV: mean theta of the alpha_N = 0 windows is below 1</td>
+<td>no window has alpha_N = 0</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Figure 6: median alpha_N / beta_N is above 1 for every ETF</td>
+<td>FXB 309, FXE 530, FXY 328</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>Section IV: with the news term n falls, in most High-theta windows</td>
+<td>40% of High-theta windows</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>14</th>
+<td>Section IV: with the news term mu rises, in most High-theta windows</td>
+<td>16% of High-theta windows</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>15</th>
+<td>Table V: alpha_N / beta_N differs between High and Low theta (p &lt; 0.05), every ETF</td>
+<td>FXB p 0.012, FXE p 0.0081, FXY p 0.063</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>16</th>
+<td>Table V: alpha_N and beta_N alone do not differ (p &gt;= 0.05), all six tests</td>
+<td>smallest p 5.3e-05</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>17</th>
+<td>Appendix B: after big releases, no-news model below 0.8 of real counts, news model above</td>
+<td>no news 0.06, news 0.50</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>18</th>
+<td>Appendix B: before the release the two models agree within 10%</td>
+<td>news / no news 0.71</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>19</th>
+<td>Section V: alpha_NC = 0 in at least 20% of windows</td>
+<td>5% of windows</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>20</th>
+<td>Section V: the causal kernel changes by at most 10% when the non-causal term is added</td>
+<td>median change 2%</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>21</th>
+<td>Section II A: theta &gt; 1 in more than half of the windows</td>
+<td>95% of windows</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34ec0e43">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="13.-Re-evaluation">13. Re-evaluation<a class="anchor-link" href="#13.-Re-evaluation">¶</a></h2><p>What replicates. The main result does. A Hawkes model of quote activity needs its own term for a scheduled release,
+and the gain is largest after high-impact releases. The news kernel triggers many events (alpha_N / beta_N far above
+1), and without it the model misses the post-release burst. The power-law kernel beats the double exponential, the
+estimator recovers known parameters, and the non-causal term helps in some windows without disturbing the causal one.</p>
+<p>What does not, and why, in order of how much it matters.</p>
+<ol>
+<li>The nanosecond stamps. tau0 and n sit on their bounds because US quote data shows a microsecond scale that EBS
+data at 100 ms could not. The post hoc rerun confirms it for tau0 and the residual tests. Merging only same-stamp
+updates was my choice, made without knowing the SIP's burst structure.</li>
+<li>The press conference. One exponential kernel per release is the paper's model, but an FOMC statement is two events
+30 minutes apart. That costs the five-minute simulation check (claim 18).</li>
+<li>mu and Table V. mu falls instead of rising, and alpha_N differs with impact for FXE. Both look like properties of
+these ETFs (a very quiet hour before 14:00, responses that scale through the jump) rather than of the method.</li>
+<li>Sample size. About 55 releases per impact group per ETF against about 130 in the paper, so the t-tests are weak.</li>
+<li>No window has alpha_N = 0, so claim 12 cannot be tested; claim 20 fails for a related reason, since small
+anticipation terms are fitted almost everywhere.</li>
+</ol>
+<p>What I got wrong. I expected the ETFs to behave like a slower EBS, so I set the tau0 floor at 1 ms without checking the
+sub-millisecond structure. I also did not think about the press conference when I chose a single news kernel. My
+first config also used <code>true:</code> as a YAML key, which YAML reads as a boolean.</p>
+<p>Against my proposal. The proposal named the press conference and the small sample as weaknesses; both showed up. It
+did not foresee the timestamp problem, which turned out to be the largest.</p>
+<p>Changes after pre-registration. The <code>true:</code> key was renamed <code>truth:</code> with no value changed; two post hoc checks were
+added (100 ms and press conference); for Table V, windows with alpha_N = 0 were to be left out, but there were none.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e06081e1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="14.-Wrap-up">14. Wrap up<a class="anchor-link" href="#14.-Wrap-up">¶</a></h2><p>Do Fed announcements need their own term in a Hawkes model of currency trading? Yes. In currency ETFs, as in the
+paper's interbank data, a self-exciting model alone cannot produce the jump in activity at an FOMC release. An
+exponential news kernel wins on AIC in 97% of windows and brings back most of the
+post-release activity in simulation. The finer structure is different: the baseline falls rather than rises, the
+response scales mostly through its amplitude, and a statement is really two events, the statement and the press
+conference. Anyone fitting these models to US quote data should also choose the time resolution on purpose, because
+nanosecond stamps carry a scale that the paper's kernel was never built for.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e4839fc7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Rambaldi, M., Pennesi, P. and Lillo, F. (2015). Modeling FX market activity around macroeconomic news: a Hawkes
+process approach. Physical Review E 91, 012819.</li>
+<li>Hardiman, S. J., Bercot, N. and Bouchaud, J.-P. (2013). Critical reflexivity in financial markets: a Hawkes process
+analysis. The European Physical Journal B 86, 442.</li>
+<li>Engle, R. F. and Russell, J. R. (1998). Autoregressive conditional duration: a new model for irregularly spaced
+transaction data. Econometrica 66, 1127-1162.</li>
+<li>Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point processes. Biometrika 58, 83-90.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
