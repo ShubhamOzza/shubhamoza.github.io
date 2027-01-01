@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Does Hierarchical Risk Parity Beat Minimum Variance? Replicating Lopez de Prado (2016)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Lopez de Prado, M. (2016), &quot;Building diversified portfolios that outperform out of sample&quot;, Journal of Portfolio Management 42(4), 59-69.…">
+<meta property="og:title" content="Does Hierarchical Risk Parity Beat Minimum Variance? Replicating Lopez de Prado (2016)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Lopez de Prado, M. (2016), &quot;Building diversified portfolios that outperform out of sample&quot;, Journal of Portfolio Management 42(4), 59-69.…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">Does Hierarchical Risk Parity Beat Minimum Variance? Replicating Lopez de Prado (2016)</div><a class="repo" href="https://github.com/ShubhamOzza/hierarchical-risk-parity-lopez-de-prado-2016" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fceee3fc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="Does-Hierarchical-Risk-Parity-beat-minimum-variance-out-of-sample?-Replicating-Lopez-de-Prado-(2016)">Does Hierarchical Risk Parity beat minimum variance out of sample? Replicating Lopez de Prado (2016)<a class="anchor-link" href="#Does-Hierarchical-Risk-Parity-beat-minimum-variance-out-of-sample?-Replicating-Lopez-de-Prado-(2016)">¶</a></h1><p>Replication of Lopez de Prado, M. (2016), "Building diversified portfolios that outperform out of sample", Journal of
+Portfolio Management 42(4), 59-69. An independent project for my portfolio; the idea came from a set of quant project
+posts that built efficient frontiers, which is exactly the tool this paper says is unstable.</p>
+<p>Short version. Minimum-variance portfolios need the inverse of a covariance matrix, and small estimation errors in that
+matrix move the weights a lot. The paper proposes Hierarchical Risk Parity (HRP): cluster the assets into a tree, order
+the covariance matrix along the tree, then split the money top down in inverse proportion to each branch's variance.
+No matrix is inverted. In the paper's Monte Carlo, HRP has a lower out-of-sample variance than both the minimum-variance
+portfolio and inverse-variance risk parity.</p>
+<p>Main results. The paper's numerical example reproduces to rounding (the largest gap in Exhibit 7 is
+0.0041%), and my own Monte Carlo lands within a few percent of its variances,
+with the same ranking. On real returns the ranking changes. On the 10 and 49 Kenneth French industry portfolios
+from 1991-01-11 to 2025-12-31, minimum variance has the lowest out-of-sample
+volatility; HRP's variance is 1.56 times as large on 49 industries. HRP
+does beat inverse variance there. A post hoc run shows why the simulation differs: it adds one-day shocks of -50% and
++200%, and without them minimum variance wins in the simulation too. 9 of my 12
+pre-registered claims hold.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=918dcefc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>hrp</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any simulation
+was run or any return downloaded. <code>paper/targets.json</code> holds the paper's numbers, read from its text by
+<code>tools/extract_targets.py</code> with page references, and <code>reports/results.json</code> what the run produced.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b178e1ba">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hrp</span><span class="w"> </span><span class="kn">import</span> <span class="n">core</span><span class="p">,</span> <span class="n">sim</span><span class="p">,</span> <span class="n">data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hrp.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a2b39f59">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>For a T x N matrix of returns with covariance V and correlation rho:</p>
+<pre><code>Stage 1, tree clustering (p.5)
+    d_ij      = sqrt((1 - rho_ij) / 2)                          # a proper metric on the assets
+    dtilde_ij = Euclidean distance between columns i and j of D  # a distance of distances
+    merge the closest pair, update distances by single linkage (nearest point), repeat N - 1 times
+Stage 2, quasi-diagonalization (p.7)
+    walk the tree top down, replacing each cluster by its two children -&gt; an order of the assets
+Stage 3, recursive bisection (p.8)
+    start with one list in tree order and all weights 1
+    split every list into two halves by count; for each half, V~ = w' V w with w = inverse-variance weights
+    alpha = 1 - V~_1 / (V~_1 + V~_2); multiply the first half's weights by alpha, the second's by 1 - alpha
+    repeat until every list has one asset
+Benchmarks
+    CLA: long-only, fully invested minimum variance (the last turning point of the critical line algorithm)
+    IVP: w_i proportional to 1 / V_ii
+Monte Carlo (p.10, Appendix A.4): 10 series, 520 days, one common and one specific pair of shocks;
+    estimate on the last 260 days, rebalance every 22, repeat 10,000 times; compare the variance of the
+    out-of-sample 260-day return
+</code></pre>
+<p>Paper against this replication:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code</td>
+<td>Python 2, its own CLA package</td>
+<td>Python 3 and NumPy; CLA's minimum-variance point solved by an active-set method</td>
+</tr>
+<tr>
+<td>Numerical example</td>
+<td>Seed 12345, Appendix A.3</td>
+<td>Same seed; Python 2's <code>randint</code> emulated, because Python 3 draws different integers</td>
+</tr>
+<tr>
+<td>Monte Carlo</td>
+<td>10,000 runs, no seed given</td>
+<td>10,000 runs, seed 2016</td>
+</tr>
+<tr>
+<td>Monte Carlo volatility</td>
+<td>Text: 10% a day; code: 1%</td>
+<td>The code's 1%</td>
+</tr>
+<tr>
+<td>Real data</td>
+<td>None</td>
+<td>Kenneth French daily 10 and 49 industry portfolios, 1990-01-02 to 2025-12-31</td>
+</tr>
+</tbody>
+</table>
+<p>Design choices that are mine, with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What I did</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLA solver</td>
+<td>Active set: drop negative weights, re-add any excluded asset whose marginal variance is below the multiplier</td>
+<td>The minimum-variance portfolio with these bounds is unique, so any exact method gives CLA's answer; the tests check it against a general solver</td>
+</tr>
+<tr>
+<td>Real universes</td>
+<td>Value-weighted industry portfolios</td>
+<td>Free, daily, long history, and 49 assets is large enough for the covariance matrix to be poorly conditioned</td>
+</tr>
+<tr>
+<td>Real-data design</td>
+<td>Same 260-day look-back and 22-day rebalance as the Monte Carlo</td>
+<td>Keeps the only change the data</td>
+</tr>
+<tr>
+<td>Fourth method</td>
+<td>Equal weight (1/N) on real data</td>
+<td>DeMiguel, Garlappi and Uppal (2009), which the paper cites, show it is hard to beat</td>
+</tr>
+<tr>
+<td>Significance</td>
+<td>Stationary bootstrap of daily out-of-sample returns, blocks of about 20 days</td>
+<td>Daily returns are autocorrelated in volatility, so resampling days one by one would be too optimistic</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7bd0a5d8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-Examples-1-and-2:-from-correlation-to-distance">2. Examples 1 and 2: from correlation to distance<a class="anchor-link" href="#2.-Examples-1-and-2:-from-correlation-to-distance">¶</a></h2><p>The paper shows the first two steps on a 3 x 3 correlation matrix. The cell recomputes them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cf52f167">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">rho</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">tg</span><span class="p">[</span><span class="s2">"example1"</span><span class="p">][</span><span class="s2">"rho"</span><span class="p">])</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">correl_dist</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
+<span class="n">dt</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">dist_of_dist</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"d:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">d-tilde:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">link</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">tree</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"first cluster:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">link</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"and"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">link</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"at distance"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">link</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>d:
+ [[0.     0.3873 0.6325]
+ [0.3873 0.     0.7746]
+ [0.6325 0.7746 0.    ]] 
+d-tilde:
+ [[0.     0.5659 0.9747]
+ [0.5659 0.     1.1225]
+ [0.9747 1.1225 0.    ]]
+first cluster: 1 and 2 at distance 0.5659
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e5a24426">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Both matrices match the paper to four decimals (largest gap 4.3e-05, which is rounding).
+Items 1 and 2 merge first, as in Example 3. One detail of the paper's code matters here: it passes the square
+distance matrix to scipy's <code>linkage</code>, which treats each row as an observation and so measures the Euclidean distance
+between rows. That is the paper's d-tilde, so the code and the text agree.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a59999a2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-The-numerical-example-(Exhibits-4-to-7)">3. The numerical example (Exhibits 4 to 7)<a class="anchor-link" href="#3.-The-numerical-example-(Exhibits-4-to-7)">¶</a></h2><p>Ten series: five independent standard normals, and five noisy copies of randomly chosen ones. The paper's seed is
+12345. Its code uses Python 2's <code>random.randint</code>, which draws different integers from Python 3's under the same seed,
+so the cell emulates the Python 2 rule and shows both.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=870b6cde">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">x</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">example_data</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="n">c3</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">cfg</span><span class="p">);</span> <span class="n">c3</span><span class="p">[</span><span class="s2">"example"</span><span class="p">][</span><span class="s2">"py2_randint"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Python 2 rule, copies 6-10 come from:"</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Python 3 rule would give:            "</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">sim</span><span class="o">.</span><span class="n">example_data</span><span class="p">(</span><span class="n">c3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">cov</span><span class="p">,</span> <span class="n">corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">quasi_diag</span><span class="p">(</span><span class="n">core</span><span class="o">.</span><span class="n">tree</span><span class="p">(</span><span class="n">corr</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"tree order:"</span><span class="p">,</span> <span class="p">[</span><span class="n">o</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">order</span><span class="p">],</span> <span class="s2">"| condition number:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Python 2 rule, copies 6-10 come from: [3, 1, 5, 2, 2]
+Python 3 rule would give:             [4, 1, 3, 3, 2]
+tree order: [9, 2, 10, 1, 7, 3, 6, 4, 5, 8] | condition number: 150.9324
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=88cd6b9f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>With the Python 2 rule, series 6 copies 3, 7 copies 1, 8 copies 5, and 9 and 10 both copy 2: the map in Exhibit 5's
+caption (claim 2). Python 3's rule would have produced a different example. The condition number is
+150.9324, the paper's 150.9.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0e146e3f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_dendrogram.png"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_correlation.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-01.webp" width="1098" height="602" alt="Figure 1 from the section &quot;3. The numerical example (Exhibits 4 to 7)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-02.webp" width="1221" height="549" alt="Figure 2 from the section &quot;3. The numerical example (Exhibits 4 to 7)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b3a703ae">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The tree finds the planted structure: each copy joins its original near the bottom, and series 4, the only one
+without a copy, has no close neighbour and joins the tree high up. Reordering the correlation matrix along the tree (right panel)
+puts the correlated groups in blocks along the diagonal, which is what Stage 2 is for.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d85c93f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">W</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CLA"</span><span class="p">:</span> <span class="n">core</span><span class="o">.</span><span class="n">min_var</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="s2">"HRP"</span><span class="p">:</span> <span class="n">core</span><span class="o">.</span><span class="n">rec_bipart</span><span class="p">(</span><span class="n">cov</span><span class="p">,</span> <span class="n">order</span><span class="p">),</span> <span class="s2">"IVP"</span><span class="p">:</span> <span class="n">core</span><span class="o">.</span><span class="n">ivp</span><span class="p">(</span><span class="n">cov</span><span class="p">)}</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)),</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">W</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="s2">"portfolio sd"</span><span class="p">)</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"exhibit7"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'CLA': 0.4486, 'HRP': 0.464, 'IVP': 0.4723} portfolio sd
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Asset</th>
+<th>CLA mine</th>
+<th>CLA paper</th>
+<th>HRP mine</th>
+<th>HRP paper</th>
+<th>IVP mine</th>
+<th>IVP paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>1</td>
+<td>14.44%</td>
+<td>14.44%</td>
+<td>7.00%</td>
+<td>7.00%</td>
+<td>10.36%</td>
+<td>10.36%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>2</td>
+<td>19.93%</td>
+<td>19.93%</td>
+<td>7.59%</td>
+<td>7.59%</td>
+<td>10.28%</td>
+<td>10.28%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>3</td>
+<td>19.73%</td>
+<td>19.73%</td>
+<td>10.84%</td>
+<td>10.84%</td>
+<td>10.36%</td>
+<td>10.36%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>4</td>
+<td>19.87%</td>
+<td>19.87%</td>
+<td>19.03%</td>
+<td>19.03%</td>
+<td>10.25%</td>
+<td>10.25%</td>
+</tr>
+<tr>
+<th>4</th>
+<td>5</td>
+<td>18.68%</td>
+<td>18.68%</td>
+<td>9.72%</td>
+<td>9.72%</td>
+<td>10.31%</td>
+<td>10.31%</td>
+</tr>
+<tr>
+<th>5</th>
+<td>6</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>10.19%</td>
+<td>10.19%</td>
+<td>9.74%</td>
+<td>9.74%</td>
+</tr>
+<tr>
+<th>6</th>
+<td>7</td>
+<td>5.86%</td>
+<td>5.86%</td>
+<td>6.62%</td>
+<td>6.62%</td>
+<td>9.80%</td>
+<td>9.80%</td>
+</tr>
+<tr>
+<th>7</th>
+<td>8</td>
+<td>1.49%</td>
+<td>1.49%</td>
+<td>9.10%</td>
+<td>9.10%</td>
+<td>9.65%</td>
+<td>9.65%</td>
+</tr>
+<tr>
+<th>8</th>
+<td>9</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>7.12%</td>
+<td>7.12%</td>
+<td>9.64%</td>
+<td>9.64%</td>
+</tr>
+<tr>
+<th>9</th>
+<td>10</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>12.79%</td>
+<td>12.79%</td>
+<td>9.61%</td>
+<td>9.61%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=70f3152c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_weights.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-03.webp" width="1358" height="665" alt="Figure 3 from the section &quot;3. The numerical example (Exhibits 4 to 7)&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=391cdf2a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Every weight matches Exhibit 7 to two decimals, for all three methods (claim 3). The portfolio standard deviations
+are 0.4640 for HRP and 0.4486 for CLA, as in the paper (claim 4). CLA
+puts 92.66% in its top five holdings and nothing in 3 assets; HRP puts
+62.57% in its top five (claim 5). The paper's point is visible: CLA buys a small reduction in risk
+in-sample by dropping a third of the assets.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a10f1a5a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">res</span><span class="p">[</span><span class="s2">"claims"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"c1_examples"</span><span class="p">,</span> <span class="s2">"c2_cluster_map"</span><span class="p">,</span> <span class="s2">"c3_exhibit7_weights"</span><span class="p">,</span> <span class="s2">"c4_sigma_condition"</span><span class="p">,</span> <span class="s2">"c5_concentration"</span><span class="p">)}</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>{'c1_examples': {'value': 4.44679663240688e-05, 'pass': True},
+ 'c2_cluster_map': {'value': {'6': 3, '7': 1, '8': 5, '9': 2, '10': 2},
+  'pass': True},
+ 'c3_exhibit7_weights': {'value': 4.0665381593724126e-05, 'pass': True},
+ 'c4_sigma_condition': {'value': 2.009047286966048e-05, 'pass': True},
+ 'c5_concentration': {'value': 4.587560899504961e-05,
+  'zeros': 3,
+  'pass': True}}</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=287ef0c2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-The-Monte-Carlo">4. The Monte Carlo<a class="anchor-link" href="#4.-The-Monte-Carlo">¶</a></h2><p>Each run draws 520 days of ten series with daily volatility 1%, five of them noisy copies,
+then overwrites four cells: a common shock of -50% and +200% on one original and its first copy, and a specific shock
+of the same sizes on one other series, all inside the out-of-sample half. Each method is estimated on the last 260 days
+and held for 22, twelve times, and the run's score is its compounded 260-day out-of-sample return. A short live run
+shows the loop; the stored run has 10000 draws.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=15f68ee1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">m</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"monte_carlo"</span><span class="p">]);</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">rng</span> <span class="o">=</span> <span class="nb">__import__</span><span class="p">(</span><span class="s2">"random"</span><span class="p">)</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">term</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">sim</span><span class="o">.</span><span class="n">METHODS</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">xx</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">mc_data</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">rs</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">sim</span><span class="o">.</span><span class="n">one_run</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">term</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"200 live runs, variance:"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)),</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">term</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"mc"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>200 live runs, variance: {'ivp': 0.0981, 'hrp': 0.0747, 'cla': 0.1221}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Method</th>
+<th>Variance, mine</th>
+<th>Variance, paper</th>
+<th>Excess over HRP, mine</th>
+<th>Excess over HRP, paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Minimum variance (CLA)</td>
+<td>0.1184</td>
+<td>0.1157</td>
+<td>74.2%</td>
+<td>72.47%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Inverse variance (IVP)</td>
+<td>0.0942</td>
+<td>0.0928</td>
+<td>38.6%</td>
+<td>38.24%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HRP</td>
+<td>0.0680</td>
+<td>0.0671</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c8705a24">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_monte_carlo.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-04.webp" width="1420" height="608" alt="Figure 4 from the section &quot;4. The Monte Carlo&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca0ae655">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The full run reproduces the result. The variances are 0.1184 for CLA, 0.0942 for IVP
+and 0.0680 for HRP, against the paper's 0.1157, 0.0928 and
+0.0671. CLA's variance is 74.2% above HRP's (paper 72.47%,
+my Monte Carlo standard error 2.2%) and IVP's 38.6% (paper
+38.24%). Claims 6, 7 and 8 pass. The paper's Sharpe ratio arithmetic also checks: the
+square root of one plus CLA's excess, minus one, gives 32.0% here against its 31.3%.</p>
+<p>One statement does not hold as written. The paper says the mean out-of-sample returns are essentially zero. The mean
+260-day return here is 23.7% for HRP and 26.5% for CLA, because a +200% day
+dominates the compounding. Daily means are close to zero, which is probably what the paper meant.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f5138aac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_allocations.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-05.webp" width="1526" height="571" alt="Figure 5 from the section &quot;4. The Monte Carlo&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ec739042">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The first run shows Exhibit 8's behaviour. After the specific shock (orange), IVP and HRP cut that asset; HRP moves
+the weight towards its correlated neighbours, IVP spreads it over everything. After the common shock (blue), none of the
+three holds either asset any more. CLA's weights jump around from one rebalance to the next, as the paper describes.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=87923570">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-Real-data:-Kenneth-French-industry-portfolios">5. Real data: Kenneth French industry portfolios<a class="anchor-link" href="#5.-Real-data:-Kenneth-French-industry-portfolios">¶</a></h2><p>The paper tests HRP only on simulated data. I ran the same design on daily value-weighted industry returns. The cell
+loads both universes and profiles them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7f2fa33c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="s2">"universes"</span><span class="p">]:</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">industries</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">u</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> industries, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="si">}</span><span class="s2"> days, </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2">, "</span>
+          <span class="sa">f</span><span class="s2">"median pairwise correlation </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, annualised vol </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">252</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mf">.5</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">252</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mf">.5</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">u</span><span class="p">:</span> <span class="n">res</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="n">u</span><span class="p">][</span><span class="s2">"cond_median"</span><span class="p">]</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">res</span><span class="p">[</span><span class="s2">"real"</span><span class="p">]})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"median condition number of the 260-day covariance"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>ind10: 10 industries, 9067 days, 1990-01-02 to 2025-12-31, median pairwise correlation 0.67, annualised vol 15% to 29%
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>ind49: 49 industries, 9067 days, 1990-01-02 to 2025-12-31, median pairwise correlation 0.56, annualised vol 16% to 46%
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>ind10    109.0
+ind49    713.0
+Name: median condition number of the 260-day covariance, dtype: float64</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f7b2d167">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>All 49 industries have complete data from 1990-01-02, so none was dropped. The
+first portfolio is formed after 260 days, so the out-of-sample period starts on 1991-01-11 and covers
+8807 days and 401 rebalances. The 49-industry covariance matrix has a
+median condition number of 713, larger than the paper's example but far from singular,
+because 260 days is several times 49.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=62295901">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">(</span><span class="s2">"real10"</span><span class="p">))</span>
+<span class="n">tab</span><span class="p">(</span><span class="s2">"real49"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Method</th>
+<th>Volatility</th>
+<th>Return</th>
+<th>Sharpe</th>
+<th>Turnover per rebalance</th>
+<th>Top-5 share</th>
+<th>Effective N</th>
+<th>Vol to 2007</th>
+<th>Vol from 2008</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Minimum variance (CLA)</td>
+<td>13.46%</td>
+<td>10.7%</td>
+<td>0.80</td>
+<td>13.5%</td>
+<td>99%</td>
+<td>2.6</td>
+<td>11.0%</td>
+<td>15.4%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HRP</td>
+<td>15.43%</td>
+<td>11.8%</td>
+<td>0.76</td>
+<td>15.0%</td>
+<td>70%</td>
+<td>7.8</td>
+<td>12.5%</td>
+<td>17.8%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Inverse variance (IVP)</td>
+<td>15.50%</td>
+<td>12.0%</td>
+<td>0.78</td>
+<td>3.3%</td>
+<td>67%</td>
+<td>8.3</td>
+<td>12.7%</td>
+<td>17.7%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Equal weight (1/N)</td>
+<td>17.06%</td>
+<td>12.7%</td>
+<td>0.74</td>
+<td>0.0%</td>
+<td>50%</td>
+<td>10.0</td>
+<td>14.0%</td>
+<td>19.5%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Method</th>
+<th>Volatility</th>
+<th>Return</th>
+<th>Sharpe</th>
+<th>Turnover per rebalance</th>
+<th>Top-5 share</th>
+<th>Effective N</th>
+<th>Vol to 2007</th>
+<th>Vol from 2008</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Minimum variance (CLA)</td>
+<td>12.44%</td>
+<td>10.2%</td>
+<td>0.82</td>
+<td>22.9%</td>
+<td>84%</td>
+<td>5.1</td>
+<td>9.5%</td>
+<td>14.7%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>HRP</td>
+<td>15.53%</td>
+<td>12.1%</td>
+<td>0.78</td>
+<td>24.5%</td>
+<td>25%</td>
+<td>34.3</td>
+<td>12.0%</td>
+<td>18.3%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Inverse variance (IVP)</td>
+<td>16.04%</td>
+<td>12.3%</td>
+<td>0.77</td>
+<td>3.9%</td>
+<td>21%</td>
+<td>38.6</td>
+<td>12.6%</td>
+<td>18.7%</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Equal weight (1/N)</td>
+<td>17.89%</td>
+<td>12.9%</td>
+<td>0.72</td>
+<td>0.0%</td>
+<td>10%</td>
+<td>49.0</td>
+<td>13.7%</td>
+<td>21.1%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9ce35d56">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_real_volatility.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-06.webp" width="1420" height="599" alt="Figure 6 from the section &quot;5. Real data: Kenneth French industry portfolios&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dec28539">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Minimum variance has the lowest out-of-sample volatility in both universes: 13.5% on 10
+industries and 12.4% on 49, against 15.4% and
+15.5% for HRP. Minimum variance was the lowest both before and after 2008. Equal weight is the most volatile,
+and HRP and inverse variance sit between. Returns and Sharpe ratios differ little across methods and I registered no
+claim on them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=03fc0347">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"tests"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Universe</th>
+<th>Variance ratio</th>
+<th>Ratio</th>
+<th>95% interval</th>
+<th>p (ratio at or above 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>10 industries</td>
+<td>HRP / minimum variance</td>
+<td>1.314</td>
+<td>1.265 to 1.370</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>1</th>
+<td>10 industries</td>
+<td>HRP / inverse variance</td>
+<td>0.991</td>
+<td>0.977 to 1.005</td>
+<td>0.099</td>
+</tr>
+<tr>
+<th>2</th>
+<td>10 industries</td>
+<td>HRP / equal weight</td>
+<td>0.818</td>
+<td>0.793 to 0.843</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>3</th>
+<td>10 industries</td>
+<td>Minimum variance / inverse variance</td>
+<td>0.754</td>
+<td>0.720 to 0.789</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>4</th>
+<td>49 industries</td>
+<td>HRP / minimum variance</td>
+<td>1.559</td>
+<td>1.486 to 1.640</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>5</th>
+<td>49 industries</td>
+<td>HRP / inverse variance</td>
+<td>0.937</td>
+<td>0.924 to 0.949</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>6</th>
+<td>49 industries</td>
+<td>HRP / equal weight</td>
+<td>0.754</td>
+<td>0.733 to 0.779</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>7</th>
+<td>49 industries</td>
+<td>Minimum variance / inverse variance</td>
+<td>0.601</td>
+<td>0.569 to 0.633</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=be1f162b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The bootstrap leaves no doubt about the direction. HRP's variance is 1.56 times
+minimum variance's on 49 industries (95% interval 1.49 to
+1.64) and 1.31 times on 10, so claims 9 and
+10 fail. Against inverse variance HRP does better on 49 industries (ratio 0.937,
+p below 0.001, claim 11 passes) and ties on 10 (ratio 0.991,
+p = 0.10).</p>
+<p>Claim 12 fails as well. HRP trades 24.5% of the portfolio per rebalance on 49 industries
+against 22.9% for minimum variance (10 industries: 15.0%
+against 13.5%). Minimum variance keeps holding the same few low-volatility industries,
+while single-linkage trees change shape from one window to the next, and with them where the bisection cuts.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=aee9c982">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_concentration.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/hierarchical-risk-parity-lopez-de-prado-2016/fig-07.webp" width="1245" height="542" alt="Figure 7 from the section &quot;5. Real data: Kenneth French industry portfolios&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=50ca25fa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The concentration the paper warns about is real. Minimum variance holds an effective
+5.1 of 49 industries on average, HRP 34.3. On these data
+that concentration was not punished. Industry portfolios do not jump the way the simulation's assets do: the largest
+one-day move of any of the 49 in the sample is 30.6% (FabPr),
+far from the simulation's +200%.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2410996b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-Post-hoc:-the-Monte-Carlo-without-its-shocks">6. Post hoc: the Monte Carlo without its shocks<a class="anchor-link" href="#6.-Post-hoc:-the-Monte-Carlo-without-its-shocks">¶</a></h2><p>I added this after the first run, and it scores no claim. If the shocks are what make HRP win in the simulation, removing
+them should bring back the real-data ranking. The cell shows the stored run: same seed, same design, no shocks.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d23d64e9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"post_hoc"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Method</th>
+<th>Variance with the paper's shocks</th>
+<th>Variance without shocks</th>
+<th>Excess over HRP without shocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Minimum variance (CLA)</td>
+<td>0.1184</td>
+<td>0.00527</td>
+<td>-5.9%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Inverse variance (IVP)</td>
+<td>0.0942</td>
+<td>0.00627</td>
+<td>11.9%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>HRP</td>
+<td>0.0680</td>
+<td>0.00560</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=deb82835">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Without the shocks, minimum variance has the lowest variance (-5.9% relative to HRP)
+and HRP still beats inverse variance (11.9%). That is the real-data ranking. So the
+paper's headline result depends on one-day shocks of a size that broad industry portfolios do not have. For single
+stocks, where a one-day fall of 50% does happen, the paper's setting is closer to reality.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e898d939">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-Re-evaluation">7. Re-evaluation<a class="anchor-link" href="#7.-Re-evaluation">¶</a></h2><h3 id="Claims">Claims<a class="anchor-link" href="#Claims">¶</a></h3><p>Each claim is scored as registered.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5e4d66aa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[17]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Examples 1-2: distance matrices equal the pape...</td>
+<td>4.447e-05</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Exhibit 5: the same perturbation map (6-3, 7-1...</td>
+<td>matches</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Exhibit 7: every weight of all three methods w...</td>
+<td>4.067e-05</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Portfolio sigmas and condition number equal th...</td>
+<td>2.009e-05</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Top-5 shares within 0.01 points and 3 zero CLA...</td>
+<td>4.588e-05</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Monte Carlo: out-of-sample variance CLA above ...</td>
+<td>ivp 0.09423, hrp 0.068, cla 0.1184</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Monte Carlo: CLA/HRP within 15 points of 72.47...</td>
+<td>74.2%, 38.6%</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Monte Carlo: each variance within 10% of the p...</td>
+<td>ivp 0.01545, hrp 0.01344, cla 0.02368</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>49 industries: HRP variance below minimum vari...</td>
+<td>1.559 (p = 1.000)</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>9</th>
+<td>10 industries: HRP variance below minimum vari...</td>
+<td>1.314 (p = 1.000)</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>10</th>
+<td>49 industries: HRP variance below inverse vari...</td>
+<td>0.9374 (p = 0.000)</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>11</th>
+<td>HRP turnover below minimum variance in both un...</td>
+<td>ind10 0.150 vs 0.135, ind49 0.245 vs 0.229</td>
+<td>fail</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=98207e48">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-replicates">What replicates<a class="anchor-link" href="#What-replicates">¶</a></h3><p>Everything the paper computes. Examples 1 and 2, the numerical example's tree, weights, standard deviations, condition
+number and concentration, and the Monte Carlo's ranking and levels.</p>
+<h3 id="What-does-not,-and-why,-most-likely-cause-first">What does not, and why, most likely cause first<a class="anchor-link" href="#What-does-not,-and-why,-most-likely-cause-first">¶</a></h3><ol>
+<li>HRP does not beat minimum variance on real returns (claims 9 and 10). The likeliest cause is the design of the
+simulation: its advantage comes from large one-day shocks, and the post hoc run without them gives the real-data
+ranking. The second cause is the universe: industry portfolios are themselves diversified, so idiosyncratic jumps
+are small.</li>
+<li>HRP's turnover is slightly higher than minimum variance's (claim 12). Single-linkage trees are unstable from window
+to window, which moves HRP's weights even when the covariance changes little.</li>
+</ol>
+<h3 id="What-I-got-wrong">What I got wrong<a class="anchor-link" href="#What-I-got-wrong">¶</a></h3><p>I wrote the real-data claims expecting the simulation's ranking to carry over, without asking what in the simulation
+produced it. Reading Appendix A.4's shock lines before registering would have told me to register a no-shock control.</p>
+<h3 id="Against-my-proposal">Against my proposal<a class="anchor-link" href="#Against-my-proposal">¶</a></h3><p>The proposal expected smaller gaps on real data. The gap kept its size and flipped its sign against minimum variance,
+while the comparison with inverse variance went the paper's way.</p>
+<h3 id="Changes-after-pre-registration">Changes after pre-registration<a class="anchor-link" href="#Changes-after-pre-registration">¶</a></h3><p>None to the registered design. The no-shock Monte Carlo in section 6 is post hoc.</p>
+<h3 id="If-I-took-this-further">If I took this further<a class="anchor-link" href="#If-I-took-this-further">¶</a></h3><p>Single stocks instead of industries, where jumps are common; other linkages (average or Ward), which the paper invites
+and which should give more stable trees; and a shrunk covariance (Ledoit and Wolf 2003) for minimum variance, which is
+the fairer modern benchmark.</p>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><p>One historical path per universe. Weights are held fixed between rebalances (daily rebalancing to target), as in the
+paper's code, and no costs are charged.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0b65d5e4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Wrap-up">8. Wrap up<a class="anchor-link" href="#8.-Wrap-up">¶</a></h2><p>Does Hierarchical Risk Parity beat minimum variance out of sample? In the paper's simulation, yes, and I reproduced that
+exactly where the paper gives its seed and closely where it does not. On real industry returns from
+1991-01-11 to 2025-12-31, no: minimum variance had the lowest volatility in both
+universes, and HRP only beat inverse-variance risk parity. The difference comes from the -50% and +200% shocks in the
+simulation; take them out and the simulation agrees with the data. HRP is a sound way to avoid inverting a covariance
+matrix and to spread risk across clusters, but on these data its lower variance did not appear.</p>
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Lopez de Prado, M. (2016). Building diversified portfolios that outperform out of sample. Journal of Portfolio
+Management 42(4), 59-69. SSRN 2708678.</li>
+<li>Bailey, D. H. and Lopez de Prado, M. (2013). An open-source implementation of the critical-line algorithm for
+portfolio optimization. Algorithms 6(1), 169-196.</li>
+<li>DeMiguel, V., Garlappi, L. and Uppal, R. (2009). Optimal versus naive diversification: how inefficient is the 1/N
+portfolio strategy? Review of Financial Studies 22(5), 1915-1953.</li>
+<li>Ledoit, O. and Wolf, M. (2003). Improved estimation of the covariance matrix of stock returns with an application to
+portfolio selection. Journal of Empirical Finance 10(5), 603-621.</li>
+<li>Politis, D. N. and Romano, J. P. (1994). The stationary bootstrap. Journal of the American Statistical Association
+89(428), 1303-1313.</li>
+<li>Fama, E. F. and French, K. R. Industry portfolios. Kenneth French's data library.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
