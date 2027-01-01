@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Does Inventory-Aware Quoting Make a Market Maker Safer? Replicating Avellaneda and Stoikov (2008)</title>
+<style type="text/css">
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: var(--jp-cell-editor-active-background) }
+.highlight { background: var(--jp-cell-editor-background); color: var(--jp-mirror-editor-variable-color) }
+.highlight .c { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment */
+.highlight .err { color: var(--jp-mirror-editor-error-color) } /* Error */
+.highlight .k { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword */
+.highlight .o { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator */
+.highlight .p { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation */
+.highlight .ch { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Single */
+.highlight .cs { color: var(--jp-mirror-editor-comment-color); font-style: italic } /* Comment.Special */
+.highlight .kc { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Pseudo */
+.highlight .kr { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: var(--jp-mirror-editor-keyword-color); font-weight: bold } /* Keyword.Type */
+.highlight .m { color: var(--jp-mirror-editor-number-color) } /* Literal.Number */
+.highlight .s { color: var(--jp-mirror-editor-string-color) } /* Literal.String */
+.highlight .ow { color: var(--jp-mirror-editor-operator-color); font-weight: bold } /* Operator.Word */
+.highlight .pm { color: var(--jp-mirror-editor-punctuation-color) } /* Punctuation.Marker */
+.highlight .w { color: var(--jp-mirror-editor-variable-color) } /* Text.Whitespace */
+.highlight .mb { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Bin */
+.highlight .mf { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Float */
+.highlight .mh { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Hex */
+.highlight .mi { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer */
+.highlight .mo { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Oct */
+.highlight .sa { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Affix */
+.highlight .sb { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Backtick */
+.highlight .sc { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Char */
+.highlight .dl { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Delimiter */
+.highlight .sd { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Doc */
+.highlight .s2 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Double */
+.highlight .se { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Escape */
+.highlight .sh { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Heredoc */
+.highlight .si { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Interpol */
+.highlight .sx { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Other */
+.highlight .sr { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Regex */
+.highlight .s1 { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Single */
+.highlight .ss { color: var(--jp-mirror-editor-string-color) } /* Literal.String.Symbol */
+.highlight .il { color: var(--jp-mirror-editor-number-color) } /* Literal.Number.Integer.Long */
+  </style>
+<link rel="stylesheet" href="assets/c920ba9b8e04.css">
+<link rel="stylesheet" href="assets/5be47a1118ae.css">
+<style type="text/css">
+/* Force rendering true colors when outputing to pdf */
+* {
+  -webkit-print-color-adjust: exact;
+}
+
+/* Misc */
+a.anchor-link {
+  display: none;
+}
+
+/* Input area styling */
+.jp-InputArea {
+  overflow: hidden;
+}
+
+.jp-InputArea-editor {
+  overflow: hidden;
+}
+
+.cm-editor.cm-s-jupyter .highlight pre {
+/* weird, but --jp-code-padding defined to be 5px but 4px horizontal padding is hardcoded for pre.cm-line */
+  padding: var(--jp-code-padding) 4px;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+
+}
+
+.jp-OutputArea-output pre {
+  line-height: inherit;
+  font-family: inherit;
+}
+
+.jp-RenderedText pre {
+  color: var(--jp-content-font-color1);
+  font-size: var(--jp-code-font-size);
+}
+
+/* Hiding the collapser by default */
+.jp-Collapser {
+  display: none;
+}
+
+@page {
+    margin: 0.5in; /* Margin for each printed piece of paper */
+}
+
+@media print {
+  .jp-Cell-inputWrapper,
+  .jp-Cell-outputWrapper {
+    display: block;
+  }
+}
+</style>
+<!-- Load mathjax -->
+
+<!-- MathJax configuration -->
+
+<!-- End of mathjax configuration --><script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration --><meta name="description" content="Replication of Avellaneda, M. and Stoikov, S. (2008), &quot;High-frequency trading in a limit order book&quot;, Quantitative Finance 8(3), 217-224, using the…">
+<meta property="og:title" content="Does Inventory-Aware Quoting Make a Market Maker Safer? Replicating Avellaneda and Stoikov (2008)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Replication of Avellaneda, M. and Stoikov, S. (2008), &quot;High-frequency trading in a limit order book&quot;, Quantitative Finance 8(3), 217-224, using the…">
+<!-- site-bar:start -->
+<meta name="theme-color" content="#F6F7F4">
+<style>
+  :root{--site-bg:#F6F7F4;--site-text:#15201A;--site-dim:#4B5750;--site-accent:#1F5C3E;--site-line:rgba(20,30,20,.12);}
+  html{scroll-padding-top:68px;}
+  body{background:var(--site-bg)!important;padding-top:56px!important;}
+  header.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:1000;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:0 max(16px,calc((100vw - 1132px)/2));background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--site-line);
+    font:500 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  header.topbar a,header.topbar .ttl{font-family:inherit;font-size:14px;letter-spacing:normal;text-decoration:none;border-radius:4px;}
+  header.topbar a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}
+  header.topbar .back{font-family:inherit;font-size:14px;color:var(--site-dim);white-space:nowrap;padding:8px 0;}
+  header.topbar .back:hover{color:var(--site-accent);}
+  header.topbar .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-weight:600;color:var(--site-text);text-align:center;}
+  header.topbar .repo{flex-shrink:0;font-family:inherit;font-size:14px;border:1px solid var(--site-accent);color:var(--site-accent);padding:8px 14px;
+    transition:background-color .15s,color .15s;}
+  header.topbar .repo:hover{background:var(--site-accent);color:#fff;}
+  .jp-Notebook{max-width:1100px;margin:0 auto!important;background:#fff;}
+  .jp-RenderedImage img,.jp-OutputArea-output img{max-width:100%;height:auto;}
+  @media(max-width:720px){header.topbar .ttl{display:none;}}
+  @media(prefers-reduced-motion:reduce){header.topbar .repo{transition:none;}}
+</style>
+<!-- site-bar:end -->
+</head>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><!-- site-bar:start --><header class="topbar"><a class="back" href="../index.html#projects">&larr; All projects</a><div class="ttl">Does Inventory-Aware Quoting Make a Market Maker Safer? Replicating Avellaneda and Stoikov (2008)</div><a class="repo" href="https://github.com/ShubhamOzza/market-making-avellaneda-stoikov-2008" target="_blank" rel="noopener">Code on GitHub &#8599;</a></header><!-- site-bar:end -->
+
+<main>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=89b8bf6a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="Does-quoting-around-an-inventory-adjusted-price-make-a-market-maker-safer,-and-does-it-still-pay-on-real-order-flow?-Replicating-Avellaneda-and-Stoikov-(2008)">Does quoting around an inventory-adjusted price make a market maker safer, and does it still pay on real order flow? Replicating Avellaneda and Stoikov (2008)<a class="anchor-link" href="#Does-quoting-around-an-inventory-adjusted-price-make-a-market-maker-safer,-and-does-it-still-pay-on-real-order-flow?-Replicating-Avellaneda-and-Stoikov-(2008)">¶</a></h1><p>Replication of Avellaneda, M. and Stoikov, S. (2008), "High-frequency trading in a limit order book", Quantitative
+Finance 8(3), 217-224, using the authors' version of October 2006. An independent project for my portfolio; the idea
+came from a set of quant project posts that listed the Avellaneda-Stoikov market maker among the classic models to
+build. No code was taken from them.</p>
+<p>Short version. A dealer posts one bid and one ask around a mid-price that moves like a random walk. Market orders hit
+the quotes at a rate that falls exponentially with their distance from the mid. The paper's answer has two steps: move
+your own valuation of the stock away from the mid in proportion to the inventory you hold (the reservation price), then
+quote a spread around that valuation. In the paper's simulation this inventory-aware dealer ends the day with far less
+variance in profit than a dealer who quotes the same spread around the mid.</p>
+<p>Main results. The paper's algebra holds up except in one place: the printed infinite-horizon reservation ask is off by
+up to $0.132 from its own definition. Its simulation tables do not
+reproduce exactly. My symmetric-strategy profits come out about 2% higher than the paper's, a gap that a different
+order of events inside each time step explains. I found that explanation after seeing the results, so it is labelled
+post hoc. Table 3's inventory profit I cannot reproduce at all. The paper's qualitative claims all hold. On
+1,990,969 real market orders in 10 Dow stocks in October 2025, the inventory-aware quotes cut the
+sd of 30-minute P&amp;L to a median 17% of the symmetric quotes' in every stock. Both
+rules lost money in every stock, though: the spread they earned was outweighed by the price moves that followed their
+fills. 9 of my 16 pre-registered claims hold.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dd3cc6d3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="0.-Setup">0. Setup<a class="anchor-link" href="#0.-Setup">¶</a></h2><p>The package <code>mmaking</code> in <code>src/</code> holds the code. <code>config.yaml</code> holds every setting and was committed before any trade or
+quote was downloaded and before any simulation ran. <code>paper/targets.json</code> holds the paper's numbers, read from its text
+by <code>tools/extract_targets.py</code> with page references, and <code>reports/results.json</code> holds what the run produced.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=46496a45">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mmaking</span><span class="w"> </span><span class="kn">import</span> <span class="n">model</span><span class="p">,</span> <span class="n">sim</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">real</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mmaking.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span><span class="p">,</span> <span class="n">load_targets</span>
+<span class="n">cfg</span><span class="p">,</span> <span class="n">tg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(),</span> <span class="n">load_targets</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"reports"</span> <span class="o">/</span> <span class="s2">"results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">name</span><span class="p">][</span><span class="s2">"rows"</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="n">name</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a743210">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1.-The-paper-in-one-page">1. The paper in one page<a class="anchor-link" href="#1.-The-paper-in-one-page">¶</a></h2><p>A dealer holds q shares and cash x until time T. The mid-price follows dS = sigma dW. The dealer posts a bid at
+distance delta_b below the mid and an ask at distance delta_a above it, one share each. Market sell orders hit the bid
+at Poisson rate lambda(delta_b), and market buys lift the ask at rate lambda(delta_a). The dealer maximises
+E[-exp(-gamma (X_T + q_T S_T))].</p>
+<pre><code>Frozen inventory (2.3)   v(x, s, q, t) = -exp(-gamma x) exp(-gamma q s) exp(gamma^2 q^2 sigma^2 (T - t) / 2)
+Reservation prices       r_a = s + (1 - 2q) gamma sigma^2 (T - t) / 2      r_b = s + (-1 - 2q) gamma sigma^2 (T - t) / 2
+  (2.6)-(2.7)            r   = s - q gamma sigma^2 (T - t)                  the average of the two
+Fill intensity (2.11)    order sizes with a power tail f(Q) ~ Q^(-1-alpha), impact delta p = ln(Q) / K
+                         lambda(delta) = Lambda P(delta p &gt; delta) = A exp(-k delta), k = alpha K
+Dealer's equation (3.3)  a PDE in theta(s, q, t), with u = -exp(-gamma x) exp(-gamma theta)
+Approximate quotes       bid = r - spread/2, ask = r + spread/2
+  (3.17)-(3.18)          spread = gamma sigma^2 (T - t) + (2/gamma) ln(1 + gamma/k)
+Simulation (3.3)         s = 100, T = 1, sigma = 2, dt = 0.005, gamma in {0.01, 0.1, 0.5}, k = 1.5, A = 140
+                         each step: fill the ask with prob lambda(delta_a) dt, the bid with lambda(delta_b) dt,
+                         move the mid by +- sigma sqrt(dt); 1000 paths; profit = X_T + q_T S_T
+Benchmark                "symmetric" strategy: the same spread, centred on the mid instead of r
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Paper</th>
+<th>This replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reservation prices</td>
+<td>closed forms (2.6)-(2.7), Section 2.3</td>
+<td>the indifference definitions solved numerically and compared</td>
+</tr>
+<tr>
+<td>Fill intensity</td>
+<td>derived from power-law sizes and log impact</td>
+<td>simulated orders; then fitted to real order flow</td>
+</tr>
+<tr>
+<td>Dealer's equation (3.3)</td>
+<td>approximated by an expansion in q</td>
+<td>also solved exactly on a grid, as an extension</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td>1000 paths per gamma</td>
+<td>200 batches of 1000 paths, so each table cell gets a sampling sd</td>
+</tr>
+<tr>
+<td>Real data</td>
+<td>none</td>
+<td>SIP trades and NBBO quotes, 10 Dow stocks, October 2025, replayed against both quoting rules</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=76218320">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2.-The-design">2. The design<a class="anchor-link" href="#2.-The-design">¶</a></h2><p>Everything below was fixed in <code>config.yaml</code> before I downloaded any market data or ran any simulation, except the one
+labelled post hoc block at its end. The paper leaves several choices open, so I had to make them, and the table says
+why I made each one the way I did.</p>
+<p>The project follows the usual modelling sequence. I state the model and its claims and check the model's own algebra.
+Then I get real data and profile it, calibrate on one day and test on the next. The baseline is the symmetric
+strategy, the paper's own benchmark.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7104b9e5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">design</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"Simulation parameters"</span><span class="p">,</span> <span class="s2">"paper/targets.json, read from p.10"</span><span class="p">,</span> <span class="s2">"No paper number is typed into the code"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Batches"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">][</span><span class="s1">'n_batches'</span><span class="p">]</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">tg</span><span class="p">[</span><span class="s1">'sim'</span><span class="p">][</span><span class="s1">'n_paths'</span><span class="p">]</span><span class="si">}</span><span class="s2"> paths"</span><span class="p">,</span> <span class="s2">"The paper's tables are one draw of 1000 paths; I need the sd of that draw to judge a gap"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Spread of each strategy"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"inventory </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">][</span><span class="s1">'reading'</span><span class="p">][</span><span class="s1">'inventory'</span><span class="p">]</span><span class="si">}</span><span class="s2">, symmetric </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">][</span><span class="s1">'reading'</span><span class="p">][</span><span class="s1">'symmetric'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"The text says the symmetric dealer quotes $</span><span class="si">{</span><span class="n">tg</span><span class="p">[</span><span class="s1">'sim'</span><span class="p">][</span><span class="s1">'text_spread'</span><span class="p">]</span><span class="si">}</span><span class="s2">; the inventory dealer uses (3.18). Other readings are reported"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Order of events"</span><span class="p">,</span> <span class="s2">"quote, fill, then move the mid"</span><span class="p">,</span> <span class="s2">"The order the text describes on p.10"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Fill probability cap"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"simulation"</span><span class="p">][</span><span class="s2">"fill_prob_cap"</span><span class="p">],</span> <span class="s2">"A exp(-k delta) dt exceeds 1 when a quote crosses the mid"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Exact (3.3)"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"q in +-</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hjb_exact'</span><span class="p">][</span><span class="s1">'q_bound'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'hjb_exact'</span><span class="p">][</span><span class="s1">'n_steps'</span><span class="p">]</span><span class="si">}</span><span class="s2"> time steps"</span><span class="p">,</span> <span class="s2">"To see how good the paper's approximation is"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Universe"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'real'</span><span class="p">][</span><span class="s1">'selection'</span><span class="p">][</span><span class="s1">'n_stocks'</span><span class="p">]</span><span class="si">}</span><span class="s2"> quietest Dow members by daily trades"</span><span class="p">,</span> <span class="s2">"Spreads of several ticks, where a continuous-price quote model makes sense; the data also fits in a download"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Calibration"</span><span class="p">,</span> <span class="s2">"previous day only"</span><span class="p">,</span> <span class="s2">"No look-ahead: day d is traded with day d-1's sigma, A and k"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Episode"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'real'</span><span class="p">][</span><span class="s1">'episode_minutes'</span><span class="p">]</span><span class="si">}</span><span class="s2"> minutes, start flat"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Gives </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'real'</span><span class="p">][</span><span class="s1">'n_episodes'</span><span class="p">]</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s1">'real'</span><span class="p">][</span><span class="s1">'per_stock'</span><span class="p">])</span><span class="si">}</span><span class="s2"> episodes per stock, so a P&amp;L sd can be measured"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Risk aversion"</span><span class="p">,</span> <span class="s2">"gamma sigma^2 T k matched to each table"</span><span class="p">,</span> <span class="s2">"Puts each stock in the same regime as the paper's three cases"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Fill rule"</span><span class="p">,</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="s2">"fill_rule"</span><span class="p">],</span> <span class="s2">"The paper's: executed if the order's reach exceeds my distance (p.5)"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Quote size"</span><span class="p">,</span> <span class="s2">"1 share"</span><span class="p">,</span> <span class="s2">"As in the paper; my orders cannot move the market"</span><span class="p">),</span>
+<span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Choice"</span><span class="p">,</span> <span class="s2">"Setting"</span><span class="p">,</span> <span class="s2">"Why"</span><span class="p">])</span>
+<span class="n">design</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Choice</th>
+<th>Setting</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Simulation parameters</td>
+<td>paper/targets.json, read from p.10</td>
+<td>No paper number is typed into the code</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Batches</td>
+<td>200 x 1000 paths</td>
+<td>The paper's tables are one draw of 1000 paths;...</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Spread of each strategy</td>
+<td>inventory full_3_18, symmetric constant</td>
+<td>The text says the symmetric dealer quotes $1.2...</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Order of events</td>
+<td>quote, fill, then move the mid</td>
+<td>The order the text describes on p.10</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Fill probability cap</td>
+<td>1.0</td>
+<td>A exp(-k delta) dt exceeds 1 when a quote cros...</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Exact (3.3)</td>
+<td>q in +-40, 4000 time steps</td>
+<td>To see how good the paper's approximation is</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Universe</td>
+<td>10 quietest Dow members by daily trades</td>
+<td>Spreads of several ticks, where a continuous-p...</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Calibration</td>
+<td>previous day only</td>
+<td>No look-ahead: day d is traded with day d-1's ...</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Episode</td>
+<td>30 minutes, start flat</td>
+<td>Gives 299 episodes per stock, so a P&amp;L sd can ...</td>
+</tr>
+<tr>
+<th>9</th>
+<td>Risk aversion</td>
+<td>gamma sigma^2 T k matched to each table</td>
+<td>Puts each stock in the same regime as the pape...</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Fill rule</td>
+<td>strict</td>
+<td>The paper's: executed if the order's reach exc...</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Quote size</td>
+<td>1 share</td>
+<td>As in the paper; my orders cannot move the market</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bb50f553">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3.-Section-2.2:-the-reservation-prices">3. Section 2.2: the reservation prices<a class="anchor-link" href="#3.-Section-2.2:-the-reservation-prices">¶</a></h2><p>The reservation bid is the price at which the dealer is indifferent between the current portfolio and the same
+portfolio plus one share. The reservation ask works the same way for one share less. The paper turns this
+definition into the closed forms (2.6) and (2.7). I check them by solving the definition directly: for each inventory
+and time I find, by root search, the cash amount that makes the value function (2.3) equal before and after the trade.
+If the closed forms are right, the two agree to machine precision.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f35c2a14">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"sim"</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">"reservation"</span><span class="p">][</span><span class="s2">"q_grid"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"reservation"</span><span class="p">][</span><span class="s2">"q_grid"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"reservation"</span><span class="p">][</span><span class="s2">"t_grid"</span><span class="p">]:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">reservation_closed</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"s0"</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"T"</span><span class="p">]</span> <span class="o">-</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">])</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">reservation_numeric</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"s0"</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"T"</span><span class="p">]</span> <span class="o">-</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span> <span class="o">-</span> <span class="n">b</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span> <span class="o">-</span> <span class="n">b</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">])))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"largest gap between (2.6)-(2.7) and the definition: </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> dollars over </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> (q, t) pairs"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>largest gap between (2.6)-(2.7) and the definition: 1.1e-13 dollars over 44 (q, t) pairs
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6e7cdb0c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The largest gap is $1.1e-13, which is floating-point noise. Equations (2.6) and
+(2.7) follow from the definition exactly, and so does the reservation price r = s - q gamma sigma^2 (T - t), the
+average of the two.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=67fee4bd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4.-Section-2.3:-the-infinite-horizon-reservation-prices">4. Section 2.3: the infinite-horizon reservation prices<a class="anchor-link" href="#4.-Section-2.3:-the-infinite-horizon-reservation-prices">¶</a></h2><p>To get prices that do not depend on time, the paper replaces the horizon T with a discount rate omega and prints
+stationary reservation prices. Nothing in the paper checks them, so I compute the same definition numerically: the
+expectation over the normal mid-price by Gauss-Hermite quadrature, the time integral by adaptive quadrature, then a
+root search for the indifference price. I use the simulation's gamma and sigma and the paper's "natural choice" of
+omega with q_max = 10, which gives omega = 2.42.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=31c36eed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"infinite"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>q</th>
+<th>Definition, ask</th>
+<th>Paper's formula, ask</th>
+<th>My formula, ask</th>
+<th>Definition, bid</th>
+<th>Paper's formula, bid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>-5</td>
+<td>101.2170</td>
+<td>101.0848</td>
+<td>101.2170</td>
+<td>100.8961</td>
+<td>100.8961</td>
+</tr>
+<tr>
+<th>1</th>
+<td>-4</td>
+<td>100.8961</td>
+<td>100.8224</td>
+<td>100.8961</td>
+<td>100.6454</td>
+<td>100.6454</td>
+</tr>
+<tr>
+<th>2</th>
+<td>-3</td>
+<td>100.6454</td>
+<td>100.6062</td>
+<td>100.6454</td>
+<td>100.4368</td>
+<td>100.4368</td>
+</tr>
+<tr>
+<th>3</th>
+<td>-2</td>
+<td>100.4368</td>
+<td>100.4185</td>
+<td>100.4368</td>
+<td>100.2532</td>
+<td>100.2532</td>
+</tr>
+<tr>
+<th>4</th>
+<td>-1</td>
+<td>100.2532</td>
+<td>100.2469</td>
+<td>100.2532</td>
+<td>100.0830</td>
+<td>100.0830</td>
+</tr>
+<tr>
+<th>5</th>
+<td>0</td>
+<td>100.0830</td>
+<td>100.0823</td>
+<td>100.0830</td>
+<td>99.9170</td>
+<td>99.9170</td>
+</tr>
+<tr>
+<th>6</th>
+<td>1</td>
+<td>99.9170</td>
+<td>99.9163</td>
+<td>99.9170</td>
+<td>99.7468</td>
+<td>99.7468</td>
+</tr>
+<tr>
+<th>7</th>
+<td>2</td>
+<td>99.7468</td>
+<td>99.7402</td>
+<td>99.7468</td>
+<td>99.5632</td>
+<td>99.5632</td>
+</tr>
+<tr>
+<th>8</th>
+<td>3</td>
+<td>99.5632</td>
+<td>99.5433</td>
+<td>99.5632</td>
+<td>99.3546</td>
+<td>99.3546</td>
+</tr>
+<tr>
+<th>9</th>
+<td>4</td>
+<td>99.3546</td>
+<td>99.3101</td>
+<td>99.3546</td>
+<td>99.1039</td>
+<td>99.1039</td>
+</tr>
+<tr>
+<th>10</th>
+<td>5</td>
+<td>99.1039</td>
+<td>99.0156</td>
+<td>99.1039</td>
+<td>98.7830</td>
+<td>98.7830</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3fa42ac2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig4_infinite.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-01.webp" width="1021" height="620" alt="Figure 1 from the section &quot;4. Section 2.3: the infinite-horizon reservation prices&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6a104fb6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The printed bid matches the definition to $7e-14. The printed ask does
+not: it is off by up to $0.132 at the edge of the inventory grid, and the
+gap grows with |q|. Working the algebra again, the correct ask is
+s - (1/gamma) ln(1 - (1 - 2q) gamma^2 sigma^2 / (2 omega - gamma^2 q^2 sigma^2)), with the signs outside and inside the
+log reversed. It matches the numerical definition to $9e-14. The two versions
+agree to first order in gamma^2 sigma^2 / omega, which is probably why the slip was not noticed; at q = 0 they differ by
+less than a tenth of a cent. Claim 2 fails.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3e5bcb7b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5.-Section-2.5:-where-the-exponential-fill-rate-comes-from">5. Section 2.5: where the exponential fill rate comes from<a class="anchor-link" href="#5.-Section-2.5:-where-the-exponential-fill-rate-comes-from">¶</a></h2><p>The paper derives lambda(delta) = A exp(-k delta) from two empirical laws. Market-order sizes have a power tail with
+exponent alpha, and the price a market order reaches grows with the log of its size, delta p = ln(Q) / K.
+Then the chance that an order reaches past a quote at distance delta is P(Q &gt; exp(K delta)), which decays like
+exp(-alpha K delta). I simulate 2,000,000 orders with the Paris exponent alpha =
+1.5 cited on p.6 and K = 2, and fit the decay rate on a grid of
+distances.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c915438d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">c</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"intensity_mc"</span><span class="p">]</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">intensity_mc</span><span class="p">(</span><span class="n">tg</span><span class="p">[</span><span class="s2">"size_tail_alpha"</span><span class="p">][</span><span class="n">c</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">]],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"K"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"size_min"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_orders"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"delta_max_quantile"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fitted k = </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'k_fit'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, alpha K = </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'k_theory'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, fitted A / Lambda = </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'A_over_Lambda_fit'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>fitted k = 2.9973, alpha K = 3.0000, fitted A / Lambda = 0.9984
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6266ae5e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The fitted decay rate is 2.997 against alpha K = 3.0, so the
+derivation holds. One detail in (2.11) is off: the paper writes A = Lambda / alpha, which needs the size density to be
+left unnormalised. With a proper density the intercept is Lambda itself, and my fit gives A / Lambda =
+0.998. This changes nothing downstream, because the quotes depend on k and not on
+A.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=33c1b19f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-Section-3.2:-the-approximate-quotes,-and-the-exact-answer">6. Section 3.2: the approximate quotes, and the exact answer<a class="anchor-link" href="#6.-Section-3.2:-the-approximate-quotes,-and-the-exact-answer">¶</a></h2><p>The paper does not solve its dealer equation (3.3). It expands the solution in powers of q and keeps the linear term of
+the order-arrival part, which gives the simple quotes (3.17) and (3.18). With exponential intensities the equation can
+also be solved exactly. Writing theta = q s + phi(q, t) turns the PDE into one ordinary differential equation per
+inventory level, and the optimal distances come straight out of the paper's own first-order conditions (3.6)-(3.7). I
+integrate that system backwards from T on a grid of inventories. This is my extension, reported but not scored.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f893ed6d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">ex</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">hjb_exact</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"A"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"k"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"T"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"hjb_exact"</span><span class="p">][</span><span class="s2">"q_bound"</span><span class="p">],</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"hjb_exact"</span><span class="p">][</span><span class="s2">"n_steps"</span><span class="p">])</span>
+<span class="n">i0</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"hjb_exact"</span><span class="p">][</span><span class="s2">"q_bound"</span><span class="p">]</span>
+<span class="n">db</span><span class="p">,</span> <span class="n">da</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">quotes</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"s0"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <span class="n">p</span><span class="p">[</span><span class="s2">"T"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"k"</span><span class="p">],</span> <span class="s2">"reservation"</span><span class="p">,</span> <span class="s2">"full_3_18"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"q"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"exact ask distance"</span><span class="p">:</span> <span class="n">ex</span><span class="p">[</span><span class="s2">"delta_a"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="n">i0</span> <span class="o">-</span> <span class="mi">3</span><span class="p">:</span><span class="n">i0</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+              <span class="s2">"approx. ask distance"</span><span class="p">:</span> <span class="n">da</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="s2">"exact bid distance"</span><span class="p">:</span> <span class="n">ex</span><span class="p">[</span><span class="s2">"delta_b"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="n">i0</span> <span class="o">-</span> <span class="mi">3</span><span class="p">:</span><span class="n">i0</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+              <span class="s2">"approx. bid distance"</span><span class="p">:</span> <span class="n">db</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>q</th>
+<th>exact ask distance</th>
+<th>approx. ask distance</th>
+<th>exact bid distance</th>
+<th>approx. bid distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>-3</td>
+<td>0.828</td>
+<td>2.045</td>
+<td>0.514</td>
+<td>-0.355</td>
+</tr>
+<tr>
+<th>1</th>
+<td>-2</td>
+<td>0.776</td>
+<td>1.645</td>
+<td>0.567</td>
+<td>0.045</td>
+</tr>
+<tr>
+<th>2</th>
+<td>-1</td>
+<td>0.724</td>
+<td>1.245</td>
+<td>0.619</td>
+<td>0.445</td>
+</tr>
+<tr>
+<th>3</th>
+<td>0</td>
+<td>0.672</td>
+<td>0.845</td>
+<td>0.672</td>
+<td>0.845</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1</td>
+<td>0.619</td>
+<td>0.445</td>
+<td>0.724</td>
+<td>1.245</td>
+</tr>
+<tr>
+<th>5</th>
+<td>2</td>
+<td>0.567</td>
+<td>0.045</td>
+<td>0.776</td>
+<td>1.645</td>
+</tr>
+<tr>
+<th>6</th>
+<td>3</td>
+<td>0.514</td>
+<td>-0.355</td>
+<td>0.828</td>
+<td>2.045</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=54733fd4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig5_exact_vs_approx.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-02.webp" width="1294" height="652" alt="Figure 2 from the section &quot;6. Section 3.2: the approximate quotes, and the exact answer&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6178ebd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Near the end of the day the approximation and the exact quotes meet, as they should, since the expansion is exact
+when T - t is small. Early in the day they part ways. The approximate spread at q = 0 and t = 0 is
+$1.69 for gamma = 0.1, against an exact
+$1.34. For gamma = 0.5 the gap is
+$3.15 against $1.28. The approximation's spread grows
+linearly with the time left, while the exact spread stays almost flat, and the approximation also skews the quotes
+much harder with inventory. I come back to what this costs in the simulation below.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a436350">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7.-Section-3.3:-Tables-1-3">7. Section 3.3: Tables 1-3<a class="anchor-link" href="#7.-Section-3.3:-Tables-1-3">¶</a></h2><p>Each table compares the inventory strategy with the symmetric one at one gamma, over 1000 simulated
+paths. One such run is itself random, so I run 200 independent batches of
+1000 paths with the same settings. The average over batches is my estimate, and the sd across
+batches is the sampling error of a single table. A paper number then gets a z-score: (paper - my mean) / that sd. Registered claims 5 to 7 ask every
+cell of a table to be within |z| = 3. The spread column is deterministic and has its own claim.</p>
+<p>First, the spread column.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cfa600dd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"table1"</span><span class="p">,</span> <span class="s2">"table2"</span><span class="p">,</span> <span class="s2">"table3"</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">tg</span><span class="p">[</span><span class="s2">"tables"</span><span class="p">][</span><span class="n">t</span><span class="p">][</span><span class="s2">"gamma"</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gamma </span><span class="si">{</span><span class="n">g</span><span class="si">:</span><span class="s2">&lt;5</span><span class="si">}</span><span class="s2">: (2/gamma) ln(1 + gamma/k) = </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">spread_const</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'k'</span><span class="p">])</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">;"</span>
+          <span class="sa">f</span><span class="s2">"  paper prints </span><span class="si">{</span><span class="n">tg</span><span class="p">[</span><span class="s1">'tables'</span><span class="p">][</span><span class="n">t</span><span class="p">][</span><span class="s1">'inventory'</span><span class="p">][</span><span class="s1">'spread'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>gamma 0.1  : (2/gamma) ln(1 + gamma/k) = 1.2908;  paper prints 1.29
+gamma 0.01 : (2/gamma) ln(1 + gamma/k) = 1.3289;  paper prints 1.33
+gamma 0.5  : (2/gamma) ln(1 + gamma/k) = 1.1507;  paper prints 1.15
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03c091d9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The printed spreads 1.29, 1.33 and
+1.15 are exactly (2/gamma) ln(1 + gamma/k). They leave out the gamma sigma^2 (T - t)
+term of (3.18), so the column shows the constant part only. Claim 4 holds, and it is why I registered the symmetric
+strategy as quoting that constant spread around the mid.</p>
+<p>Now the profit and inventory cells. Each table below shows the paper's row, my mean over the batches, the z-score of
+the paper's number, and the post hoc reading I describe after the tables.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0c01a8e6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"table1"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Strategy</th>
+<th>Source</th>
+<th>Profit</th>
+<th>sd(Profit)</th>
+<th>Final q</th>
+<th>sd(Final q)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Inventory</td>
+<td>paper</td>
+<td>62.94</td>
+<td>5.89</td>
+<td>0.1</td>
+<td>2.80</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Inventory</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>64.91</td>
+<td>6.55</td>
+<td>-0.00</td>
+<td>2.92</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Inventory</td>
+<td>z of the paper's number</td>
+<td>-9.0</td>
+<td>-4.6</td>
+<td>+1.0</td>
+<td>-1.9</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Inventory</td>
+<td>post hoc: move, then fill</td>
+<td>63.41 (-2.3)</td>
+<td>6.45 (-4.0)</td>
+<td>-0.01 (+1.0)</td>
+<td>2.95 (-2.3)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Symmetric</td>
+<td>paper</td>
+<td>67.21</td>
+<td>13.43</td>
+<td>-0.018</td>
+<td>8.66</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Symmetric</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>68.65</td>
+<td>13.75</td>
+<td>0.02</td>
+<td>8.82</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Symmetric</td>
+<td>z of the paper's number</td>
+<td>-3.3</td>
+<td>-0.7</td>
+<td>-0.1</td>
+<td>-0.9</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Symmetric</td>
+<td>post hoc: move, then fill</td>
+<td>67.00 (+0.5)</td>
+<td>13.86 (-0.9)</td>
+<td>0.01 (-0.1)</td>
+<td>8.94 (-1.5)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4bc9c4b1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"table2"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Strategy</th>
+<th>Source</th>
+<th>Profit</th>
+<th>sd(Profit)</th>
+<th>Final q</th>
+<th>sd(Final q)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Inventory</td>
+<td>paper</td>
+<td>66.78</td>
+<td>8.76</td>
+<td>-0.02</td>
+<td>4.70</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Inventory</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>68.43</td>
+<td>8.96</td>
+<td>0.01</td>
+<td>5.22</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Inventory</td>
+<td>z of the paper's number</td>
+<td>-5.8</td>
+<td>-0.9</td>
+<td>-0.2</td>
+<td>-4.4</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Inventory</td>
+<td>post hoc: move, then fill</td>
+<td>66.87 (-0.3)</td>
+<td>8.92 (-0.7)</td>
+<td>0.01 (-0.2)</td>
+<td>5.27 (-4.8)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Symmetric</td>
+<td>paper</td>
+<td>67.36</td>
+<td>13.40</td>
+<td>-0.31</td>
+<td>8.65</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Symmetric</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>68.71</td>
+<td>13.69</td>
+<td>0.02</td>
+<td>8.75</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Symmetric</td>
+<td>z of the paper's number</td>
+<td>-3.2</td>
+<td>-0.7</td>
+<td>-1.2</td>
+<td>-0.5</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Symmetric</td>
+<td>post hoc: move, then fill</td>
+<td>67.14 (+0.5)</td>
+<td>13.84 (-0.9)</td>
+<td>0.01 (-1.1)</td>
+<td>8.89 (-1.2)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7a7707bd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"table3"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Strategy</th>
+<th>Source</th>
+<th>Profit</th>
+<th>sd(Profit)</th>
+<th>Final q</th>
+<th>sd(Final q)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Inventory</td>
+<td>paper</td>
+<td>33.92</td>
+<td>4.72</td>
+<td>-0.02</td>
+<td>1.88</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Inventory</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>48.57</td>
+<td>5.90</td>
+<td>0.00</td>
+<td>1.95</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Inventory</td>
+<td>z of the paper's number</td>
+<td>-82.8</td>
+<td>-9.6</td>
+<td>-0.4</td>
+<td>-1.8</td>
+</tr>
+<tr>
+<th>3</th>
+<td>Inventory</td>
+<td>post hoc: move, then fill</td>
+<td>47.32 (-75.6)</td>
+<td>5.78 (-8.0)</td>
+<td>0.00 (-0.4)</td>
+<td>1.97 (-2.3)</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Symmetric</td>
+<td>paper</td>
+<td>66.20</td>
+<td>14.53</td>
+<td>0.25</td>
+<td>9.06</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Symmetric</td>
+<td>mine (mean of 200 x 1000)</td>
+<td>68.00</td>
+<td>13.97</td>
+<td>-0.01</td>
+<td>9.11</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Symmetric</td>
+<td>z of the paper's number</td>
+<td>-4.1</td>
+<td>+1.1</td>
+<td>+0.9</td>
+<td>-0.3</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Symmetric</td>
+<td>post hoc: move, then fill</td>
+<td>65.94 (+0.6)</td>
+<td>14.13 (+0.8)</td>
+<td>0.02 (+0.8)</td>
+<td>9.25 (-1.0)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1c5fc798">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig3_table_z.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-03.webp" width="1108" height="1026" alt="Figure 3 from the section &quot;7. Section 3.3: Tables 1-3&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6726e625">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Under the registered reading, Table 1 fails (largest |z|
+9.0), Table 2 fails (largest |z|
+5.8) and Table 3 fails (largest |z|
+82.8).</p>
+<p>The symmetric profits miss in a consistent way. All three of the paper's symmetric profits sit below mine by a similar fraction: the
+paper's number is 97.9%, 98.0% and
+97.4% of my mean. The symmetric strategy is simple enough to work out by hand.
+If the fills in a step are drawn from the distance of the quotes to the mid before it moves, as the text describes,
+each quote's expected profit is delta times its fill rate. Suppose instead the mid moves first and the fills are drawn against the
+stale quotes. Then a quote is hit more often right after the mid has moved towards it, and the expected profit falls
+to (delta cosh(k h) - h sinh(k h)) times the fill rate, with h = sigma sqrt(dt). For the paper's numbers that is
+97.6%, 97.7% and
+97.0% of the first value, close to the ratios above. I reran all three tables
+with that order. It is post hoc (config.yaml, post_hoc), labelled in every table and chart, and scores no claim. It
+brings every symmetric cell within |z| = 1.5 or less, so my best guess
+is that the paper's simulation drew its fills after the mid had moved.</p>
+<p>Table 3's inventory row is a different case. Its profit of 33.92 is
+$14.65 below my mean, a z of -83,
+and no reading I registered, nor the post hoc one, comes close. The readings table further down shows the candidates:
+the full spread gives about 49 and the constant spread about
+24. I cannot tell from the paper what was run. The inventory
+strategy's sd of final inventory is also a little smaller in the paper than in any of my runs, at every gamma.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4c358623">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig1_quotes.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-04.webp" width="1098" height="645" alt="Figure 4 from the section &quot;7. Section 3.3: Tables 1-3&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=de025593">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>This is the replica of Figure 1. Whenever the dealer is short, the reservation price sits above the mid and the
+bid is pushed up towards it, so the next fill is more likely to be a purchase, and the position drifts back towards
+zero. The skew shrinks as T approaches, because a position held for a short time carries little risk. My path is a
+different random draw from the paper's, so only the behaviour, not the exact shape, can be compared.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7ba2595d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig2_pnl_hist.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-05.webp" width="1017" height="620" alt="Figure 5 from the section &quot;7. Section 3.3: Tables 1-3&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0fc59fcd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Figure 2's point holds. The inventory strategy's profit has an sd of 6.55 against
+the symmetric strategy's 13.75, for an average give-up of
+$3.75. The paper's qualitative claims all hold in my simulation. The
+inventory strategy has the lower sd of profit and of final inventory at every gamma (claim 8). The symmetric strategy
+earns more at every gamma (claim 9). And the sd ratio rises towards 1 as gamma falls,
+0.42 &lt; 0.48 &lt;
+0.65 for gamma 0.5, 0.1 and 0.01 (claim 10).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=07253ee4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>gamma</th>
+<th>Strategy</th>
+<th>Profit</th>
+<th>sd(Profit)</th>
+<th>Final q</th>
+<th>sd(Final q)</th>
+<th>Fills per path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>0.1</td>
+<td>Inventory, constant spread only</td>
+<td>64.23</td>
+<td>6.05</td>
+<td>-0.00</td>
+<td>2.92</td>
+<td>112.4</td>
+</tr>
+<tr>
+<th>1</th>
+<td>0.1</td>
+<td>Symmetric, full (3.18) spread</td>
+<td>68.05</td>
+<td>13.30</td>
+<td>0.01</td>
+<td>8.40</td>
+<td>91.8</td>
+</tr>
+<tr>
+<th>2</th>
+<td>0.1</td>
+<td>Exact solution of (3.3)</td>
+<td>67.84</td>
+<td>7.25</td>
+<td>-0.00</td>
+<td>3.09</td>
+<td>103.9</td>
+</tr>
+<tr>
+<th>3</th>
+<td>0.1</td>
+<td>Inventory, full (3.18) spread (primary)</td>
+<td>64.91</td>
+<td>6.55</td>
+<td>-0.00</td>
+<td>2.92</td>
+<td>97.0</td>
+</tr>
+<tr>
+<th>4</th>
+<td>0.1</td>
+<td>Symmetric, constant spread (primary)</td>
+<td>68.65</td>
+<td>13.75</td>
+<td>0.02</td>
+<td>8.82</td>
+<td>106.4</td>
+</tr>
+<tr>
+<th>5</th>
+<td>0.01</td>
+<td>Inventory, constant spread only</td>
+<td>68.42</td>
+<td>8.92</td>
+<td>0.01</td>
+<td>5.22</td>
+<td>103.8</td>
+</tr>
+<tr>
+<th>6</th>
+<td>0.01</td>
+<td>Symmetric, full (3.18) spread</td>
+<td>68.71</td>
+<td>13.64</td>
+<td>0.02</td>
+<td>8.71</td>
+<td>101.8</td>
+</tr>
+<tr>
+<th>7</th>
+<td>0.01</td>
+<td>Exact solution of (3.3)</td>
+<td>68.55</td>
+<td>9.76</td>
+<td>0.01</td>
+<td>5.50</td>
+<td>102.7</td>
+</tr>
+<tr>
+<th>8</th>
+<td>0.01</td>
+<td>Inventory, full (3.18) spread (primary)</td>
+<td>68.43</td>
+<td>8.96</td>
+<td>0.01</td>
+<td>5.22</td>
+<td>102.2</td>
+</tr>
+<tr>
+<th>9</th>
+<td>0.01</td>
+<td>Symmetric, constant spread (primary)</td>
+<td>68.71</td>
+<td>13.69</td>
+<td>0.02</td>
+<td>8.75</td>
+<td>103.4</td>
+</tr>
+<tr>
+<th>10</th>
+<td>0.5</td>
+<td>Inventory, constant spread only</td>
+<td>23.90</td>
+<td>5.08</td>
+<td>0.00</td>
+<td>1.95</td>
+<td>139.9</td>
+</tr>
+<tr>
+<th>11</th>
+<td>0.5</td>
+<td>Symmetric, full (3.18) spread</td>
+<td>58.37</td>
+<td>11.49</td>
+<td>0.01</td>
+<td>7.07</td>
+<td>61.0</td>
+</tr>
+<tr>
+<th>12</th>
+<td>0.5</td>
+<td>Exact solution of (3.3)</td>
+<td>66.06</td>
+<td>6.13</td>
+<td>0.00</td>
+<td>2.04</td>
+<td>111.5</td>
+</tr>
+<tr>
+<th>13</th>
+<td>0.5</td>
+<td>Inventory, full (3.18) spread (primary)</td>
+<td>48.57</td>
+<td>5.90</td>
+<td>0.00</td>
+<td>1.95</td>
+<td>78.1</td>
+</tr>
+<tr>
+<th>14</th>
+<td>0.5</td>
+<td>Symmetric, constant spread (primary)</td>
+<td>68.00</td>
+<td>13.97</td>
+<td>-0.01</td>
+<td>9.11</td>
+<td>118.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=698576f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>This table runs every reading on the same paths, plus the dealer who follows the exact solution of (3.3). The exact
+dealer earns more than the approximate one at every gamma: $2.93 more
+at gamma = 0.1 and $17.49 more at gamma = 0.5, with an sd only
+1.11 and 1.04 times as large. The
+approximation's wide early spread is what it gives up: at gamma = 0.5 it gets
+78 fills per path against the exact dealer's
+111. So the paper's simple formulas are a fair guide for small gamma and a poor one for a very
+risk-averse dealer.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e2011a0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="8.-Real-data:-the-order-flow">8. Real data: the order flow<a class="anchor-link" href="#8.-Real-data:-the-order-flow">¶</a></h2><p>I took the Dow 30 as of 2025-10-01, ranked the members by median trades per day in September 2025, and kept the
+10 quietest. I then downloaded every SIP trade and NBBO quote of the regular session for
+2025-10-01 to 2025-10-31, plus 2025-09-30 for the first calibration. The ranking
+and the download are in <code>mmaking.data</code>.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=170a0af4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="s2">"universe"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[17]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>symbol</th>
+<th>median_trades</th>
+<th>median_close</th>
+<th>median_volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>TRV</td>
+<td>24039.0</td>
+<td>276.3</td>
+<td>958557.0</td>
+</tr>
+<tr>
+<th>1</th>
+<td>SHW</td>
+<td>39947.5</td>
+<td>355.1</td>
+<td>1813316.0</td>
+</tr>
+<tr>
+<th>2</th>
+<td>MMM</td>
+<td>46109.0</td>
+<td>154.9</td>
+<td>2728542.0</td>
+</tr>
+<tr>
+<th>3</th>
+<td>AMGN</td>
+<td>48421.5</td>
+<td>279.6</td>
+<td>2317958.0</td>
+</tr>
+<tr>
+<th>4</th>
+<td>GS</td>
+<td>51510.0</td>
+<td>786.1</td>
+<td>1515649.5</td>
+</tr>
+<tr>
+<th>5</th>
+<td>AXP</td>
+<td>60470.0</td>
+<td>330.9</td>
+<td>2382315.0</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CAT</td>
+<td>62711.0</td>
+<td>438.3</td>
+<td>2354129.5</td>
+</tr>
+<tr>
+<th>7</th>
+<td>MCD</td>
+<td>64923.0</td>
+<td>305.1</td>
+<td>2929216.5</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HON</td>
+<td>65152.0</td>
+<td>211.6</td>
+<td>4369522.5</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HD</td>
+<td>73124.0</td>
+<td>414.3</td>
+<td>3596641.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=43d18f7d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>To turn prints into market orders I follow the paper's own picture of an order that sweeps the book. I drop
+off-exchange prints, because they never touch a lit book, and prints with opening, closing or other special conditions.
+I sign each remaining print by comparing its price with the NBBO mid just before it, and group same-side prints less
+than 1 ms apart into one order. An order's reach is how far past the mid its worst price
+went: the delta p of Section 2.4. Here is one stock-day, rebuilt live from the cached data.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b15f5813">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">day</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="s2">"example"</span><span class="p">][</span><span class="s2">"day"</span><span class="p">];</span> <span class="n">sym</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"real"</span><span class="p">][</span><span class="s2">"example"</span><span class="p">][</span><span class="s2">"symbol"</span><span class="p">]</span>
+<span class="n">t</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_day</span><span class="p">(</span><span class="n">sym</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">real</span><span class="o">.</span><span class="n">clean_quotes</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<span class="n">orders</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">real</span><span class="o">.</span><span class="n">market_orders</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+<span class="n">orders</span><span class="p">[[</span><span class="s2">"Q"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">,</span> <span class="s2">"reach"</span><span class="p">,</span> <span class="s2">"n_prints"</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'prints_raw': 21791, 'prints_lit_regular': 11998, 'prints_at_mid': 1331, 'orders': 3849}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Q</th>
+<th>side</th>
+<th>reach</th>
+<th>n_prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>count</th>
+<td>3849.000</td>
+<td>3849.000</td>
+<td>3849.000</td>
+<td>3849.000</td>
+</tr>
+<tr>
+<th>mean</th>
+<td>66.509</td>
+<td>0.103</td>
+<td>0.051</td>
+<td>2.771</td>
+</tr>
+<tr>
+<th>std</th>
+<td>157.906</td>
+<td>0.995</td>
+<td>0.058</td>
+<td>4.304</td>
+</tr>
+<tr>
+<th>min</th>
+<td>1.000</td>
+<td>-1.000</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>25%</th>
+<td>2.000</td>
+<td>-1.000</td>
+<td>0.015</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>50%</th>
+<td>13.000</td>
+<td>1.000</td>
+<td>0.040</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>75%</th>
+<td>69.000</td>
+<td>1.000</td>
+<td>0.070</td>
+<td>3.000</td>
+</tr>
+<tr>
+<th>max</th>
+<td>3062.000</td>
+<td>1.000</td>
+<td>0.925</td>
+<td>63.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=659e0f5d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Across all stock-days, 47% of raw prints were off-exchange or carried
+an excluded condition, and 8% of the rest printed exactly at the mid and could not be
+signed. The typical reach is well inside the quoted half-spread, a median
+0.33 of it. Most lit market orders trade against hidden or mid-point
+liquidity inside the NBBO rather than at the quotes. For the replay that matters, because a quote placed inside the
+spread is what those orders reach.</p>
+<p>Now the calibration of Section 2.5 on that day: the rate at which orders reach past each distance, per side, with an
+exponential and a power-law fit.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=83f2477d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig6_intensity.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-06.webp" width="1002" height="620" alt="Figure 6 from the section &quot;8. Real data: the order flow&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5f63762a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"calibration"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Stock</th>
+<th>Exp. fit R^2</th>
+<th>Power fit R^2</th>
+<th>Hill alpha</th>
+<th>Impact beta</th>
+<th>Captured, inv</th>
+<th>60-s markout, inv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>TRV</td>
+<td>0.996</td>
+<td>0.791</td>
+<td>1.72</td>
+<td>0.23</td>
+<td>$1,886</td>
+<td>-$1,153</td>
+</tr>
+<tr>
+<th>1</th>
+<td>SHW</td>
+<td>0.997</td>
+<td>0.798</td>
+<td>1.90</td>
+<td>0.28</td>
+<td>$2,562</td>
+<td>-$2,008</td>
+</tr>
+<tr>
+<th>2</th>
+<td>MMM</td>
+<td>0.996</td>
+<td>0.806</td>
+<td>1.91</td>
+<td>0.31</td>
+<td>$1,368</td>
+<td>-$863</td>
+</tr>
+<tr>
+<th>3</th>
+<td>AMGN</td>
+<td>0.997</td>
+<td>0.795</td>
+<td>1.90</td>
+<td>0.25</td>
+<td>$2,672</td>
+<td>-$1,215</td>
+</tr>
+<tr>
+<th>4</th>
+<td>GS</td>
+<td>0.997</td>
+<td>0.792</td>
+<td>1.73</td>
+<td>0.21</td>
+<td>$11,181</td>
+<td>-$6,425</td>
+</tr>
+<tr>
+<th>5</th>
+<td>AXP</td>
+<td>0.997</td>
+<td>0.797</td>
+<td>1.82</td>
+<td>0.22</td>
+<td>$3,616</td>
+<td>-$1,829</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CAT</td>
+<td>0.998</td>
+<td>0.798</td>
+<td>1.88</td>
+<td>0.23</td>
+<td>$7,401</td>
+<td>-$4,594</td>
+</tr>
+<tr>
+<th>7</th>
+<td>MCD</td>
+<td>0.996</td>
+<td>0.807</td>
+<td>1.98</td>
+<td>0.23</td>
+<td>$1,601</td>
+<td>-$838</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HON</td>
+<td>0.995</td>
+<td>0.816</td>
+<td>2.02</td>
+<td>0.27</td>
+<td>$1,563</td>
+<td>-$907</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HD</td>
+<td>0.996</td>
+<td>0.792</td>
+<td>1.93</td>
+<td>0.26</td>
+<td>$3,038</td>
+<td>-$1,650</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f802193b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The exponential form fits very well: the median R^2 over all stock-days is 0.996
+(claim 11), against 0.797 for a power law, and the exponential wins on
+100% of stock-days. The fitted k runs from 6.6 to
+40.7 per dollar across stocks, so 1/k, the distance over which the fill rate falls by a
+factor e, is between 2.5 and 15.1 cents.</p>
+<p>The ingredients the paper borrows from econophysics fit less well. The tail exponent of order sizes, by the Hill
+estimator on the top 5%, has a median of 1.90 and runs from
+1.72 to 2.02, outside the band around the cited 1.4 to 1.53
+(claim 12 fails). And the reach grows only weakly with size, with a median log-log slope of
+0.24 against the cited 0.5 and 0.76. Modern order flow is chopped into small child orders, which
+thins the size tail, and most orders fill inside the spread without walking the book. The exponential shape survives
+anyway, which suggests it is a property of where liquidity sits rather than of the size-impact story used to derive it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cdd5f954">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="9.-Real-data:-the-replay">9. Real data: the replay<a class="anchor-link" href="#9.-Real-data:-the-replay">¶</a></h2><p>Each trading day is cut into episodes of 30 minutes, and the dealer starts each one with
+no inventory. At every real market order, the dealer's quotes are recomputed from the mid just before it, the current
+inventory and the time left in the episode, using the previous day's sigma and k. Quotes are rounded to the cent away
+from the mid and never cross the NBBO. The order fills my ask (or bid) if its worst price went strictly past it, which
+is the paper's execution rule. Each fill is one share. P&amp;L is marked at the mid at the end of the episode, as in the
+paper. Risk aversion is set per stock-day so that gamma sigma^2 T k equals its value in each of the paper's tables; the
+main results use Table 1's value, 0.6.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b729e644">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"real"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[21]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Stock</th>
+<th>Median spread</th>
+<th>Median k</th>
+<th>Fills / episode (inv, sym)</th>
+<th>Mean P&amp;L (inv, sym)</th>
+<th>P&amp;L sd (inv, sym)</th>
+<th>Final q sd (inv, sym)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>TRV</td>
+<td>$0.260</td>
+<td>21.0</td>
+<td>107, 151</td>
+<td>-$4.32, -$3.95</td>
+<td>$11.23, $36.28</td>
+<td>13.9, 60.6</td>
+</tr>
+<tr>
+<th>1</th>
+<td>SHW</td>
+<td>$0.270</td>
+<td>17.5</td>
+<td>130, 183</td>
+<td>-$7.70, -$10.67</td>
+<td>$34.14, $160.37</td>
+<td>15.7, 66.2</td>
+</tr>
+<tr>
+<th>2</th>
+<td>MMM</td>
+<td>$0.120</td>
+<td>32.7</td>
+<td>125, 174</td>
+<td>-$3.32, -$2.86</td>
+<td>$9.35, $33.10</td>
+<td>10.8, 59.7</td>
+</tr>
+<tr>
+<th>3</th>
+<td>AMGN</td>
+<td>$0.270</td>
+<td>16.0</td>
+<td>132, 189</td>
+<td>-$4.54, -$1.86</td>
+<td>$9.77, $92.96</td>
+<td>14.3, 61.8</td>
+</tr>
+<tr>
+<th>4</th>
+<td>GS</td>
+<td>$0.760</td>
+<td>6.6</td>
+<td>231, 333</td>
+<td>-$22.47, -$34.51</td>
+<td>$44.83, $346.94</td>
+<td>19.6, 124.8</td>
+</tr>
+<tr>
+<th>5</th>
+<td>AXP</td>
+<td>$0.300</td>
+<td>16.2</td>
+<td>175, 248</td>
+<td>-$6.41, -$2.57</td>
+<td>$14.73, $59.04</td>
+<td>12.8, 69.1</td>
+</tr>
+<tr>
+<th>6</th>
+<td>CAT</td>
+<td>$0.430</td>
+<td>10.7</td>
+<td>233, 321</td>
+<td>-$17.00, -$47.54</td>
+<td>$52.91, $466.05</td>
+<td>16.7, 96.7</td>
+</tr>
+<tr>
+<th>7</th>
+<td>MCD</td>
+<td>$0.140</td>
+<td>30.6</td>
+<td>137, 197</td>
+<td>-$3.09, -$2.93</td>
+<td>$6.97, $42.04</td>
+<td>12.7, 76.5</td>
+</tr>
+<tr>
+<th>8</th>
+<td>HON</td>
+<td>$0.090</td>
+<td>40.7</td>
+<td>168, 223</td>
+<td>-$3.62, -$6.52</td>
+<td>$8.30, $47.28</td>
+<td>11.4, 73.6</td>
+</tr>
+<tr>
+<th>9</th>
+<td>HD</td>
+<td>$0.240</td>
+<td>19.3</td>
+<td>174, 248</td>
+<td>-$5.77, -$7.23</td>
+<td>$11.58, $98.23</td>
+<td>18.3, 83.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e4ba27f3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig7_real_sd.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-07.webp" width="998" height="672" alt="Figure 7 from the section &quot;9. Real data: the replay&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1045ab56">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The paper's main claim carries over to real order flow. In 100% of stocks the inventory
+strategy has the lower sd of episode P&amp;L (claim 13), at a median 17% of the symmetric
+strategy's and at most 31%. Its final inventory is tighter in
+100% of stocks (claim 14). The symmetric dealer, who never leans against inventory, builds
+positions of many dozens of shares within half an hour, because real order flow comes in one-sided runs.</p>
+<p>The profit claims do not hold. The inventory strategy lost money on average in every stock, and so did the symmetric one, so
+claim 16 fails, and the symmetric strategy earned more in only 50% of stocks, so
+claim 15 fails at exactly half. The median loss per episode is $5.15 for the
+inventory strategy and $5.24 for the symmetric one, at about
+153 and 210 one-share fills per episode.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bc16796d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">(</span><span class="s2">"fig8_adverse.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img src="img/market-making-avellaneda-stoikov-2008/fig-08.webp" width="1122" height="591" alt="Figure 8 from the section &quot;9. Real data: the replay&quot;" loading="lazy" decoding="async">
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ac4cb33e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"regimes"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[24]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Regime</th>
+<th>Inventory has lower P&amp;L sd</th>
+<th>Inventory mean P&amp;L &gt; 0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Table 2 (gamma sigma^2 T k = 0.06)</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Table 1 (gamma sigma^2 T k = 0.60)</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Table 3 (gamma sigma^2 T k = 3.00)</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2cca6918">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Measured at the moment of the fill against the mid, the inventory dealer earns
+7.7 cents per share on average. Marked to the mid 60 seconds later,
+the same fills are worth -4.5 cents. Real market orders carry
+information: after a buy lifts my ask, the price tends to keep rising. The paper assumes away exactly this, since its
+mid-price is a random walk that does not care which side the orders came from. The loss holds at all three risk
+levels (the regimes table), so it is not a matter of tuning gamma. A real market maker deals with it by widening
+quotes when flow turns one-sided, by cancelling fast, and by earning exchange rebates, none of which is in the model or
+in my replay.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=991b9cfa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="10.-The-claims">10. The claims<a class="anchor-link" href="#10.-The-claims">¶</a></h2><p>All 16 claims were registered before any data or simulation existed.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=46e79c0e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">tab</span><span class="p">(</span><span class="s2">"claims"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[25]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Claim</th>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>Equations (2.6)-(2.7) equal the indifference p...</td>
+<td>largest gap $1.1e-13</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>1</th>
+<td>Section 2.3's stationary prices equal the indi...</td>
+<td>largest gap $0.132</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>2</th>
+<td>Equation (2.11): simulated decay rate within 2...</td>
+<td>0.09% off</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>3</th>
+<td>The spread column of Tables 1-3 equals (2/gamm...</td>
+<td>1.29, 1.33, 1.15</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>4</th>
+<td>Table 1 (gamma 0.1): every cell within 3 sampl...</td>
+<td>largest abs(z) 9.0</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>5</th>
+<td>Table 2 (gamma 0.01): every cell within 3 samp...</td>
+<td>largest abs(z) 5.8</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>6</th>
+<td>Table 3 (gamma 0.5): every cell within 3 sampl...</td>
+<td>largest abs(z) 82.8</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>7</th>
+<td>Inventory strategy has lower sd of profit and ...</td>
+<td>sd ratios 0.48, 0.65, 0.42</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>8</th>
+<td>Symmetric strategy has the higher mean profit ...</td>
+<td>gaps $3.75, $0.28, $19.43</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>9</th>
+<td>The sd ratio inventory/symmetric rises toward ...</td>
+<td>0.42 &lt; 0.48 &lt; 0.65</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>10</th>
+<td>Real order flow: exponential intensity fit, me...</td>
+<td>median R^2 0.996</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>11</th>
+<td>Real order flow: median Hill tail exponent of ...</td>
+<td>median alpha 1.90 (band 1.25-1.68)</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>12</th>
+<td>Real replay: inventory strategy has the lower ...</td>
+<td>100% of stocks</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>13</th>
+<td>Real replay: inventory strategy has the lower ...</td>
+<td>100% of stocks</td>
+<td>pass</td>
+</tr>
+<tr>
+<th>14</th>
+<td>Real replay: symmetric strategy earns more on ...</td>
+<td>50% of stocks</td>
+<td>fail</td>
+</tr>
+<tr>
+<th>15</th>
+<td>Real replay: inventory strategy has positive m...</td>
+<td>0% of stocks</td>
+<td>fail</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=14a0b0f4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="11.-Re-evaluation">11. Re-evaluation<a class="anchor-link" href="#11.-Re-evaluation">¶</a></h2><p>What replicates. The paper's algebra for finite-horizon reservation prices holds, and so do its derivation of the
+exponential fill rate and the spread column of all three tables. Every qualitative claim of Section 3.3 holds too:
+lower variance for the inventory strategy, higher mean profit for the symmetric one, and convergence as gamma falls. On real data, the inventory
+adjustment cuts P&amp;L risk in every stock, and the exponential fill rate is an excellent description of how far market
+orders reach.</p>
+<p>What does not, and why, in order of importance.</p>
+<ol>
+<li>Real order flow is informed. Both quoting rules lose money on every stock because fills are followed by moves
+against the dealer. This is a limit of the model itself, and the most useful thing the real data shows.</li>
+<li>Table 3's inventory profit cannot be reproduced by any reading of the text I could think of. The paper does not
+give enough detail to say what was run.</li>
+<li>Several other cells miss by more than three sampling sds: all three symmetric profits and some inventory cells.
+A different order of events inside each step explains the symmetric rows, but I found it only after seeing the
+results, and it does not fix the inventory rows.</li>
+<li>The printed infinite-horizon ask has a sign slip; the bid is right.</li>
+<li>The cited size-tail exponents do not describe 2025 order flow, where orders are split into small pieces.</li>
+</ol>
+<p>What I got wrong. I started the infinite-horizon check with a quadrature that overflowed, and my first version of the
+exact bid formula had a sign slip, caught by a unit test. I wrote the titles of two real-data figures before the run
+and had to make them neutral. I also tried one unregistered guess at Table 3 (an inventory spread with part of the
+time term) and dropped it. All of this is in HISTORY.md.</p>
+<p>Against my proposal. The plan held. I expected adverse selection to hurt the real P&amp;L and wrote so in the proposal;
+I did not expect it to turn every stock negative at every risk level. I did not plan the exact solution of (3.3) as a
+comparison for the simulation, only for the quotes, but it turned out to explain the large profit give-up at high
+gamma.</p>
+<p>Changes after pre-registration. One post hoc block: the move-then-fill order for Tables 1-3, reported next to the
+registered results and never scored. Nothing registered was changed.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8dbd08dc">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="12.-Wrap-up">12. Wrap up<a class="anchor-link" href="#12.-Wrap-up">¶</a></h2><p>Does quoting around an inventory-adjusted price make a market maker safer? Yes. In the paper's simulation the
+inventory-aware dealer's profit sd is 48% of the symmetric dealer's at
+gamma = 0.1. On real October 2025 order flow in 10 Dow stocks it is a median
+17%, lower in every stock. Does it still pay? Not on its own. Against real market
+orders, both quoting rules lose more to the price moves after their fills than they earn from the spread, because real
+order flow carries information that the model's random-walk mid ignores. The paper's machinery is sound where it is
+exact. Its simple quotes are a fair approximation for a mildly risk-averse dealer and a poor one for a very
+risk-averse dealer, and its tables cannot be fully reproduced from the text. The inventory skew is worth keeping. A
+working market maker would need a model of adverse selection on top of it.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
